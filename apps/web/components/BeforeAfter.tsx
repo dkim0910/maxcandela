@@ -30,7 +30,8 @@ export default function BeforeAfter({
   height,
   beforeLabel = 'Now',
   afterLabel = 'With MaxCandela',
-  alt,
+  beforeAlt,
+  afterAlt,
 }: {
   before: ComparisonImage;
   after: ComparisonImage;
@@ -38,7 +39,10 @@ export default function BeforeAfter({
   height: number;
   beforeLabel?: string;
   afterLabel?: string;
-  alt: string;
+  /** Each image gets its own description: they are two different pictures,
+   *  and an empty alt on one is reported as "missing" by SEO crawlers. */
+  beforeAlt: string;
+  afterAlt: string;
 }) {
   const [pos, setPos] = useState(50);
 
@@ -56,7 +60,7 @@ export default function BeforeAfter({
         sizes={sizes}
         width={width}
         height={height}
-        alt={alt}
+        alt={afterAlt}
         fetchPriority="high"
         decoding="async"
         draggable={false}
@@ -71,7 +75,7 @@ export default function BeforeAfter({
           sizes={sizes}
           width={width}
           height={height}
-          alt=""
+          alt={beforeAlt}
           decoding="async"
           draggable={false}
         />

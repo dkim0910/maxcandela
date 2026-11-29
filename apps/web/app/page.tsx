@@ -303,7 +303,8 @@ export default function Home() {
             height={COMPARE_HEIGHT}
             beforeLabel="Now"
             afterLabel="With MaxCandela"
-            alt="MacBook Pro XDR display at the macOS brightness cap next to the same desktop unlocked to full brightness by MaxCandela"
+            beforeAlt="MacBook Pro XDR display at the normal macOS brightness cap"
+            afterAlt="The same MacBook Pro desktop boosted to full XDR brightness by MaxCandela"
           />
 
           <div className="demo" id="demo">

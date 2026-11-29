@@ -65,8 +65,8 @@ export default function LegalShell({
           Crawlers weigh in-body internal links, and a reader who lands on
           /terms/ from search needs a way to reach the rest of the site. */}
       <nav className="navbar">
-        <Link className="brand" href="/">
-          <img className="brand-logo" src="/brand.png" alt="" width={28} height={28} />
+        <Link className="brand" href="/" aria-label="MaxCandela home">
+          <img className="brand-logo" src="/brand.png" alt="MaxCandela logo" width={28} height={28} />
           MaxCandela
         </Link>
         <div className="nav-links">
