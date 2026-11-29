@@ -259,7 +259,7 @@ final class MenuBarController {
         // app-level rows. Every row carries an icon (see MenuStyling).
         menu.addItem(.sectionHeader(title: "Display"))
         boostItem.target = self
-        boostItem.action = #selector(toggleBoost)
+        boostItem.action = #selector(toggleBoostFromMenu)
         menu.addItem(boostItem.symbol("sun.max"))
 
         headroomItem.isEnabled = false
@@ -814,6 +814,17 @@ final class MenuBarController {
         refresh()
     }
 
+    /// The menu's own "Turn Boost On/Off" row (and its ⌘B). Choosing it is an
+    /// explicit request, so it must clear the double-click flag exactly like a
+    /// single click or the shortcut does: the double-click that *opened* the
+    /// menu leaves `suppressPendingToggle` set, and without this the row then
+    /// did nothing when the boost was off — the licence check came back and
+    /// was discarded as a toggle the user no longer wanted.
+    @objc private func toggleBoostFromMenu() {
+        suppressPendingToggle = false
+        toggleBoost()
+    }
+
     @objc private func toggleBoost() {
         // Turning OFF is always allowed — the kill switch never sits behind
         // the paywall. Turning ON requires a valid trial or license.
@@ -871,6 +882,13 @@ final class MenuBarController {
         if !wantOn {
             if brightness.isEnabled {
                 brightness.toggle()
+                refresh()
+            } else if brightness.wantsPersistedBoost {
+                // Not running, but still the saved intent — held off by the
+                // battery or app rule, or waiting on the launch licence check.
+                // "Off" has to clear that too, or the boost comes back by
+                // itself when the hold lifts.
+                brightness.disable()
                 refresh()
             }
             return .off
