@@ -1,12 +1,13 @@
-# App Store listing — 2.1.4 (build 24)
+# App Store listing — 2.1.6 (build 26)
 
-Paste-ready text for App Store Connect, for **2.1.4 (24)**, uploaded
-2026-11-23 (2.1.0 (22) was uploaded the day before and is superseded). History: 2.0.0 (build 20) went to review with the text in commit
-`7f65659` and was then withdrawn, so **2.1.4 is the update from 1.1.8** —
+Paste-ready text for App Store Connect, for **2.1.6 (26)** — 2.1.4 (24),
+uploaded 2026-11-23, was rejected on 2026-12-01 under Guideline 2.4.5(i)
+(File Shelf's pre-set ~/Downloads); 2.1.6 is the same release with that fixed.
+In App Store Connect rename the 2.1.4 version to 2.1.6 and attach build 26
+(2.1.0 (22) and 2.1.4 (25) are unused uploads). History: 2.0.0 (build 20) went to review with the text in commit
+`7f65659` and was then withdrawn, so **2.1.6 is the update from 1.1.8** —
 the version users have. Everything below is written for someone coming from
-1.1.8 (a brightness-only app). In App Store Connect: remove 2.0.0 from review,
-rename that version to 2.1.4, attach build 24 (builds 21 and 22 were
-earlier uploads and stay unused). Guideline 2.3 requires the listing to match the binary.
+1.1.8 (a brightness-only app). Guideline 2.3 requires the listing to match the binary.
 Translations for six more locales are in `app-store-listing-localized.md`.
 Character counts are checked by `scripts/check-listing-lengths.py`; every
 claim was checked against the code on 2026-11-22. Re-check if the tools change
@@ -74,7 +75,7 @@ PRO TOOLS
 • Copy Text from Screen — copy the text in any box you drag. Recognised on your Mac.
 • Scan QR Code from Screen — copy what a QR code or barcode on screen holds.
 • Clipboard Manager — 200 entries, search, pins and optional saving.
-• File Shelf — park files on a floating shelf. Convert images to JPEG, PNG or HEIC, resize, remove location details, merge PDFs. New files go to Downloads.
+• File Shelf — park files on a floating shelf. Convert images to JPEG, PNG or HEIC, resize, remove location details, merge PDFs. You choose where new files are saved.
 • App Volume — each app's volume, from silent to 200%.
 • Bluetooth — connect and disconnect paired devices in one click; battery levels for devices that report them the standard way (not AirPods or Magic accessories).
 • Dim Background Windows — darken all windows but the front app's.
@@ -167,8 +168,7 @@ Requested only on first use of the tool, never at launch. Nothing they give acce
 • Calendar (personal-information.calendars) — Pro Tools > Next Meeting > Allow Calendar Access…. Lists upcoming events and finds a video-call link. The Calendar month view only uses access already granted.
 • Bluetooth (device.bluetooth) — Pro Tools > Bluetooth > Allow Bluetooth Access…. Lists paired devices, connects or disconnects the one clicked, reads the standard GATT Battery Level where offered.
 • System Audio Recording (device.audio-input) — Pro Tools > App Volume: play sound in any app, move its slider off 100%. A Core Audio process tap on that app plays its sound at the chosen level, live, never recorded; at 100% the tap is removed. The microphone is never opened; process taps need audio-input in the sandbox.
-• files.user-selected.read-write — File Shelf (Pro Tools > File Shelf > Show Shelf, drop files) bookmarks dropped files so they survive a relaunch and never modifies them. Screenshot's Save… writes only to the file chosen in the save panel.
-• files.downloads.read-write — File Shelf's Convert menu (JPEG/PNG/HEIC, resize, merge PDFs) writes new files to ~/Downloads; the sandbox does not allow writing next to the original.
+• files.user-selected.read-write — File Shelf (Pro Tools > File Shelf > Show Shelf, drop files) bookmarks dropped files so they survive a relaunch and never modifies them. Its Convert menu (JPEG/PNG/HEIC, resize, merge PDFs) asks where to save every time: a standard save panel for one file, a folder picker for several images. Screenshot's Save… writes only to the file chosen in the save panel. The app has no pre-set save location and no Downloads entitlement.
 • Dim Background Windows reads only window bounds, layer, alpha and owner PID (CGWindowListCopyWindowInfo). No names, no pixels, no permission.
 
 CLIPBOARD

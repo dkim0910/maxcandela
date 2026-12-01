@@ -43,6 +43,24 @@ final class FileShelfTests: XCTestCase {
         XCTAssertEqual(again.lastPathComponent, "a 3.jpg")
     }
 
+    func testSaveToAChosenFileWritesExactlyThere() throws {
+        // The save panel already asked before replacing, so this replaces.
+        let chosen = directory.appendingPathComponent("Picked Name.pdf")
+        try Data("old".utf8).write(to: chosen)
+        let written = try ShelfOutput.save(Data("new".utf8), preferredName: "ignored.pdf", to: .file(chosen))
+        XCTAssertEqual(written, chosen)
+        XCTAssertEqual(try Data(contentsOf: chosen), Data("new".utf8))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: directory.appendingPathComponent("ignored.pdf").path))
+        XCTAssertEqual(ShelfDestination.file(chosen).folderURL.standardizedFileURL, directory.standardizedFileURL)
+    }
+
+    func testSaveToAChosenFolderNeverOverwrites() throws {
+        try Data("original".utf8).write(to: directory.appendingPathComponent("a.jpg"))
+        let written = try ShelfOutput.save(Data("new".utf8), preferredName: "a.jpg", to: .folder(directory))
+        XCTAssertEqual(written.lastPathComponent, "a 2.jpg")
+        XCTAssertEqual(ShelfDestination.folder(directory).folderURL, directory)
+    }
+
     func testOutputNames() {
         XCTAssertEqual(ShelfOutput.convertedName(source: "IMG_0042.HEIC", longestSide: 1920, fileExtension: "jpg"),
                        "IMG_0042 1920px.jpg")
@@ -52,9 +70,10 @@ final class FileShelfTests: XCTestCase {
     }
 
     func testResultMessages() {
-        XCTAssertEqual(ShelfOutput.resultMessage(saved: 1, failed: 0), "Saved 1 file to Downloads")
-        XCTAssertEqual(ShelfOutput.resultMessage(saved: 3, failed: 1), "Saved 3 files to Downloads — 1 couldn’t be converted")
-        XCTAssertEqual(ShelfOutput.resultMessage(saved: 0, failed: 1), "Couldn’t convert that file")
+        XCTAssertEqual(ShelfOutput.resultMessage(saved: 1, failed: 0, folder: "Desktop"), "Saved 1 file to Desktop")
+        XCTAssertEqual(ShelfOutput.resultMessage(saved: 3, failed: 1, folder: "Exports"),
+                       "Saved 3 files to Exports — 1 couldn’t be converted")
+        XCTAssertEqual(ShelfOutput.resultMessage(saved: 0, failed: 1, folder: "Desktop"), "Couldn’t convert that file")
         XCTAssertEqual(FileShelfTool.countTitle(0), "The shelf is empty")
         XCTAssertEqual(FileShelfTool.countTitle(2), "2 items on the shelf")
     }
@@ -329,7 +348,10 @@ final class FileShelfTests: XCTestCase {
         let out = directory.appendingPathComponent("out", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
 
-        let stripped = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: true, into: out)
+        // The save panel's suggestion matches the name the converter uses.
+        XCTAssertEqual(ShelfImageConverter.outputName(for: source, format: .jpeg, resize: .px640), "IMG_1 640px.jpg")
+        XCTAssertEqual(ShelfImageConverter.outputName(for: source, format: .png, resize: .px3840), "IMG_1.png")
+        let stripped = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: true, into: .folder(out))
         XCTAssertEqual(stripped.lastPathComponent, "IMG_1 640px.jpg")
         let props = try properties(of: stripped)
         XCTAssertEqual(props[kCGImagePropertyPixelWidth] as? Int, 320)
@@ -337,7 +359,7 @@ final class FileShelfTests: XCTestCase {
         XCTAssertNil(props[kCGImagePropertyGPSDictionary])
         XCTAssertNotEqual(props[kCGImagePropertyOrientation] as? Int, 6)
 
-        let kept = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: false, into: out)
+        let kept = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: false, into: .folder(out))
         XCTAssertEqual(kept.lastPathComponent, "IMG_1 640px 2.jpg")
         let keptProps = try properties(of: kept)
         XCTAssertNotNil(keptProps[kCGImagePropertyGPSDictionary])
@@ -350,7 +372,7 @@ final class FileShelfTests: XCTestCase {
     func testTransparentPNGBecomesAnOpaqueJPEGAtFullSize() throws {
         let source = directory.appendingPathComponent("logo.png")
         try writeImage(width: 40, height: 20, to: source, type: .png, alpha: true)
-        let output = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: true, into: directory)
+        let output = try ShelfImageConverter.convert(source, to: .jpeg, resize: .px640, stripMetadata: true, into: .folder(directory))
         XCTAssertEqual(output.lastPathComponent, "logo.jpg")
         let props = try properties(of: output)
         XCTAssertEqual(props[kCGImagePropertyPixelWidth] as? Int, 40)
@@ -361,7 +383,7 @@ final class FileShelfTests: XCTestCase {
         try XCTSkipUnless(ShelfImageFormat.supported.contains(.heic), "No HEIC encoder on this Mac")
         let source = directory.appendingPathComponent("p.png")
         try writeImage(width: 64, height: 48, to: source, type: .png)
-        let output = try ShelfImageConverter.convert(source, to: .heic, resize: .original, stripMetadata: true, into: directory)
+        let output = try ShelfImageConverter.convert(source, to: .heic, resize: .original, stripMetadata: true, into: .folder(directory))
         XCTAssertEqual(output.pathExtension, "heic")
         let imageSource = try XCTUnwrap(CGImageSourceCreateWithURL(output as CFURL, nil))
         XCTAssertEqual(CGImageSourceGetType(imageSource) as String?, UTType.heic.identifier)
@@ -371,7 +393,7 @@ final class FileShelfTests: XCTestCase {
         let bogus = try makeFile("not-an-image.jpg", contents: "hello")
         let out = directory.appendingPathComponent("empty", isDirectory: true)
         try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        XCTAssertThrowsError(try ShelfImageConverter.convert(bogus, to: .png, resize: .original, stripMetadata: true, into: out))
+        XCTAssertThrowsError(try ShelfImageConverter.convert(bogus, to: .png, resize: .original, stripMetadata: true, into: .folder(out)))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: out.path), [])
     }
 
@@ -392,7 +414,7 @@ final class FileShelfTests: XCTestCase {
         let large = directory.appendingPathComponent("Large.pdf")
         try writePDF(pages: 1, side: 100, to: small)
         try writePDF(pages: 2, side: 200, to: large)
-        let merged = try ShelfPDFMerger.merge([large, small], into: directory)
+        let merged = try ShelfPDFMerger.merge([large, small], into: .folder(directory))
         XCTAssertEqual(merged.lastPathComponent, "Large + 1 more.pdf")
         let document = try XCTUnwrap(PDFDocument(url: merged))
         XCTAssertEqual(document.pageCount, 3)
@@ -404,8 +426,8 @@ final class FileShelfTests: XCTestCase {
     }
 
     func testMergeOfNothingOrJunkFails() throws {
-        XCTAssertThrowsError(try ShelfPDFMerger.merge([], into: directory))
+        XCTAssertThrowsError(try ShelfPDFMerger.merge([], into: .folder(directory)))
         let junk = try makeFile("junk.pdf", contents: "not a pdf")
-        XCTAssertThrowsError(try ShelfPDFMerger.merge([junk, junk], into: directory))
+        XCTAssertThrowsError(try ShelfPDFMerger.merge([junk, junk], into: .folder(directory)))
     }
 }

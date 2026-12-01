@@ -1,3 +1,44 @@
+# App Review reply — 2.1.4 (24) rejection, Guideline 2.4.5(i), 2026-12-01
+
+Submission ID `1dbf648f-39b4-4926-acea-a718a6c8b42e`, reviewed on a MacBook Pro
+(14-inch, Nov 2024). One issue: File Shelf saved conversions to a pre-set
+~/Downloads. **Fixed in code — needs a new binary, 2.1.6 (26)** (build 25 is already
+taken in App Store Connect; rename the 2.1.4 version to 2.1.6 there). The 2026-11-27 reply below, which explained the
+Downloads entitlement, is superseded: that entitlement no longer exists.
+
+What changed (checked against the source 2026-12-02): `FileShelfPanel.chooseDestination`
+shows an `NSSavePanel` (one output) or an `NSOpenPanel` folder picker with the
+prompt "Save Here" (several images) as a sheet on the shelf;
+`ShelfOutput.downloadsDirectory()` and `files.downloads.read-write` are gone.
+Menu items are now "JPEG…", "PNG…", "HEIC…", "Merge PDFs…" / "Merge N PDFs in
+Shelf Order…"; the "New files go to Downloads" row is removed.
+
+Also update in App Store Connect before submitting: the description's File
+Shelf line and the App Review notes' entitlement list (both in
+`docs/app-store-listing.md`, already edited).
+
+## Reply text (paste into App Store Connect)
+
+```
+Hello,
+
+Thank you for the review. We have fixed the Guideline 2.4.5(i) issue in version 2.1.6 (26).
+
+The app no longer saves to a pre-set location, and the com.apple.security.files.downloads.read-write entitlement has been removed.
+
+File Shelf (Pro Tools > File Shelf > Show Shelf) now asks where to save every time, using the standard dialogs:
+
+• Selecting one image and choosing Convert > JPEG…, PNG… or HEIC…, or selecting two or more PDFs and choosing Convert > Merge PDFs…, opens the standard Save dialog (NSSavePanel) with a suggested file name. The file is written only where the user chooses.
+• Selecting several images and choosing a format opens the standard Open dialog (NSOpenPanel) for choosing a folder, with a "Save Here" button. The new files are written only into that folder, under names not already taken there.
+• Cancel writes nothing.
+
+The only file entitlement left is com.apple.security.files.user-selected.read-write. It is used for these dialogs, for Screenshot's Save… (also the standard Save dialog), and to keep files the user drops on the shelf reachable after a relaunch.
+
+Thank you.
+```
+
+---
+
 # App Review reply — 2.1.4 (24), information request, 2026-11-27
 
 Submission ID `1dbf648f-39b4-4926-acea-a718a6c8b42e`, reviewed on a MacBook Air
