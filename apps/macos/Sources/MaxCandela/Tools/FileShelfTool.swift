@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import UniformTypeIdentifiers
 
 /// File Shelf (Pro): a floating window to park files on mid-task — drop them
 /// from Finder or any app, drag them back out into any app — plus quick
@@ -7,22 +8,25 @@ import Carbon.HIToolbox
 /// location and camera details left out, and selected PDFs merged in shelf
 /// order. The Yoink / Dropover idea.
 ///
-/// The shelf holds *references*. It never moves, renames, overwrites or
-/// deletes the user's files; conversions write new files to Downloads under
-/// names that are not taken yet, add them to the shelf, and reveal nothing
-/// unless the user clicks Show in Finder. The one thing it does delete is
-/// its own copy of a temporary drop (see `ShelfIngest`), when that copy
-/// leaves the shelf.
+/// The shelf holds *references*. It never moves, renames or deletes the
+/// user's files. A conversion first asks where to save — a save panel for
+/// one output, a folder picker for several (App Review, Guideline
+/// 2.4.5(i): no pre-set location) — then writes new files there, adds them
+/// to the shelf, and reveals nothing unless the user clicks Show in Finder.
+/// The only file it ever replaces is one the user named and confirmed in
+/// the save panel. The one thing it does delete is its own copy of a
+/// temporary drop (see `ShelfIngest`), when that copy leaves the shelf.
 ///
 /// The shelf survives a relaunch through security-scoped bookmarks
 /// (`ShelfLibrary`); entries whose file has gone are dropped without a word.
 ///
-/// Entitlements — the first tool that needs any beyond the base set:
-///  - `files.user-selected.read-only`: keep using a dropped file after a
-///    relaunch. Read-only, because the shelf never writes to the user's
-///    files.
-///  - `files.downloads.read-write`: where conversions go. No folder picker
-///    and no writing next to the original, which the sandbox refuses.
+/// Entitlement: `files.user-selected.read-write`, for two things — keeping
+/// a dropped file after a relaunch (the bookmark itself is read-only
+/// scoped; the shelf never writes to a dropped file), and writing a
+/// conversion where the user pointed the save panel or folder picker.
+/// Writing next to the original is refused by the sandbox, and the
+/// `files.downloads.read-write` default it once used was rejected by App
+/// Review, so there is deliberately no default location.
 /// No system permission prompt is involved.
 ///
 /// ⚠️ Not exercised at runtime during development (the build machine is
@@ -237,11 +241,16 @@ final class FileShelfTool: MenuTool, FileShelfPanelDelegate {
 
     func shelfPanelConvert(_ ids: Set<UUID>, to format: ShelfImageFormat) {
         let sources = library.model.selected(ids, kind: .image).map(\.url)
+        guard let first = sources.first else { return }
         let resize = self.resize, strip = stripMetadata
-        run(count: sources.count, verb: "Converting") { downloads in
+        let request: ShelfSaveRequest = sources.count == 1
+            ? .file(suggestedName: ShelfImageConverter.outputName(for: first, format: format, resize: resize),
+                    type: format.type)
+            : .folder(fileCount: sources.count)
+        save(request, verb: "Converting") { destination in
             sources.map { source in
                 Result { try ShelfImageConverter.convert(source, to: format, resize: resize,
-                                                         stripMetadata: strip, into: downloads) }
+                                                         stripMetadata: strip, into: destination) }
             }
         }
     }
@@ -249,23 +258,37 @@ final class FileShelfTool: MenuTool, FileShelfPanelDelegate {
     func shelfPanelMergePDFs(_ ids: Set<UUID>) {
         let sources = library.model.selected(ids, kind: .pdf).map(\.url)
         guard sources.count > 1 else { return }
-        run(count: 1, verb: "Merging") { downloads in
-            [Result { try ShelfPDFMerger.merge(sources, into: downloads) }]
+        let name = ShelfOutput.mergedName(first: sources[0].lastPathComponent, count: sources.count)
+        save(.file(suggestedName: name, type: .pdf), verb: "Merging") { destination in
+            [Result { try ShelfPDFMerger.merge(sources, into: destination) }]
+        }
+    }
+
+    /// Asks where the output goes, then runs. Cancel writes nothing and
+    /// says nothing. Pro lapsing while the panel is up (the shelf unloads)
+    /// also writes nothing.
+    private func save(_ request: ShelfSaveRequest, verb: String,
+                      work: @escaping (ShelfDestination) -> [Result<URL, Error>]) {
+        guard let panel = panelIfBuilt else {
+            NSSound.beep()
+            return
+        }
+        panel.chooseDestination(request) { [weak self] destination in
+            guard let self, let destination, self.library.isLoaded else { return }
+            self.run(verb: verb, destination: destination, work: work)
         }
     }
 
     /// Does the work off the main thread, then puts the new files on the
     /// shelf, selected — so Show in Finder is one click away — and says
     /// where they went. Nothing is revealed or opened automatically.
-    private func run(count: Int, verb: String, work: @escaping (URL) -> [Result<URL, Error>]) {
-        guard count > 0, let downloads = ShelfOutput.downloadsDirectory() else {
-            NSSound.beep()
-            return
-        }
+    private func run(verb: String, destination: ShelfDestination,
+                     work: @escaping (ShelfDestination) -> [Result<URL, Error>]) {
         let panel = panelIfBuilt
+        let folder = FileManager.default.displayName(atPath: destination.folderURL.path)
         panel?.setBusy(true, status: "\(verb)…")
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let results = work(downloads)
+            let results = work(destination)
             DispatchQueue.main.async {
                 guard let self else { return }
                 var outputs: [URL] = []
@@ -281,7 +304,8 @@ final class FileShelfTool: MenuTool, FileShelfPanelDelegate {
                 let added = self.library.isLoaded ? self.library.addReferences(outputs) : []
                 if failed > 0 { NSSound.beep() }
                 self.changed(selecting: Set(added.map(\.id)))
-                panel?.setBusy(false, status: ShelfOutput.resultMessage(saved: outputs.count, failed: failed))
+                panel?.setBusy(false, status: ShelfOutput.resultMessage(saved: outputs.count, failed: failed,
+                                                                        folder: folder))
             }
         }
     }

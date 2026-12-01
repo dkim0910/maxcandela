@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import QuickLookThumbnailing
+import UniformTypeIdentifiers
 
 /// What the shelf window asks of its owner. Everything that changes the
 /// shelf goes through here; the panel itself only shows and selects.
@@ -14,6 +15,14 @@ protocol FileShelfPanelDelegate: AnyObject {
     func shelfPanelClear()
     func shelfPanelConvert(_ ids: Set<UUID>, to format: ShelfImageFormat)
     func shelfPanelMergePDFs(_ ids: Set<UUID>)
+}
+
+/// What to ask before a conversion writes anything.
+enum ShelfSaveRequest {
+    /// One output: a save panel offering this name.
+    case file(suggestedName: String, type: UTType)
+    /// Several outputs: a folder picker; each file keeps its own name.
+    case folder(fileCount: Int)
 }
 
 /// The File Shelf window (Pro): a floating, non-activating panel. Drop files
@@ -185,6 +194,40 @@ final class FileShelfPanel: NSObject, NSCollectionViewDataSource, NSCollectionVi
 
     func showStatus(_ text: String) { statusLabel.stringValue = text }
 
+    /// Asks where a conversion's output goes, every time, with the standard
+    /// panels — App Review rejected the pre-set ~/Downloads (Guideline
+    /// 2.4.5(i)). The panels remember the last folder themselves.
+    ///
+    /// A sheet on the shelf, not a free-standing panel: the shelf floats
+    /// above normal windows and would cover one. The app is activated first
+    /// because the shelf never activates it, and the name field needs the
+    /// keyboard. `completion` gets nil on Cancel.
+    func chooseDestination(_ request: ShelfSaveRequest, completion: @escaping (ShelfDestination?) -> Void) {
+        NSApp.activate(ignoringOtherApps: true)
+        switch request {
+        case .file(let name, let type):
+            let save = NSSavePanel()
+            save.allowedContentTypes = [type]
+            save.nameFieldStringValue = name
+            save.canCreateDirectories = true
+            save.isExtensionHidden = false
+            save.beginSheetModal(for: panel) { response in
+                completion(response == .OK ? save.url.map(ShelfDestination.file) : nil)
+            }
+        case .folder(let count):
+            let open = NSOpenPanel()
+            open.canChooseFiles = false
+            open.canChooseDirectories = true
+            open.allowsMultipleSelection = false
+            open.canCreateDirectories = true
+            open.prompt = "Save Here"
+            open.message = "Choose a folder for the \(count) converted images."
+            open.beginSheetModal(for: panel) { response in
+                completion(response == .OK ? open.url.map(ShelfDestination.folder) : nil)
+            }
+        }
+    }
+
     func setBusy(_ busy: Bool, status: String? = nil) {
         isBusy = busy
         if let status { showStatus(status) }
@@ -257,7 +300,7 @@ final class FileShelfPanel: NSObject, NSCollectionViewDataSource, NSCollectionVi
         menu.addItem(withTitle: "Convert", action: nil, keyEquivalent: "")   // the pull-down's own title
         menu.addItem(.sectionHeader(title: images > 1 ? "Save \(images) Images As" : "Save Image As"))
         for format in ShelfImageFormat.supported {
-            let item = NSMenuItem(title: format.title, action: #selector(convert(_:)), keyEquivalent: "")
+            let item = NSMenuItem(title: "\(format.title)…", action: #selector(convert(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = format.rawValue
             item.isEnabled = images > 0
@@ -278,15 +321,12 @@ final class FileShelfPanel: NSObject, NSCollectionViewDataSource, NSCollectionVi
         strip.toolTip = "Leaves out EXIF, GPS, IPTC and TIFF metadata. The colour profile is kept."
         menu.addItem(strip)
         menu.addItem(.separator())
-        let merge = NSMenuItem(title: pdfs > 1 ? "Merge \(pdfs) PDFs in Shelf Order" : "Merge PDFs",
+        let merge = NSMenuItem(title: pdfs > 1 ? "Merge \(pdfs) PDFs in Shelf Order…" : "Merge PDFs…",
                                action: #selector(mergePDFs), keyEquivalent: "")
         merge.target = self
         merge.isEnabled = pdfs > 1
         merge.toolTip = "Select two or more PDFs. Drag them on the shelf to change the order."
         menu.addItem(merge)
-        let note = NSMenuItem(title: "New files go to Downloads", action: nil, keyEquivalent: "")
-        note.isEnabled = false
-        menu.addItem(note)
     }
 
     // MARK: - Data source

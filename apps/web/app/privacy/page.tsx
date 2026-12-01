@@ -64,9 +64,9 @@ export default function PrivacyPage() {
         <li>File Shelf has access only to the files you drop on it, and keeps
           a reference to them so they are still on the shelf after a restart.
           It never changes, moves or deletes those files. Converted images and
-          merged PDFs are written as new files to your Downloads folder;
-          converted images leave out location and camera details unless you
-          switch that off. Screenshot’s Save writes only to the file you pick
+          merged PDFs are written as new files only where you choose in the
+          Save dialog or folder picker; converted images leave out location
+          and camera details unless you switch that off. Screenshot’s Save writes only to the file you pick
           in the save dialog.</li>
         <li>Dim Background Windows asks macOS for the position, size and owning
           app of the windows on screen — not their titles or contents — to

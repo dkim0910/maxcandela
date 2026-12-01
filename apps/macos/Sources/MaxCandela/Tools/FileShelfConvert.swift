@@ -77,16 +77,33 @@ enum ShelfConvertError: Error {
     case unreadable, encodeFailed, locked, empty
 }
 
-/// Output naming and writing. Never overwrites: a name already taken gets
-/// " 2", " 3"… the way Finder does it, and the write itself refuses to
-/// replace a file that appeared in the meantime.
-enum ShelfOutput {
-    /// The real ~/Downloads. Inside the sandbox the system hands back the
-    /// container's `Downloads`, a symlink to it; resolving it means a path
-    /// that "Show in Finder" and other apps see as the user's own folder.
-    static func downloadsDirectory() -> URL? {
-        FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first?.resolvingSymlinksInPath()
+/// Where a conversion's output goes. Always a place the user just picked in
+/// a standard panel (`FileShelfPanel.chooseDestination`) — never a pre-set
+/// folder. App Review rejected 2.1.4 (24) under Guideline 2.4.5(i) for
+/// writing to ~/Downloads, and the sandbox refuses writing next to the
+/// original, so there is no default location at all.
+enum ShelfDestination {
+    /// Several outputs: each keeps its own name inside a folder chosen in
+    /// the open panel, and a name already taken there gets " 2", " 3"….
+    case folder(URL)
+    /// One output: exactly the file named in the save panel. The panel has
+    /// already asked before replacing an existing file, so this one does.
+    case file(URL)
+
+    /// The folder the output lands in, for the status line.
+    var folderURL: URL {
+        switch self {
+        case .folder(let url): return url
+        case .file(let url): return url.deletingLastPathComponent()
+        }
     }
+}
+
+/// Output naming and writing. Never replaces a file the user did not name:
+/// in a folder, a name already taken gets " 2", " 3"… the way Finder does
+/// it, and the write itself refuses to replace a file that appeared in the
+/// meantime.
+enum ShelfOutput {
 
     /// Pure, unit-tested.
     static func candidateName(_ preferred: String, attempt: Int) -> String {
@@ -117,12 +134,26 @@ enum ShelfOutput {
         return count > 1 ? "\(name) + \(count - 1) more.pdf" : "\(name).pdf"
     }
 
-    /// Pure, unit-tested. The line the shelf shows after a conversion.
-    static func resultMessage(saved: Int, failed: Int) -> String {
+    /// Pure, unit-tested. The line the shelf shows after a conversion;
+    /// `folder` is the display name of where the files went.
+    static func resultMessage(saved: Int, failed: Int, folder: String) -> String {
         let files = saved == 1 ? "1 file" : "\(saved) files"
-        if failed == 0 { return "Saved \(files) to Downloads" }
+        if failed == 0 { return "Saved \(files) to \(folder)" }
         if saved == 0 { return failed == 1 ? "Couldn’t convert that file" : "Couldn’t convert those \(failed) files" }
-        return "Saved \(files) to Downloads — \(failed) couldn’t be converted"
+        return "Saved \(files) to \(folder) — \(failed) couldn’t be converted"
+    }
+
+    /// Writes one output to `destination`. A file chosen in the save panel
+    /// is written as-is: not atomically, because the sandbox grants that
+    /// one path, not a temporary file beside it (same as Screenshot's Save…).
+    static func save(_ data: Data, preferredName: String, to destination: ShelfDestination) throws -> URL {
+        switch destination {
+        case .folder(let directory):
+            return try write(data, preferredName: preferredName, in: directory)
+        case .file(let url):
+            try data.write(to: url)
+            return url
+        }
     }
 
     /// Writes `data` under the first free variant of `preferredName`.
@@ -147,10 +178,28 @@ enum ShelfOutput {
 /// Image conversion with ImageIO. The first frame only — an animated GIF or
 /// a multi-page TIFF becomes one still.
 enum ShelfImageConverter {
-    /// Converts one image into `directory` and returns the new file's URL.
-    /// Safe off the main thread.
+    /// The name a converted copy of `source` gets — what the save panel
+    /// suggests for one image, and what each of several is called in the
+    /// chosen folder. Reads only the header, never the pixels.
+    static func outputName(for source: URL, format: ShelfImageFormat, resize: ShelfResize) -> String {
+        var longestSide: Int?
+        if let imageSource = CGImageSourceCreateWithURL(source as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
+           CGImageSourceGetCount(imageSource) > 0,
+           let properties = CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any],
+           let width = properties[kCGImagePropertyPixelWidth] as? Int,
+           let height = properties[kCGImagePropertyPixelHeight] as? Int {
+            longestSide = resize.targetLongestSide(width: width, height: height)
+        }
+        return ShelfOutput.convertedName(source: source.lastPathComponent, longestSide: longestSide,
+                                         fileExtension: format.fileExtension)
+    }
+
+    /// Converts one image into `destination` and returns the new file's URL.
+    /// Safe off the main thread. The whole image is encoded before anything
+    /// is written, so even a save-panel choice that replaces the source
+    /// itself reads it intact.
     static func convert(_ source: URL, to format: ShelfImageFormat, resize: ShelfResize,
-                        stripMetadata: Bool, into directory: URL) throws -> URL {
+                        stripMetadata: Bool, into destination: ShelfDestination) throws -> URL {
         guard let imageSource = CGImageSourceCreateWithURL(source as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary),
               CGImageSourceGetCount(imageSource) > 0 else { throw ShelfConvertError.unreadable }
         let properties = (CGImageSourceCopyPropertiesAtIndex(imageSource, 0, nil) as? [CFString: Any]) ?? [:]
@@ -177,17 +226,17 @@ enum ShelfImageConverter {
         }
 
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data as CFMutableData, format.type.identifier as CFString, 1, nil) else {
+        guard let encoder = CGImageDestinationCreateWithData(data as CFMutableData, format.type.identifier as CFString, 1, nil) else {
             throw ShelfConvertError.encodeFailed
         }
-        CGImageDestinationAddImage(destination, image,
+        CGImageDestinationAddImage(encoder, image,
                                    outputProperties(source: properties, stripMetadata: stripMetadata,
                                                     quality: format.quality) as CFDictionary)
-        guard CGImageDestinationFinalize(destination) else { throw ShelfConvertError.encodeFailed }
+        guard CGImageDestinationFinalize(encoder) else { throw ShelfConvertError.encodeFailed }
 
         let name = ShelfOutput.convertedName(source: source.lastPathComponent, longestSide: target,
                                              fileExtension: format.fileExtension)
-        return try ShelfOutput.write(data as Data, preferredName: name, in: directory)
+        return try ShelfOutput.save(data as Data, preferredName: name, to: destination)
     }
 
     /// Pure, unit-tested. What to write alongside the pixels.
@@ -251,9 +300,9 @@ enum ShelfImageConverter {
 /// PDF merging with PDFKit. Safe off the main thread (no view involved).
 enum ShelfPDFMerger {
     /// Merges `sources` in the order given — the shelf passes them in shelf
-    /// order — into one new PDF in `directory`. A password-locked PDF stops
+    /// order — into one new PDF at `destination`. A password-locked PDF stops
     /// the merge rather than being silently left out.
-    static func merge(_ sources: [URL], into directory: URL) throws -> URL {
+    static func merge(_ sources: [URL], into destination: ShelfDestination) throws -> URL {
         guard let first = sources.first else { throw ShelfConvertError.empty }
         let merged = PDFDocument()
         for url in sources {
@@ -266,7 +315,7 @@ enum ShelfPDFMerger {
             }
         }
         guard merged.pageCount > 0, let data = merged.dataRepresentation() else { throw ShelfConvertError.empty }
-        return try ShelfOutput.write(data, preferredName: ShelfOutput.mergedName(first: first.lastPathComponent, count: sources.count),
-                                     in: directory)
+        return try ShelfOutput.save(data, preferredName: ShelfOutput.mergedName(first: first.lastPathComponent, count: sources.count),
+                                    to: destination)
     }
 }

@@ -477,7 +477,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 303 across 20 suites (one per file in
+swift test                  # unit tests — 305 across 20 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -878,10 +878,26 @@ renders; nothing beyond that has been clicked through.
 | QR Code from Clipboard (in Generate) | free | `QRCode` | none |
 | Screenshot + markup editor | Pro | `ScreenshotTool`, `ScreenCapture`, `CaptureOverlay`, `Annotation*`, `ScreenshotEditor`, `ImageExport` | `files.user-selected.read-write` (Save…) |
 | Scan QR Code from Screen | Pro | `ScreenTextTool(reading: .codes)` | none (Screen Recording, as before) |
-| File Shelf (+ convert, merge PDFs) | Pro | `FileShelf*` | `files.user-selected.read-write`, `files.downloads.read-write` |
+| File Shelf (+ convert, merge PDFs) | Pro | `FileShelf*` | `files.user-selected.read-write` (output goes where a save panel / folder picker says — see the 2.4.5(i) note below) |
 | Dim Background Windows | Pro | `WindowDimmerTool` | none *if* window bounds stay readable without Screen Recording — undocumented; fails safe ("Paused") |
 | Bluetooth quick-connect | Pro | `BluetoothTool`, `BluetoothCentral` | `device.bluetooth` + `NSBluetoothAlwaysUsageDescription`; battery only via GATT Battery Service (AirPods/Magic devices show none) |
 | App Volume (per-app 0–200%) | Pro | `AppVolume*`, `ProcessTap` | `device.audio-input` + `NSAudioCaptureUsageDescription`; Core Audio process taps, macOS 14.2+ (`isSupported` hides it below). **Unproven sandboxed** — run the spike first: `scripts/spikes/tapspike/run-sandboxed.sh` |
+
+**File Shelf has no pre-set save location (2026-12-02).** 2.1.4 (24) was
+rejected on 2026-12-01 under **Guideline 2.4.5(i)** for writing conversions
+to ~/Downloads ("have the user choose … using standard Open/Save dialogs").
+Convert and Merge now ask every time, as a sheet on the shelf
+(`FileShelfPanel.chooseDestination`): an `NSSavePanel` for one output, an
+`NSOpenPanel` folder picker for several images (unique names there, never
+overwriting). `files.downloads.read-write` is **gone** from the entitlements
+— do not add it back, and do not add a "default folder" either; a folder the
+user picked once and we remember would be arguable, a folder we chose is
+what got rejected. Build + 305 tests pass and the Release build's signed
+entitlements were checked; **the panels have not been clicked through on
+screen** — in particular whether the sheet takes typing on the
+non-activating shelf panel (the code activates the app first). Resubmitted
+as **2.1.6 (26)** (Daniel's numbers; build 25 is taken in App Store Connect). Reply text in
+`docs/app-review-reply.md`.
 
 `ScreenTextTool`'s region overlay moved to `CaptureOverlay` and captures now
 exclude our own windows via the SCK filter (the 120 ms sleep is gone).
@@ -1036,8 +1052,8 @@ open MaxCandela.xcodeproj      # then Product → Archive → Distribute
 ```
 
 The project reuses the same `Sources/MaxCandela` code, `Resources/Info.plist`,
-`Resources/MaxCandela.entitlements` (seven keys: sandbox, network client,
-calendars, Bluetooth, user-selected files read-write, Downloads read-write,
+`Resources/MaxCandela.entitlements` (six keys: sandbox, network client,
+calendars, Bluetooth, user-selected files read-write,
 audio input), and an app-icon asset
 catalog at `Resources/Assets.xcassets` (generated from `make-icon.swift`'s
 PNGs). A post-build script injects `GA_API_SECRET` and `RC_PUBLIC_API_KEY`
@@ -1400,7 +1416,13 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [x] **2.1.4 (24)** — current source version, **uploaded 2026-11-23**
+- [ ] **2.1.6 (26)** — current source version, set 2026-12-02 (Daniel) for
+      the Guideline 2.4.5(i) fix (File Shelf's pre-set ~/Downloads). Not
+      archived yet. In App Store Connect: the rejected 2.1.4 never shipped,
+      so rename that version to 2.1.6, attach build 26, update the File Shelf
+      line + review notes from `docs/app-store-listing.md`, paste the reply
+      from `docs/app-review-reply.md`, submit.
+- [x] **2.1.4 (24)** — rejected 2026-12-01 (2.4.5(i)); **uploaded 2026-11-23**
       (Daniel set the numbers; same code as 2.1.0 (22), uploaded the day
       before and now superseded — attach build 24, not 22).
 - [x] **2.1.0 (22)** — uploaded 2026-11-22, superseded by 2.1.4 (24)
@@ -1455,7 +1477,7 @@ does disabling instantly restore it) is required before claiming it works.
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.4 (24) | uploaded 2026-11-23; 2.1.0 (22) uploaded 2026-11-22, unused |
+  | This repo | 2.1.6 (26) | 2026-12-02, for the 2.4.5(i) File Shelf fix — not archived yet; 2.1.4 (24) was rejected, 25 sits unused in App Store Connect |
   | App Store Connect | 2.0.0 (20) "Waiting for Review" | to be withdrawn and renamed 2.1.4 with build 24; builds 21 and 22 unused |
   | `/Applications/MaxCandela.app` | 1.1.8 (18) | store install, checked 2026-11-22 |
   | App Store (live) | 1.1.8 | bug-sweep release |

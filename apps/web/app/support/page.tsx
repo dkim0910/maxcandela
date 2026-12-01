@@ -164,12 +164,13 @@ export default function SupportPage() {
 
       <h3>Where do File Shelf conversions go?</h3>
       <p>
-        Converted images and merged PDFs are saved as new files in your
-        Downloads folder, under a name that isn’t already taken, and added to
-        the shelf. The shelf never changes, moves or deletes the files you
-        drop on it — removing one only takes it off the shelf. Converted
-        images leave out the location and camera details unless you switch
-        that off.
+        Wherever you choose. Converting one image or merging PDFs opens the
+        standard Save dialog; converting several images at once asks for a
+        folder, and a name already taken there gets a number added instead of
+        replacing the file. The new files are added to the shelf. The shelf
+        never changes, moves or deletes the files you drop on it — removing
+        one only takes it off the shelf. Converted images leave out the
+        location and camera details unless you switch that off.
       </p>
 
       <h3>Where is Hide Menu Bar Icons on macOS 27?</h3>
