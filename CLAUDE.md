@@ -275,7 +275,7 @@ the before/after and the `#demo` toggle row, pricing, FAQ);
 `components/NavBar.tsx` is links-only (toggle
 deliberately lives in the demo row); `components/LegalShell.tsx` +
 `SiteFooter.tsx` wrap the secondary pages `/about`, `/privacy`, `/terms`,
-`/support`, `/how-it-works`, `/betterdisplay-alternative` and the 404. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
+`/support`, `/how-it-works`, `/betterdisplay-alternative`, `/vivid-alternative` and the 404. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
 (folder/index.html per route so static hosts serve them).
 
 ### SEO / metadata / analytics (apps/web)
@@ -1416,7 +1416,9 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [ ] **2.1.6 (26)** — current source version, set 2026-12-02 (Daniel) for
+- [x] *(Daniel reports this done, 2026-12-04. The store still listed 1.1.8
+      that morning — check the iTunes lookup before assuming it is live.)*
+      **2.1.6 (26)** — current source version, set 2026-12-02 (Daniel) for
       the Guideline 2.4.5(i) fix (File Shelf's pre-set ~/Downloads). Not
       archived yet. In App Store Connect: the rejected 2.1.4 never shipped,
       so rename that version to 2.1.6, attach build 26, update the File Shelf
@@ -1630,13 +1632,15 @@ does disabling instantly restore it) is required before claiming it works.
 
 None of these are code; all were verified live on 2026-08-27.
 
-- [ ] **Enforce HTTPS on GitHub Pages.** `curl -sSI http://maxcandela.com/`
+- [x] *(Verified 2026-12-04: `http://maxcandela.com/` now 301s to
+      `https://`.)* **Enforce HTTPS on GitHub Pages.** `curl -sSI http://maxcandela.com/`
       returns `200`, not a redirect — every page is reachable over plain HTTP,
       and the Pages API reports `"https_enforced": false`. Repo Settings →
       Pages → check **Enforce HTTPS**. This also fixes the legacy
       `dkim0910.github.io/maxcandela/` redirect, which currently points at
       `http://`.
-- [ ] **Fix or remove the `www` record.** `www.maxcandela.com` resolves to the
+- [x] *(Verified 2026-12-04: `https://www.maxcandela.com/` completes TLS and
+      301s to the apex.)* **Fix or remove the `www` record.** `www.maxcandela.com` resolves to the
       Pages IPs but the certificate covers the apex only (`CN = *.github.io` is
       served), so a browser shows a full "connection is not private"
       interstitial before the (correct) 301 ever runs. Either re-save the
@@ -1665,7 +1669,15 @@ None of these are code; all were verified live on 2026-08-27.
       verification runs created (`8D0B…`) was deleted, so Customers starts at
       0. Expect the "Trials" chart to stay empty by design (see "Conversion
       tracking").
-- [ ] **Bing Webmaster Tools: verify + submit.** Nothing exists yet
+- [x] *(Checked in the Bing console 2026-12-04: **verified** — via the GSC
+      import, which is why the site carries no file or meta tag. Sitemap
+      submitted 11/29, crawled 12/1, Success, 7 URLs. 3 impressions / 0
+      clicks over Sep–Dec. Its two "Moderate" recommendations — identical
+      titles and identical meta descriptions — each list exactly two URLs,
+      `http://` and `https://maxcandela.com/`, with the *old* home-page
+      title; that is the pre-HTTPS-enforcement scan, not a real duplicate,
+      and should clear on Bing's next scan. The original note follows.)*
+      **Bing Webmaster Tools: verify + submit.** Nothing exists yet
       (`/BingSiteAuth.xml` → 404, no `msvalidate.01`). Daniel chose the
       *Import from Google Search Console* flow — worth knowing Bing's own docs
       say that import re-validates against continued GSC access, so if Google
@@ -1682,7 +1694,16 @@ None of these are code; all were verified live on 2026-08-27.
       and any Request-Indexing quota spent on them is wasted.
 - [x] *(2026-11-22: `/betterdisplay-alternative/` built — see "BetterDisplay
       follow-ups". The Vivid page below is still not.)*
-- [ ] Content: a `/vivid-alternative/` comparison page is the highest-value
+- [x] *(2026-12-04: `/vivid-alternative/` built — sitemap + footer, same
+      layout as the BetterDisplay page. Every Vivid claim is sourced and dated
+      in the file's header comment: its App Store listing (2.19), the US
+      store page's IAP price ($14.99) and getvivid.app (€10 / €40 / €60,
+      Setapp, M5 Pro/Max "supported"). Their site and listing contradict each
+      other on Studio Display XDR and the 13″ M1 MacBook Pro, so the page
+      states neither. **Needs Daniel's read before it merges to `main`**
+      (auto-deploys). Its sitemap `lastmod` falls back to 2026-08-27 until the
+      file is committed. The original note follows.)*
+      Content: a `/vivid-alternative/` comparison page is the highest-value
       addition still outstanding (competitors rank for "Vivid alternative" with
       dedicated pages). **Not built** — it requires competitor pricing and
       feature claims that must be checked by hand before publishing, not

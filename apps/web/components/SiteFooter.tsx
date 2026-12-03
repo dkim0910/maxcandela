@@ -18,6 +18,7 @@ export default function SiteFooter() {
       <nav className="footer-links">
         <Link href="/how-it-works/">How it works</Link>
         <Link href="/betterdisplay-alternative/">vs BetterDisplay</Link>
+        <Link href="/vivid-alternative/">vs Vivid</Link>
         <Link href="/about/">About</Link>
         <Link href="/privacy/">Privacy Policy</Link>
         <Link href="/terms/">Terms of Use</Link>
