@@ -19,7 +19,7 @@ export const dynamic = 'force-static';
  * Deriving it from git is the accurate option (see lib/git.ts, which also
  * feeds the `dateModified` in /how-it-works/'s article schema so the two can
  * never disagree). Do NOT "simplify" this to `new Date()`: build time makes
- * all six routes claim they changed on every deploy, which is the same
+ * every route claim it changed on every deploy, which is the same
  * falsifiable pattern and never self-corrects. Stale is bad; falsely fresh is
  * worse.
  */
@@ -29,6 +29,10 @@ const ROUTES = [
   { path: 'betterdisplay-alternative/', source: 'app/betterdisplay-alternative/page.tsx' },
   { path: 'vivid-alternative/', source: 'app/vivid-alternative/page.tsx' },
   { path: 'brightintosh-alternative/', source: 'app/brightintosh-alternative/page.tsx' },
+  { path: 'xdr-brightness-measurements/', source: 'app/xdr-brightness-measurements/page.tsx' },
+  { path: 'macbook-pro-screen-dim/', source: 'app/macbook-pro-screen-dim/page.tsx' },
+  { path: 'make-mac-screen-darker/', source: 'app/make-mac-screen-darker/page.tsx' },
+  { path: 'keep-mac-awake/', source: 'app/keep-mac-awake/page.tsx' },
   { path: 'about/', source: 'app/about/page.tsx' },
   { path: 'privacy/', source: 'app/privacy/page.tsx' },
   { path: 'terms/', source: 'app/terms/page.tsx' },

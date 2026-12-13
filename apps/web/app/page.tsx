@@ -7,7 +7,7 @@ import ScrollLink from '@/components/ScrollLink';
 import BeforeAfter from '@/components/BeforeAfter';
 import { MenuShot, MockMenuBar } from '@/components/MenuMock';
 import { useBoost } from '@/components/BoostProvider';
-import { APP_STORE_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+import { APP_STORE_URL, GITHUB_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 
 // Responsive sources for the comparison slider. The originals are 3456×2234
 // PNGs (~5 MB each, misnamed .jpg) — far more than the 1240px box can show, so
@@ -105,7 +105,7 @@ const FEATURES = [
 const FAQS = [
   {
     q: 'Is this safe for my display?',
-    a: 'Yes. MaxCandela uses the same HDR headroom macOS itself uses for HDR video, and never exceeds the limit the OS reports. On top of that it runs its own heat protection, because a sustained bright screen warms the panel in a way macOS doesn’t step in for on its own.',
+    a: 'Yes. MaxCandela uses the same HDR headroom macOS itself uses for HDR video, and never asks for more than the limit macOS reports at that moment — a limit macOS lowers by itself on battery and in heat. It also runs its own heat protection on top, because in our tests macOS’s own thermal reading stayed at “nominal” through a full boost: the heat lands in the panel, and that reading watches the chip.',
   },
   {
     q: 'Does the screen get warm — and what does MaxCandela do about it?',
@@ -305,6 +305,11 @@ export default function Home() {
             afterLabel="With MaxCandela"
             beforeAlt="MacBook Pro XDR display at the normal macOS brightness cap"
             afterAlt="The same MacBook Pro desktop boosted to full XDR brightness by MaxCandela"
+            // Lazy since 2026-12-14: measured at 1728×962, the page's LCP is
+            // the hero <h1> (156 ms) and this slider starts ~2,800 px down.
+            // Eager + fetchPriority=high made React preload both images in
+            // <head>, competing with the first screen for nothing.
+            lazy
           />
 
           <div className="demo" id="demo">
@@ -422,7 +427,11 @@ export default function Home() {
             </Link>{' '}
             — why macOS caps it, and why a bright wallpaper can’t fix it. Still
             stuck? Our <Link href="/support/">support guide</Link> covers
-            troubleshooting, subscriptions and promo codes. Weighing another
+            troubleshooting, subscriptions and promo codes. More guides:{' '}
+            <Link href="/xdr-brightness-measurements/">what we measured at full XDR brightness</Link>,{' '}
+            <Link href="/macbook-pro-screen-dim/">why a MacBook Pro screen looks dim</Link>,{' '}
+            <Link href="/make-mac-screen-darker/">going darker than the lowest brightness</Link>{' '}
+            and <Link href="/keep-mac-awake/">keeping a Mac awake</Link>. Weighing another
             app? Compare{' '}
             <Link href="/betterdisplay-alternative/">MaxCandela vs BetterDisplay</Link>,{' '}
             <Link href="/vivid-alternative/">vs Vivid</Link> and{' '}
@@ -457,7 +466,12 @@ const homeSchema = {
       // the listing's sellerUrl already points back here.
       downloadUrl: APP_STORE_URL,
       installUrl: APP_STORE_URL,
-      sameAs: [APP_STORE_URL],
+      // The store listing, and the public source (MIT) — both identify this app.
+      sameAs: [APP_STORE_URL, GITHUB_URL],
+      // Stated so an engine answering "will it work on my Mac?" has the real
+      // answer: the tools run anywhere, the boost needs an XDR display.
+      softwareRequirements:
+        'macOS 15.6 or later. The brightness boost needs a display with HDR headroom: MacBook Pro 14″/16″ with Liquid Retina XDR, or Pro Display XDR.',
       publisher: { '@id': `${SITE_ORIGIN}#organization` },
       description:
         'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, world clocks, a month calendar, a sound switcher, a system read-out, desktop icon and notch hiding, and Extra Dim. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
@@ -467,6 +481,16 @@ const homeSchema = {
       // `category: In-app purchase` matters: the App Store listing is Free, so
       // a bare $9.99 Offer contradicted the page it links to.
       offers: [
+        // The download itself — free, as the listing says. First, so a reader
+        // of the graph sees the app's own price before the optional unlocks.
+        {
+          '@type': 'Offer',
+          name: 'Download',
+          price: '0',
+          priceCurrency: 'USD',
+          availability: 'https://schema.org/InStock',
+          url: APP_STORE_URL,
+        },
         {
           '@type': 'Offer',
           name: 'Lifetime',
@@ -481,6 +505,12 @@ const homeSchema = {
           name: 'Monthly',
           price: '0.99',
           priceCurrency: 'USD',
+          priceSpecification: {
+            '@type': 'UnitPriceSpecification',
+            price: '0.99',
+            priceCurrency: 'USD',
+            billingDuration: 'P1M',
+          },
           category: 'In-app purchase',
           availability: 'https://schema.org/InStock',
           url: APP_STORE_URL,

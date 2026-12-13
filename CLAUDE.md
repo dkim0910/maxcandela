@@ -275,7 +275,12 @@ the before/after and the `#demo` toggle row, pricing, FAQ);
 `components/NavBar.tsx` is links-only (toggle
 deliberately lives in the demo row); `components/LegalShell.tsx` +
 `SiteFooter.tsx` wrap the secondary pages `/about`, `/privacy`, `/terms`,
-`/support`, `/how-it-works`, `/betterdisplay-alternative`, `/vivid-alternative`, `/brightintosh-alternative` and the 404. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
+`/support`, `/how-it-works`, `/betterdisplay-alternative`, `/vivid-alternative`, `/brightintosh-alternative`,
+the guides `/xdr-brightness-measurements`, `/macbook-pro-screen-dim`,
+`/make-mac-screen-darker`, `/keep-mac-awake` (2026-12-14) and the 404.
+Guides take `articleSchema()` and the comparison pages `comparisonSchema()`
+from `lib/schema.ts`, plus `updatedLabel()` for LegalShell's "Last updated"
+— all dated from git, like the sitemap. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
 (folder/index.html per route so static hosts serve them).
 
 ### SEO / metadata / analytics (apps/web)
@@ -303,7 +308,11 @@ deliberately lives in the demo row); `components/LegalShell.tsx` +
   inline bootstrap, first in `<body>`, sets all four signals denied for the
   EEA, UK and CH (by IP, gtag's `region`) and granted elsewhere, then applies
   the saved choice (`localStorage` `maxcandela.consent`). It is the **only
-  loader of AdSense**: on Accept, or with no choice and no bar. Do not put the
+  loader of AdSense**: on Accept, or with no choice and no bar — and only
+  while `ADSENSE_ENABLED` (same file) is true. **It is false since
+  2026-12-14**: AdSense rejected the site, so the loader was ~200 KB and a
+  cookie for no ads. `/privacy` says the site is registered but loads no ad
+  code; flip the flag and that sentence together once AdSense approves. Do not put the
   AdSense `<script>` back in the layout — ownership is proven by the
   `google-adsense-account` meta tag instead. `components/ConsentBar.tsx` shows
   on European time zones and from the footer's "Cookie settings"; Accept and
@@ -1374,6 +1383,8 @@ does disabling instantly restore it) is required before claiming it works.
       `data-nscript` attribute), and `/privacy` restored to the AdSense
       disclosure. No ad units are placed; the loader alone serves only Auto
       ads, and only once AdSense approves the site.
+      **Paused 2026-12-14** (`ADSENSE_ENABLED = false` in `lib/consent.ts`)
+      after the "Low value content" rejection — see "Cookie consent".
 - [x] App menu polish: trial countdown (`Free trial — N days left`) + hover
       tooltip on the ☀️; menu now shows the *real live* headroom instead of the
       inflated theoretical max; brand logo in the paywall + welcome dialogs.
@@ -1874,6 +1885,24 @@ None of these are code; all were verified live on 2026-08-27.
       2026-12-14 at Daniel's request**, together with the cookie consent bar
       and the Search Tools menu image / og.png — so the site shows Search
       Tools a few days before 2.1.7 is in the store.
+      **Second round the same day, after an SEO/GEO audit** (Daniel: "fix
+      all"): `/how-it-works/` rebuilt answer-first (byline, contents box,
+      App Store + demo buttons, the before/after slider, a four-app table,
+      every model figure linked to Apple); four new guides (see the LegalShell
+      route list) built only from Apple's pages, the man pages and this
+      file's own measurements — sources in each file's header; the comparison
+      pages lost their shared template sentences, and the BrightIntosh page
+      stopped calling MaxCandela closed source (the repo is public, MIT);
+      `/about/` gained an open-source section; the home FAQ's safety answer
+      no longer contradicts Apple 101865; `SoftwareApplication` gained a free
+      Download offer, `billingDuration` on Monthly, GitHub in `sameAs`; the
+      home slider is lazy (the LCP is the hero `<h1>`, measured), dropping
+      two 1240-px image preloads; the home `<title>` fits 60 characters;
+      AdSense loader paused. **Not done, deliberately:** a changelog (no
+      reliable release dates on record), `llms.txt`, and a named author —
+      Daniel's name appears nowhere on the site, and that is his call.
+      After it deploys, Request Indexing on the four new guides and the
+      rewritten `/how-it-works/`.
 - [ ] **Google Search Console: resubmit the sitemap and read Page Indexing.**
       Do this *after* the canonical fix deploys — before it, the four secondary
       pages will keep reporting as "Alternate page with proper canonical tag"

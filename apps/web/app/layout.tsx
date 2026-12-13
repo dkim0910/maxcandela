@@ -8,7 +8,9 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'MaxCandela — Menu-bar toolbox for Mac, with an XDR brightness boost',
+  // ≤ 60 characters so Google shows it whole (the OG/Twitter titles below can
+  // run longer — social cards don't cut at 60).
+  title: 'MaxCandela — Mac menu-bar toolbox with XDR brightness boost',
   description:
     '27 Mac tools under one menu-bar icon. Keep Awake, focus timer, clipboard tools and more — free. Pro: screenshots, clipboard manager, XDR brightness boost.',
   applicationName: SITE_NAME,
@@ -115,7 +117,7 @@ const siteSchema = {
       url: SITE_ORIGIN,
       logo: `${SITE_URL}/brand.png`,
       description:
-        'MaxCandela makes a macOS menu-bar app that unlocks the unused EDR brightness headroom in MacBook Pro XDR displays.',
+        'MaxCandela makes a menu-bar toolbox for Mac: 27 small tools under one icon, 14 of them free, including an XDR brightness boost for MacBook Pro.',
       // The only contact channel the site publishes. A contactPoint gives the
       // entity somewhere to resolve to beyond a name and a logo; `url` rather
       // than the address itself, because /support/ is the page that stays

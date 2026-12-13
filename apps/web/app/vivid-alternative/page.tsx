@@ -3,11 +3,12 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { APP_STORE_URL } from '@/lib/site';
+import { comparisonSchema } from '@/lib/schema';
 
 const PATH = '/vivid-alternative/';
 const TITLE = 'MaxCandela vs Vivid for MacBook Pro XDR brightness';
 const DESCRIPTION =
-  'Vivid stretches your brightness keys past the usual max; MaxCandela is a one-click XDR boost with heat management and 26 tools. Price, trial, which to pick.';
+  'Vivid stretches your brightness keys past the usual max; MaxCandela is an XDR boost switch with heat management and 26 more tools. Price, trial, which to pick.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -47,7 +48,7 @@ const CHECKED = 'December 4, 2026';
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'What it is',
-    ours: 'A one-click XDR brightness boost, plus 26 small menu-bar tools',
+    ours: 'An XDR brightness boost you switch on from the menu bar, plus 26 small menu-bar tools',
     theirs:
       'A dedicated brightness app: your brightness keys go past the usual maximum, with battery automation, active-window-only brightening and external-monitor brightness control',
   },
@@ -87,6 +88,20 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
 export default function VividAlternativePage() {
   return (
     <LegalShell path={PATH} title={TITLE} crumb="vs Vivid" updated={CHECKED}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            comparisonSchema({
+              path: PATH,
+              name: TITLE,
+              description: DESCRIPTION,
+              source: 'app/vivid-alternative/page.tsx',
+              competitor: { name: 'Vivid', url: 'https://www.getvivid.app/' },
+            }),
+          ),
+        }}
+      />
       <p>
         Vivid and MaxCandela do the same core thing: they light up the
         brightness a MacBook Pro’s XDR display keeps in reserve for HDR, so
@@ -142,12 +157,16 @@ export default function VividAlternativePage() {
         low brightness, and brightness syncing for external monitors.
       </p>
       <p>
-        <strong>MaxCandela</strong> is a switch. One click on the ☀️ icon, a
-        keyboard shortcut, or an action in the Shortcuts app turns it on, and
-        it drives the display as bright as macOS allows at that moment. There
-        is no level to tune. The{' '}
-        <Link href="/how-it-works/">how-it-works page</Link> explains what it
-        does to get there and why colours stay accurate.
+        <strong>MaxCandela</strong> leaves your brightness keys alone. It is
+        on or off: Turn Boost On, the first row of its ☀️ menu, takes the
+        display to the top of the range macOS allows at that moment, and it
+        keeps following that limit as it moves. If you would rather not open
+        the menu, a single click on the icon, a keyboard shortcut or a
+        Shortcuts action can do the same. So where Vivid gives you more range
+        on the keys you already use, MaxCandela gives you the top of the
+        range without a level to choose. The{' '}
+        <Link href="/how-it-works/">how-it-works guide</Link> explains why the
+        colours stay accurate.
       </p>
 
       <h2>Heat and battery</h2>
@@ -158,11 +177,14 @@ export default function VividAlternativePage() {
         can switch Vivid off by power source or battery level.
       </p>
       <p>
-        MaxCandela adds its own guard on top of macOS’s. It tracks how hard
-        and for how long it has been driving the display, eases the boost
-        down as the panel warms, and switches it off if things get too hot,
-        bringing it back once they cool. It can also pause on battery, run
-        only in the apps you choose, and leave a second display alone.
+        MaxCandela can pause on battery too, and it treats heat as its own
+        job rather than leaving it to macOS: in our tests macOS’s thermal
+        reading stayed at “nominal” through a full boost, because the heat
+        lands in the panel and that reading watches the chip (
+        <Link href="/xdr-brightness-measurements/">what we measured</Link>).
+        So it models how hard and how long it has been driving the display,
+        lowers the boost as the panel warms, and switches it off if things
+        get too hot — then brings it back as they cool.
       </p>
 
       <h2>Choose Vivid if…</h2>
@@ -177,14 +199,15 @@ export default function VividAlternativePage() {
 
       <h2>Choose MaxCandela if…</h2>
       <ul>
-        <li>you want full brightness in one click and nothing to tune;</li>
+        <li>you want full brightness without choosing a level each time;</li>
         <li>you would rather pay $9.99 once (or $0.99 a month) than $14.99 in the Mac App Store;</li>
         <li>you want the boost to look after the display’s temperature itself;</li>
         <li>you want to try the whole screen, not half of it, before you buy;</li>
         <li>
-          you would use the extras: Keep Awake, a focus timer, clipboard
-          tools, Extra Dim and more are free, and Pro adds screenshots with
-          markup, a clipboard manager, a file shelf and per-app volume.
+          a brightness app alone feels like a lot to pay for: MaxCandela’s 13
+          everyday tools and Extra Dim are free to keep, and the same Pro
+          unlock that buys the boost adds screenshots with markup, a
+          clipboard manager and per-app volume.
         </li>
       </ul>
 

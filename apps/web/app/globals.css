@@ -1072,6 +1072,66 @@ h2 {
   color: var(--text-mute);
 }
 
+/* Guides: who wrote it, a caption under a figure. Same quiet grey as the
+   "Last updated" line so neither competes with the text. */
+.legal .legal-byline,
+.legal .legal-caption {
+  font-size: 13px;
+  color: var(--text-mute);
+}
+
+.legal .legal-caption {
+  margin-top: 8px;
+}
+
+/* "On this page" jump links. A hairline box, no fill — like the tables. */
+.legal-toc {
+  margin: 26px 0 6px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.legal .legal-toc p {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+.legal .legal-toc ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.legal .legal-toc li {
+  margin: 2px 0;
+  font-size: 14px;
+}
+
+/* The download row inside a guide: tighter than the hero's, and the
+   secondary button keeps its own colour rather than the link amber. */
+.legal .cta-row {
+  margin: 20px 0 6px;
+}
+
+.legal a.cta-secondary {
+  color: var(--text);
+}
+
+.legal .ba {
+  margin-top: 18px;
+}
+
+/* Jump targets clear the fixed nav bar. */
+.legal h2[id] {
+  scroll-margin-top: 84px;
+}
+/* A command in a table's row header must not break mid-command. */
+.legal th code {
+  white-space: nowrap;
+}
+
 .legal h2 {
   text-align: left;
   font-size: 20px;

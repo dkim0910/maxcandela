@@ -18,6 +18,10 @@ export default function SiteFooter() {
       </Link>
       <nav className="footer-links">
         <Link href="/how-it-works/">How it works</Link>
+        <Link href="/xdr-brightness-measurements/">Measurements</Link>
+        <Link href="/macbook-pro-screen-dim/">Screen too dim?</Link>
+        <Link href="/make-mac-screen-darker/">Darker than lowest</Link>
+        <Link href="/keep-mac-awake/">Keep a Mac awake</Link>
         <Link href="/betterdisplay-alternative/">vs BetterDisplay</Link>
         <Link href="/vivid-alternative/">vs Vivid</Link>
         <Link href="/brightintosh-alternative/">vs BrightIntosh</Link>

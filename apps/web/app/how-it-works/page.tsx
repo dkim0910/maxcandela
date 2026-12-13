@@ -2,8 +2,9 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
-import { firstPublished, lastModified } from '@/lib/git';
-import { APP_STORE_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+import BeforeAfter from '@/components/BeforeAfter';
+import { articleSchema, updatedLabel } from '@/lib/schema';
+import { APP_STORE_URL } from '@/lib/site';
 
 /*
  * Figures on this page, and where they come from (checked 2026-12-14). Re-check
@@ -25,8 +26,12 @@ import { APP_STORE_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
  *    on a Mac laptop" guide (mchlfc3b7879); under Battery ▸ Options on
  *    macOS 26.
  *  - macOS limiting XDR brightness when hot: support.apple.com 101865.
- * No competitor is named on this page, on purpose — nothing here needs
- * checking against someone else's pricing page.
+ *  - "Which apps…" table: every competitor figure is copied from the three
+ *    comparison pages (/vivid-alternative/, /brightintosh-alternative/,
+ *    /betterdisplay-alternative/), where each one is sourced and dated.
+ *    Change it there first, then here — never here alone.
+ * All of these sources are linked visibly in the page, not just listed here:
+ * "Figures are Apple's specs" with no link was the audit's top trust finding.
  */
 
 const PATH = '/how-it-works/';
@@ -36,7 +41,7 @@ const TITLE = 'How to make your MacBook screen brighter than max';
 // and Search Console had it at 0% CTR. ≤ 60 characters so it is not cut.
 const SEO_TITLE = 'How to make your MacBook screen brighter than max (safely)';
 const DESCRIPTION =
-  'The slider stops at 500–600 nits indoors, but a 14″/16″ MacBook Pro panel can sustain 1,000. The free settings to check, the fix that works, and the heat.';
+  'The slider stops at 500–600 nits indoors, but a 14″/16″ MacBook Pro panel can sustain 1,000. The free settings to check, the apps that work, and the heat.';
 
 // This page's own source file — the thing whose commit dates ARE the article's
 // dates. Relative to apps/web, which is `cwd` at build time.
@@ -48,68 +53,72 @@ export const metadata: Metadata = pageMetadata({
   description: DESCRIPTION,
 });
 
-/**
- * The only informational page on the site, so the only one where an article
- * node is honest: the other five are the app's own pages (SoftwareApplication
- * on `/`) or boilerplate. `TechArticle` rather than `Article` because the
- * content is a technical explanation — Google treats it as an Article subtype,
- * so it is eligible for the same treatment with a more accurate type.
- *
- * Dates come from git via the same helper the sitemap uses, so `dateModified`
- * and this route's `<lastmod>` are the same value by construction. Two
- * freshness dates that disagree is the pattern that gets the signal discarded.
- *
- * Deliberately no `HowTo`: despite the page's title, Google retired the HowTo
- * rich result in September 2023, and the markup now buys nothing.
- */
-function articleSchema() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'TechArticle',
-    '@id': `${SITE_URL}${PATH}#article`,
-    headline: TITLE,
-    description: DESCRIPTION,
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}${PATH}` },
-    datePublished: firstPublished(SOURCE).toISOString(),
-    dateModified: lastModified(SOURCE).toISOString(),
-    image: `${SITE_URL}/og.png`,
-    inLanguage: 'en-US',
-    // The Organization node is defined once in the root layout; both of these
-    // reference it by @id rather than restating it.
-    author: { '@id': `${SITE_ORIGIN}#organization` },
-    publisher: { '@id': `${SITE_ORIGIN}#organization` },
-    // Restated rather than referenced by @id: the SoftwareApplication node
-    // lives on the home page, and an @id this page never defines leaves a
-    // dangling reference in the graph a validator reads here.
-    about: { '@type': 'SoftwareApplication', name: SITE_NAME, url: SITE_ORIGIN },
-    articleSection: 'Displays',
-    keywords: [
-      'MacBook Pro brightness',
-      'XDR display',
-      'EDR headroom',
-      'nits',
-      'macOS brightness cap',
-      'brighter than max',
-    ],
-  };
-}
+// Apple's own pages for every figure in the table and the safety section.
+const APPLE = {
+  mbp2021: 'https://support.apple.com/en-us/111902',
+  mbp2023: 'https://support.apple.com/en-us/111340',
+  m3: 'https://support.apple.com/en-us/117736',
+  m4: 'https://support.apple.com/en-us/121552',
+  m5: 'https://support.apple.com/en-us/125405',
+  m6: 'https://support.apple.com/en-us/148300',
+  proled: 'https://www.apple.com/macbook-pro/proled-xdr-display/',
+  hotLimit: 'https://support.apple.com/en-us/101865',
+  battery: 'https://support.apple.com/guide/mac-help/change-battery-settings-mchlfc3b7879/mac',
+  autoBrightness: 'https://support.apple.com/guide/mac-help/mchlp2704/mac',
+};
+
+const COMPARE_NORMAL = {
+  src: '/compare-normal-2480.webp',
+  srcSet: '/compare-normal-1240.webp 1240w, /compare-normal-2480.webp 2480w',
+};
+const COMPARE_BOOSTED = {
+  src: '/compare-boosted-2480.webp',
+  srcSet: '/compare-boosted-1240.webp 1240w, /compare-boosted-2480.webp 2480w',
+};
+
+/** Jump links, in page order — also the order the sections must stay in. */
+const SECTIONS = [
+  { id: 'how-bright', label: 'How bright is a MacBook Pro screen?' },
+  { id: 'why-capped', label: 'Why does macOS cap the brightness?' },
+  { id: 'see-it', label: 'How can you see the extra brightness for free?' },
+  { id: 'why-not-wallpaper', label: 'Why doesn’t a white wallpaper work?' },
+  { id: 'what-works', label: 'What actually works?' },
+  { id: 'apps', label: 'Which apps make a Mac brighter than max?' },
+  { id: 'heat', label: 'Does it make the Mac hotter?' },
+  { id: 'safe', label: 'Is it safe?' },
+];
 
 export default function HowItWorksPage() {
   return (
-    <LegalShell path={PATH} title={TITLE} crumb="How it works">
+    <LegalShell path={PATH} title={TITLE} crumb="How it works" updated={updatedLabel(SOURCE)}>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema()) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            articleSchema({
+              path: PATH,
+              headline: TITLE,
+              description: DESCRIPTION,
+              source: SOURCE,
+              section: 'Displays',
+              keywords: [
+                'MacBook Pro brightness',
+                'XDR display',
+                'EDR headroom',
+                'nits',
+                'macOS brightness cap',
+                'brighter than max',
+              ],
+            }),
+          ),
+        }}
       />
-      <p>
-        If you have pushed the brightness slider on a 14″ or 16″ MacBook Pro
-        all the way up and thought <em>“this panel can do more than
-        this”</em> — you are right. It can. Here is exactly why macOS holds
-        the rest back, what you can change for free, why the obvious
-        workarounds fail, and what actually works.
+      <p className="legal-byline">
+        By the developer of MaxCandela, tested on a 16″ MacBook Pro (M1 Pro).
+        Every figure links to Apple’s own page.
       </p>
 
-      <h2>The short answer</h2>
+      <h2 id="short-answer">The short answer</h2>
       <p>
         On a 14″ or 16″ MacBook Pro from 2021 or later, the brightness slider
         stops at about <strong>500–600 nits</strong> indoors, but the display
@@ -121,34 +130,69 @@ export default function HowItWorksPage() {
         <li>
           <strong>Check two free settings.</strong> On a 2024 or later model,
           turn on <em>Automatically adjust brightness</em> in System Settings
-          ▸ Displays — in bright light the Mac then lets everyday content
+          ▸ Displays (<a href={APPLE.autoBrightness}>Apple’s guide</a>) — in
+          bright light the Mac then lets everyday content
           reach up to 1,000 nits by itself. On any MacBook, turn off{' '}
           <em>Slightly dim the display on battery</em> in System Settings ▸
-          Battery ▸ Options.
+          Battery ▸ Options (<a href={APPLE.battery}>Apple’s guide</a>). More
+          causes of a dim screen are in{' '}
+          <Link href="/macbook-pro-screen-dim/">why is my MacBook Pro screen
+          so dim?</Link>
         </li>
         <li>
           <strong>For everything else — indoors, or on a 2021–2023
           model — use an app that lifts every pixel into the HDR range.</strong>{' '}
-          A white wallpaper or a bright overlay does not work; the section
-          below explains why.
+          <Link href="/">MaxCandela</Link> (ours, free for 14 days) is one;{' '}
+          <a href="#apps">all four that do it are compared below</a>. A white
+          wallpaper or a bright overlay does not work —{' '}
+          <a href="#why-not-wallpaper">here is why</a>.
         </li>
         <li>
           <strong>Expect more heat and shorter battery life</strong> while the
-          extra brightness is on, and use something that backs off as the
-          panel warms.
+          extra brightness is on. Done properly it stays within Apple’s own
+          rating for the panel — <a href="#safe">is it safe?</a>
         </li>
       </ol>
+      <div className="cta-row">
+        <a className="app-store-link" href={APP_STORE_URL} aria-label="Download MaxCandela on the Mac App Store">
+          <img
+            className="app-store-badge"
+            src="/download-on-mac-app-store.svg"
+            alt="Download on the Mac App Store"
+            width={156}
+            height={40}
+            loading="lazy"
+          />
+        </a>
+        <Link className="cta cta-secondary" href="/#demo">
+          Try the boost in this browser
+        </Link>
+      </div>
       <p>
         A MacBook Air, a 13″ MacBook Pro, an Intel Mac or an ordinary external
         monitor has no reserve to unlock: on those, the top of the slider
         really is the maximum.
       </p>
 
-      <h2>How bright is a MacBook Pro screen?</h2>
+      <nav className="legal-toc" aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+          {SECTIONS.map((s) => (
+            <li key={s.id}>
+              <a href={`#${s.id}`}>{s.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <h2 id="how-bright">How bright is a MacBook Pro screen?</h2>
       <p>
-        Apple publishes two figures for every MacBook Pro with an XDR display:
-        how bright everyday (SDR) content can get, and how bright HDR content
-        can get. The gap between them is the brightness you are missing.
+        Indoors with the slider at the top, everyday content reaches{' '}
+        <strong>500 nits</strong> on 2021 and early-2023 models and about{' '}
+        <strong>600</strong> on later ones. The same panels show HDR content
+        at <strong>1,000 nits sustained and 1,600 peak</strong> — 2,000 peak
+        on the 2026 PROLED XDR display. The gap is the brightness you are
+        missing.
       </p>
       <div className="table-scroll">
         <table>
@@ -161,17 +205,26 @@ export default function HowItWorksPage() {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">2021 (M1 Pro/Max), early 2023 (M2 Pro/Max)</th>
+              <th scope="row">
+                <a href={APPLE.mbp2021}>2021 (M1 Pro/Max)</a>,{' '}
+                <a href={APPLE.mbp2023}>early 2023 (M2 Pro/Max)</a>
+              </th>
               <td>500 nits</td>
               <td>1,000 sustained, 1,600 peak</td>
             </tr>
             <tr>
-              <th scope="row">Late 2023 (M3 Pro/Max)</th>
+              <th scope="row">
+                <a href={APPLE.m3}>Late 2023 (M3 Pro/Max)</a>
+              </th>
               <td>600 nits</td>
               <td>1,000 sustained, 1,600 peak</td>
             </tr>
             <tr>
-              <th scope="row">2024 and later, Liquid Retina XDR</th>
+              <th scope="row">
+                2024 and later (<a href={APPLE.m4}>M4</a>,{' '}
+                <a href={APPLE.m5}>M5</a>, <a href={APPLE.m6}>M6</a>),
+                Liquid Retina XDR
+              </th>
               <td>
                 About 600 indoors; up to 1,000 outdoors with automatic
                 brightness on
@@ -179,7 +232,9 @@ export default function HowItWorksPage() {
               <td>1,000 sustained, 1,600 peak</td>
             </tr>
             <tr>
-              <th scope="row">2026, PROLED XDR</th>
+              <th scope="row">
+                <a href={APPLE.proled}>2026, PROLED XDR</a>
+              </th>
               <td>Up to 2,000 in very bright surroundings</td>
               <td>1,000 sustained, 2,000 peak</td>
             </tr>
@@ -187,17 +242,21 @@ export default function HowItWorksPage() {
         </table>
       </div>
       <p>
-        Figures are Apple’s own tech specs; the indoor figure for 2024 and
-        later models is what reviewers measured with automatic brightness off.
-        A nit is one candela per square meter — and the candela is the unit
-        this site is named after.
+        Figures are from Apple’s tech specs, linked in the first column. The
+        indoor figure for 2024 and later models is what reviewers measured
+        with automatic brightness off —{' '}
+        <a href="https://www.digitaltrends.com/computing/apple-macbook-pro-m4-review/">
+          Digital Trends
+        </a>{' '}
+        measured 585 nits on an M4 MacBook Pro. A nit is one candela per
+        square meter — and the candela is the unit this site is named after.
       </p>
 
-      <h2>Your display has two brightness limits, not one</h2>
+      <h2 id="why-capped">Why does macOS cap the brightness?</h2>
       <p>
-        So the Liquid Retina XDR display in a MacBook Pro 14″/16″ (2021 or
-        later) is rated for <strong>1,000 nits sustained</strong>, but when you
-        drag the brightness slider to maximum indoors, ordinary content — your
+        The Liquid Retina XDR display in a 14″/16″ MacBook Pro is rated for{' '}
+        <strong>1,000 nits sustained</strong>, but when you drag the
+        brightness slider to maximum indoors, ordinary content — your
         desktop, Safari, Xcode, this page — stops at{' '}
         <strong>500 to 600 nits</strong>.
       </p>
@@ -213,7 +272,7 @@ export default function HowItWorksPage() {
         battery drain.
       </p>
 
-      <h2>See it for yourself, free, in about thirty seconds</h2>
+      <h2 id="see-it">How can you see the extra brightness for free?</h2>
       <p>
         You do not need any software to prove the headroom is there. Set your
         display brightness to maximum, then play an HDR video — an HDR clip on
@@ -223,15 +282,13 @@ export default function HowItWorksPage() {
         moment you are not watching HDR.
       </p>
 
-      <h2>Why a white wallpaper or a bright overlay does not work</h2>
-      <p>
-        This is the part almost every guide gets wrong, and it is worth
-        understanding before you try anything.
-      </p>
+      <h2 id="why-not-wallpaper">Why doesn’t a white wallpaper or a bright overlay work?</h2>
       <p>
         The intuitive hack is: put something HDR on screen to wake the extra
-        backlight, and everything else gets brighter too. It does not work, and
-        we tested this on real hardware before building anything.{' '}
+        backlight, and everything else gets brighter too. It does not work,
+        and we{' '}
+        <Link href="/xdr-brightness-measurements/">tested it on real hardware</Link>{' '}
+        before building anything.{' '}
         <strong>While HDR content is on screen, macOS raises the backlight and
         simultaneously compensates SDR pixels downward.</strong> The two
         changes cancel out. Your desktop, your apps and your text keep exactly
@@ -239,12 +296,13 @@ export default function HowItWorksPage() {
         visible benefit at all.
       </p>
       <p>
-        So a hidden HDR video, a white HDR wallpaper, or a bright window parked
-        in the corner all achieve nothing except heat. The reserve is real, but
-        you cannot reach it by leaving it switched on nearby.
+        That is why a hidden HDR video, a white HDR wallpaper, or a bright
+        window parked in the corner all achieve nothing except heat. The
+        reserve is real, but you cannot reach it by leaving it switched on
+        nearby.
       </p>
 
-      <h2>What actually works: lift the pixels themselves</h2>
+      <h2 id="what-works">What actually works?</h2>
       <p>
         Because macOS compensates SDR content downward, the only way to get a
         brighter screen is to move <em>your actual content</em> up into the EDR
@@ -271,25 +329,93 @@ export default function HowItWorksPage() {
         display’s existing ColorSync calibration curves, so you get more
         brightness with your colors intact.
       </p>
+      <BeforeAfter
+        before={COMPARE_NORMAL}
+        after={COMPARE_BOOSTED}
+        width={2480}
+        height={1604}
+        beforeLabel="Now"
+        afterLabel="With MaxCandela"
+        beforeAlt="MacBook Pro XDR display at the normal macOS brightness cap"
+        afterAlt="The same MacBook Pro desktop boosted to full XDR brightness by MaxCandela"
+        lazy
+        sizes="(max-width: 760px) 100vw, 700px"
+      />
+      <p className="legal-caption">Drag the handle to compare.</p>
 
-      <h2>The catch nobody mentions: heat</h2>
+      <h2 id="apps">Which apps make a Mac brighter than max?</h2>
       <p>
-        A brighter panel is a warmer panel. That is physics, not a bug, and any
-        tool that unlocks this brightness makes real heat — you will feel it
-        above the keyboard.
+        Four Mac apps use the XDR reserve for everyday content. They differ in
+        how you set the brightness, what they cost and what else they do.
+      </p>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">App</th>
+              <th scope="col">Price</th>
+              <th scope="col">Free trial</th>
+              <th scope="col">How you set it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">MaxCandela (ours)</th>
+              <td>$9.99 once or $0.99 a month, Mac App Store</td>
+              <td>14 days of everything</td>
+              <td>A switch: on is as bright as macOS allows right now, with its own heat guard</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <Link href="/vivid-alternative/">Vivid</Link>
+              </th>
+              <td>$14.99 once in the Mac App Store (US); also sold direct and in Setapp</td>
+              <td>Half the screen, free with no time limit</td>
+              <td>Your brightness keys, with twice the range</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <Link href="/brightintosh-alternative/">BrightIntosh</Link>
+              </th>
+              <td>$1.99 once in the Mac App Store (US)</td>
+              <td>3 days</td>
+              <td>A slider for how much extra brightness</td>
+            </tr>
+            <tr>
+              <th scope="row">
+                <Link href="/betterdisplay-alternative/">BetterDisplay</Link>
+              </th>
+              <td>$21.99 Pro licence, sold direct</td>
+              <td>14 days</td>
+              <td>A slider past 100%, inside a full display toolkit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Competitor details as of December 2026; each name links to a full
+        comparison with its sources.
+      </p>
+
+      <h2 id="heat">Does it make the Mac hotter?</h2>
+      <p>
+        Yes. A brighter panel is a warmer panel. That is physics, not a bug,
+        and any tool that unlocks this brightness makes real heat — you will
+        feel it above the keyboard.
       </p>
       <p>
-        Worth knowing: macOS’s own thermal reporting will not save you here.
-        The heat a bright backlight makes lands in the <em>panel</em>, and the
-        system’s thermal state tracks pressure on the <em>chip</em>. On a
-        MacBook Pro running a sustained full boost, that reading can stay at
-        “nominal” the entire time. Any brightness tool that relies on it alone
-        is, in practice, running with no protection at all. Whatever you use,
-        make sure it tracks how hard and how long it has been driving the
-        display and eases off on its own.
+        Worth knowing: macOS’s own thermal reading is a poor guide here. The
+        heat a bright backlight makes lands in the <em>panel</em>, and the
+        system’s thermal state tracks pressure on the <em>chip</em>. When{' '}
+        <Link href="/xdr-brightness-measurements/">we measured it</Link> on a
+        16″ MacBook Pro, that reading stayed at “nominal” through a full
+        boost. A brightness tool that relies on it alone has, in practice, no
+        heat protection of its own. Whatever you use, make sure it tracks how
+        hard and how long it has been driving the display and eases off on
+        its own.
       </p>
 
-      <h2>Is it safe to make your Mac brighter than max?</h2>
+      <h2 id="safe">Is it safe to make your Mac brighter than max?</h2>
       <p>
         Done properly, yes — with two costs you should know about.
       </p>
@@ -305,9 +431,10 @@ export default function HowItWorksPage() {
         <li>
           <strong>macOS has its own last line of defence.</strong> If the
           panel gets too hot — a warm room plus very bright content for a long
-          time — macOS limits the brightness on its own and tells you so.
-          Apple documents this in its support article on limited brightness on
-          XDR displays.
+          time — macOS limits the brightness on its own and shows a warning
+          icon in the menu bar. Apple describes this, and what to do about
+          it, in{' '}
+          <a href={APPLE.hotLimit}>its support article on limited brightness</a>.
         </li>
         <li>
           <strong>Heat and battery are the real costs.</strong> A brighter
@@ -322,14 +449,16 @@ export default function HowItWorksPage() {
         </li>
       </ul>
 
-      <h2>The one-click version</h2>
+      <h2 id="maxcandela">How MaxCandela does it</h2>
       <p>
         <Link href="/">MaxCandela</Link> does all of the above from your menu
         bar: it engages EDR, lifts every pixel with the color-preserving
         transform, follows the headroom macOS reports moment to moment, and
         runs its own panel-heat model that eases the boost down as your Mac
-        warms and restores it as it cools. One click on, one click off — and
-        turning it off puts your display back exactly where it was.
+        warms and restores it as it cools. Turn Boost On is the first row of
+        its ☀️ menu — or set a single click on the icon, a keyboard shortcut
+        or a Shortcuts action to do it — and turning it off puts your display
+        back exactly where it was.
       </p>
       <p>
         You can{' '}
@@ -349,6 +478,23 @@ export default function HowItWorksPage() {
         taking effect — try it free before you buy. More detail on{' '}
         <Link href="/support/">the support page</Link>.
       </p>
+
+      <h2 id="more">More display guides</h2>
+      <ul>
+        <li>
+          <Link href="/xdr-brightness-measurements/">What we measured at full XDR brightness</Link>{' '}
+          — heat, macOS’s thermal reading, and why the boost settles instead of
+          pulsing.
+        </li>
+        <li>
+          <Link href="/macbook-pro-screen-dim/">Why is my MacBook Pro screen so dim?</Link>{' '}
+          — the settings and conditions that hold brightness down.
+        </li>
+        <li>
+          <Link href="/make-mac-screen-darker/">How to make a Mac screen darker than the lowest brightness</Link>{' '}
+          — for late nights and dark rooms.
+        </li>
+      </ul>
     </LegalShell>
   );
 }
