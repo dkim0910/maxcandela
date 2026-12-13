@@ -275,7 +275,7 @@ the before/after and the `#demo` toggle row, pricing, FAQ);
 `components/NavBar.tsx` is links-only (toggle
 deliberately lives in the demo row); `components/LegalShell.tsx` +
 `SiteFooter.tsx` wrap the secondary pages `/about`, `/privacy`, `/terms`,
-`/support`, `/how-it-works`, `/betterdisplay-alternative`, `/vivid-alternative` and the 404. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
+`/support`, `/how-it-works`, `/betterdisplay-alternative`, `/vivid-alternative`, `/brightintosh-alternative` and the 404. `next.config.mjs` sets `output: 'export'` + `trailingSlash: true`
 (folder/index.html per route so static hosts serve them).
 
 ### SEO / metadata / analytics (apps/web)
@@ -298,7 +298,21 @@ deliberately lives in the demo row); `components/LegalShell.tsx` +
   `Analytics.swift` (Measurement Protocol, anonymous per-install UUID, nothing
   in DEBUG). Analytics changed the privacy posture — keep `/privacy` and the
   App Store privacy label ("Usage Data → Analytics, not linked to identity")
-  in sync. GA cookies imply an EU consent-banner decision (see TODO).
+  in sync.
+- **Cookie consent (2026-12-13)** — Consent Mode v2 in `lib/consent.ts`. An
+  inline bootstrap, first in `<body>`, sets all four signals denied for the
+  EEA, UK and CH (by IP, gtag's `region`) and granted elsewhere, then applies
+  the saved choice (`localStorage` `maxcandela.consent`). It is the **only
+  loader of AdSense**: on Accept, or with no choice and no bar. Do not put the
+  AdSense `<script>` back in the layout — ownership is proven by the
+  `google-adsense-account` meta tag instead. `components/ConsentBar.tsx` shows
+  on European time zones and from the footer's "Cookie settings"; Accept and
+  Reject have equal weight on purpose. gtag still loads for everyone
+  (advanced mode: cookieless pings when denied). Serving AdSense ads in the
+  EEA/UK still needs a Google-certified CMP (AdSense → Privacy & messaging) —
+  console-side. Seen in headless Chrome at desktop width with a Berlin time
+  zone; the phone layout was checked in CSS only (headless Chrome will not go
+  under ~500 px).
 - **Conversion tracking (RevenueCat)** — `ConversionTracker.swift`, added
   2026-09-03 to answer "how many trials end up buying". Wired in
   *purchases-completed-by-my-app* mode (`.myApp` + `.storeKit2`):
@@ -414,7 +428,8 @@ Preferences            → UserDefaults-backed enabled flag + boost level, Extra
 PowerMonitor           → on-battery? + change callback (public IOKit.ps)
 ShortcutRecorderView   → the key-capture box in Change Shortcut…
 WarmthSchedule         → "Only at Night" factor with 30-min ramps (pure)
-ReviewPrompt           → App Store rating ask, gated hard (see below)
+ReviewPrompt           → App Store rating ask, gated hard: a boost route and
+                         (2026-12-13) a tool-use route (see TODO list)
 GlobalHotKey           → opt-in shortcut (default ⌃⌥⌘B) via Carbon RegisterEventHotKey; routes
                          through MenuBarController.toggleBoost so the licence
                          gate and "off is never gated" apply to it too
@@ -438,6 +453,15 @@ Tools/                 → the toolbox: MenuTool (contract), KeepAwakeTool,
 MenuGroups             → MenuGroup (the five categories) + MenuLayout (flat,
                          the default, or grouped) for the Tools section
 MenuStyling            → NSMenuItem.symbol(_:) / NSMenu.addSection(_:) helpers
+MenuSearch             → "Search Tools…": walks the live status menu into
+                         runnable rows ("Clipboard ▸ UPPERCASE") and ranks
+                         them (pure, MenuSearchTests). Never calls
+                         NSMenu.update() — that fires menuNeedsUpdate, which
+                         starts a Bluetooth scan and loads calendar events.
+                         An empty query lists rows ≤ 2 levels deep only.
+MenuSearchPanel        → the search window; runs the chosen row with
+                         performActionForItem after it closes, so locked Pro
+                         rows open the paywall exactly as in the menu
 StoreManager           → StoreKit 2: product IDs, 14-day trial clock,
                          currentState() (the licence's source of truth),
                          purchase, restore, Transaction.updates listener
@@ -477,7 +501,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 305 across 20 suites (one per file in
+swift test                  # unit tests — 318 across 21 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -485,7 +509,7 @@ swift test                  # unit tests — 305 across 20 suites (one per file 
 # Web app (from apps/web/)
 npm install
 npm run dev                 # http://localhost:3000
-npm run lint                # BROKEN — Next 16 removed `next lint` (see the TODO list)
+npm run lint                # `eslint .` — flat config in eslint.config.mjs (ESLint 9)
 npx tsc --noEmit            # safe to run while dev is serving — prefer this
 npm run build               # static export → apps/web/out/  (NOT while dev runs)
 ```
@@ -495,6 +519,8 @@ npm run build               # static export → apps/web/out/  (NOT while dev ru
 # CURRENT_PROJECT_VERSION in project.yml AND CFBundleShortVersionString +
 # CFBundleVersion in Resources/Info.plist first (they must match; Apple wants
 # a new version string once the previous one has shipped, not just a new build).
+# In App Store Connect type the version as the plain CFBundleShortVersionString
+# ("2.1.7") — 2.1.6 went live as "V 2.1.6+26", shown verbatim on the store.
 xcodegen generate           # only if project.yml changed (the .xcodeproj is gitignored)
 xcodebuild -project MaxCandela.xcodeproj -scheme MaxCandela -configuration Release \
   -destination 'generic/platform=macOS' -archivePath build/MaxCandela.xcarchive \
@@ -568,7 +594,8 @@ Second pass, same day — also built, also **not verified on the glass**:
   boost switch-ons over ≥ 7 days, once per app version, never on a chip in
   `KnownIssues`, 3 s after the click. DEBUG logs instead of asking. Apple
   decides whether the system sheet actually appears; whether it shows at all
-  for an `.accessory` app is untested.
+  for an `.accessory` app is untested. *(Widened 2026-12-13 with a tool-use
+  route that reaches free users too — see the TODO list.)*
 - **Warmth schedule** (`WarmthSchedule`): "Only at Night", whole hours, start
   16–23 and end 4–10 so no invalid window exists. Fixed hours on purpose —
   sunset/sunrise needs location (prompt + entitlement + privacy label). The
@@ -727,9 +754,15 @@ it on a real Mac:
 1. **Name and icon.** Still "MaxCandela" and ☀️ — a name that means "maximum
    brightness" on a toolbox. Renaming costs the domain, the ranking and the
    store identity, so it was left alone.
-2. **`og.png` and the store screenshots** still show only a bright MacBook.
-3. **Menu vs panel.** Everything is an `NSMenu` with submenus. That scales to
-   roughly this many tools; "massive" wants a popover/panel with search.
+2. ~~`og.png` and the store screenshots~~ — done: the store screenshots were
+   redone 2026-11-22, and `og.png` shows the toolbox since 2026-12-13
+   (`scripts/make-hero.swift` draws the home headline plus the real menu from
+   `public/menu-main-2x.webp`; alt text is `OG_IMAGE_ALT` in `lib/site.ts`).
+   Re-run it after `make-app-screenshots.sh` → `optimize-web-images.sh`
+   whenever the menu changes, and keep its copy in step with the hero.
+3. **Menu vs panel** — answered additively on 2026-12-13: the menu stays (it
+   is the App Review path to Quit/Restore) and **Search Tools…** finds any row
+   by typing (see "Ten more tools"). A full panel UI is still not built.
 
 **Website follows the pivot (2026-11-21).** Home page gained a `#tools`
 section (`TOOLS` in `app/page.tsx`, reusing the feature-card styles), a "what
@@ -755,8 +788,8 @@ in the header comment of `app/globals.css`; the short version:
   desktop; `MenuShot` drops open from the ☀ in `MockMenuBar` at the right —
   both in `components/MenuMock.tsx`. The menu bar is drawn in HTML/CSS; the
   **menu is a real capture** (`public/menu-main-{1x,2x}.webp`, true size 278
-  CSS px; since 2026-11-22 the next release's sandbox-gated flat menu, 973 pt,
-  cropped by the hero's fade via a −410 px bottom margin) since 2026-11-22. The HTML drawing it replaced had drifted (no
+  CSS px; since 2026-11-22 the next release's sandbox-gated flat menu, 997 pt since Search Tools,
+  cropped by the hero's fade via a −434 px bottom margin) since 2026-11-22. The HTML drawing it replaced had drifted (no
   icons, no Warmth Schedule, nothing below Pro Tools). After any change to
   `MenuBarController.buildMenu()`, re-run `scripts/make-app-screenshots.sh`
   then `scripts/optimize-web-images.sh` (which crops `raw/main.png` via
@@ -893,9 +926,10 @@ overwriting). `files.downloads.read-write` is **gone** from the entitlements
 — do not add it back, and do not add a "default folder" either; a folder the
 user picked once and we remember would be arguable, a folder we chose is
 what got rejected. Build + 305 tests pass and the Release build's signed
-entitlements were checked; **the panels have not been clicked through on
-screen** — in particular whether the sheet takes typing on the
-non-activating shelf panel (the code activates the app first). Resubmitted
+entitlements were checked. *(Clicked through 2026-12-14 on the store build:
+a file dragged from Finder lands on the shelf, Convert ▸ JPEG… opens the
+save sheet on the non-activating panel, the sheet **takes typing**, Save
+writes the file and the shelf reports "Saved 1 file to Documents".)* Resubmitted
 as **2.1.6 (26)** (Daniel's numbers; build 25 is taken in App Store Connect). Reply text in
 `docs/app-review-reply.md`.
 
@@ -951,10 +985,84 @@ exclude our own windows via the SCK filter (the 120 ms sleep is gone).
   the new data types reviewed, and the localized drafts need a fluent reader.
 - New DEBUG flags: `MAXCANDELA_FAST_TIME=60` (Focus/Breaks clock ×60),
   `MAXCANDELA_FORCE_NO_WINDOW_BOUNDS=1` (dimmer fail-safe path).
+- **Search Tools… (2026-12-13)** — first row of the Tools section in both
+  layouts (⌘F in the open menu), plus opt-in ⌃⌥⌘Space (Options ▸ "Shortcut
+  ⌃⌥⌘Space Opens Search Tools", off by default like every global chord).
+  Additive: the menu itself is unchanged except that row. The index is the
+  menu, so a new tool row is searchable with no extra work. `showMenu()`'s
+  per-open refresh is now `prepareMenuForOpening()`, shared with the panel.
+  The flat menu grew one row, to 997 pt (it was 973): the store
+  screenshots, the site's menu capture (`MenuMock` 278×997, `.menu-shot`
+  margin −434 px so the hero keeps its height) and og.png were re-made
+  2026-12-14.
+  **Seen on screen** (debug build, 2026-12-13): opens, takes typing, "upper"
+  narrows to Clipboard ▸ UPPERCASE. Not seen: ⌘F inside the open status
+  menu, the ⌃⌥⌘Space chord, a locked row's paywall from the panel.
+- **App Volume filed Chrome under a helper (fixed 2026-12-13).** Chrome's
+  "Aperitif" helper (`com.google.Chrome.helper`) runs with the *accessory*
+  activation policy, so it counted as an app of its own and Chrome's sound
+  showed as "Google Chrome Helper (Aperitif)". `AppVolumeModel.appBundleIDs`
+  now drops an accessory app whose bundle ID extends another running app's;
+  regular apps keep their row (Chrome Beta beside Chrome).
 - A sandboxed test copy can be made from the Xcode Debug build: copy the
   .app, set `CFBundleIdentifier` to `com.maxcandela.MaxCandela.sandboxtest`
   (own container — never the store app's), then
   `codesign --force --deep --sign - --entitlements Resources/MaxCandela.entitlements`.
+
+### Smoke test of 2.1.6 — the live store build (2026-12-13)
+
+Run on the store-installed 2.1.6 (26) (receipt present, Pro unlocked by a
+lifetime purchase), M1 Pro 16″, macOS 26.6.2, sandboxed as shipped. **How:**
+computer use cannot see MaxCandela (an accessory app it does not list), so the
+menu was driven through the Accessibility API from the shell —
+`scripts/smoke/mcax.swift` (press rows of the closed menu, read marks and
+sliders, drive panels, capture windows with `screencapture -l`), and effects
+were checked outside the app: `pbpaste`, `pmset -g assertions`, the gamma
+table (`scripts/smoke/gamma.swift`), CoreAudio, CGWindowList, `defaults`.
+
+**Works:** Keep Awake (assertion "MaxCandela Keep Awake", released by Off) ·
+Timer (menu-bar countdown, "Time's up", clears itself) · Focus (countdown,
+Stop) · Breaks (on/off) · all 15 clipboard transforms (invalid JSON leaves the
+clipboard alone) · clipboard history + the Pro panel (newest first, live
+update, search, Copy) with **no macOS pasteboard-privacy prompt on 26.6.2** ·
+Scratchpad (type, Copy All, persists, Clear) · Color Picker (system loupe,
+hex copied) · Generate (all five + QR from clipboard, decoded back exactly) ·
+World Clock (cities add/remove) · Calendar (date in menu bar, week numbers) ·
+Sound (**mic mute writes work sandboxed**, read back via CoreAudio) · System
+(CPU/battery in the menu bar, matches `pmset`) · Desktop (wallpaper curtain
+at desktop-icon level + notch band, both come down cleanly) · boost on/off
+(1.8779 at 4.0×, back to 1.0000) · Extra Dim (40% → 0.8392 = 0.68^(1/2.2)) ·
+Warmth (G/B only, combines with dim, neutral restores) · `maxcandela://`
+on/toggle/off/unknown · ⌃⌥⌘B (needs real modifier events to test — a
+synthetic key with flags alone is ignored by Carbon) · Launch at Login on/off
+· Menu Layout grouped ↔ flat · Change Shortcut… dialog · Hide Menu Bar Icons
+(divider + chevron; collapse stretches the divider to 5,002 pt) · Shortcuts
+(Add a Shortcut… saves the name) · File Shelf panel opens · App Volume lists
+playing processes live · the Screen Recording, Calendar and Bluetooth
+prompts appear on first use (Calendar shows our usage string).
+
+**Pro tools, after Daniel granted the permissions (2026-12-14):** Screenshot
+(Capture Screen → editor at 3456 × 2234 with all seven markup tools, Copy puts
+a PNG on the clipboard — but only after a relaunch: the grant does not reach
+the running process) · Copy Text (a test card read back exactly, both lines;
+the very first attempt copied nothing, cause not found, every later one
+worked) · Scan QR Code (the card's URL exactly) · Next Meeting (reads the
+calendar) · Bluetooth (lists paired devices; connecting not tried — it would
+move Daniel's own devices) · App Volume (afplay set to 30%: the tap's IO
+starts at once and stops when playback ends, no errors; loudness itself not
+measured) · File Shelf (drop, Convert ▸ JPEG, save sheet — see the 2.4.5(i)
+note) · Dim Background Windows (background brightness 65.7 → 44.3 at the 35%
+setting, front window untouched; off removes the overlay).
+
+**Still not run:** running a shortcut, connecting a Bluetooth device, Breaks'
+reminder panel. Synthetic input quirks seen, probably not bugs: a 50 ms click
+did not select a shelf tile (a held press did), and Return did not reach the
+save sheet or an AX-opened menu (a click did).
+
+**Found:** App Volume naming Chrome after its helper (fixed, above). One to
+check by eye: with Hide Menu Bar Icons expanded, Accessibility reports the
+chevron *left* of the divider (967 vs 1005 pt) though the code means it to sit
+right; collapsed, it reads right of the divider as intended.
 
 ### DEBUG-only preview flags (macOS)
 
@@ -1034,9 +1142,12 @@ Consequences worth remembering:
 - Only `FORCE_PAYWALL=1` can catch a broken trial clock or receipt read; the
   forced states bypass that code entirely, so ship-check with it at least once.
 
-There is no CI for builds or tests yet (the only workflow is `deploy-web.yml`,
-which builds and deploys the site). When adding it, run `swift build`/`swift test` (in
-`apps/macos`) and `npm run build` (in `apps/web`) on macOS-latest.
+CI is `.github/workflows/ci.yml` (added 2026-12-13): on pushes to `main`/`dev`
+and pull requests touching `apps/**`, a macos-latest job runs `swift build` +
+`swift test` and an ubuntu job runs `npm ci`, `tsc --noEmit`, `npm run lint` and
+`npm run build`. Checks only — `deploy-web.yml` still does the publishing. Every
+step was run locally before it was committed; the workflow itself has **not run
+on GitHub yet** (first push). The repo is public, so macOS minutes are free.
 
 ### App Store build (Xcode project via XcodeGen)
 
@@ -1127,6 +1238,36 @@ does disabling instantly restore it) is required before claiming it works.
 
 ## Current status / TODO
 
+- [x] **Rating request widened to tool users (2026-12-13; was the growth
+      TODO of 2026-12-04).** `ReviewPrompt` kept its boost route and gained a
+      tool route: any row chosen in the status menu (`NSMenu.didSendAction
+      Notification`, which Search Tools also posts; Quit excluded) on ≥ 5
+      distinct local days over ≥ 7 days, in **any** licence state — free
+      users included — but never within 3 days of a paywall
+      (`paywallWasShown()` in `showPaywallAlert`). The delayed ask re-checks
+      the paywall before firing, because "Turn Boost On" on an expired trial
+      shows its paywall only after an async licence check. One ask per
+      version across both routes; never on a `KnownIssues` chip. Unit-tested;
+      ships in 2.1.7. Global-hotkey panel opens don't count — menu use only.
+- [ ] **RevenueCat rejects the store receipt (found 2026-12-14).** The live
+      2.1.6 logs "There was an unknown backend error. Rejecting receipt.
+      (7934)" — HTTP 400, 14 times in 20 minutes on the dev Mac (a lifetime
+      purchase) — and "Error fetching offerings". If real buyers hit it too,
+      the purchase ledger in RevenueCat is empty. Check Customers /
+      Transactions in the dashboard, then the app's App Store Connect API /
+      In-App Purchase key setup there. Cause not found yet.
+- [ ] **Launch on Product Hunt (2026-12-13, Daniel: add to TODO).** "27 Mac
+      tools, 14 free, one menu-bar icon" — the Product Hunt tools are
+      connected, so Claude can draft the tagline, description, first comment
+      and gallery (the six store screenshots) and suggest a launch day.
+      Daniel submits. Best after 2.1.7 is live and the Pro tools that are
+      still unrun have passed.
+- [ ] **Reviewer copies are offer codes now (2026-12-04).** Apple ended promo
+      codes for In-App Purchases on 2026-03-26 (developer.apple.com/news/?id=gf6mgrs6);
+      offer codes cover every purchase type. App Store Connect → In-App
+      Purchases → MaxCandela Pro Lifetime → Offer Codes → one-time-use codes
+      (expiry at most 6 months), redeemed by their URL or in the App Store.
+      Redeem one before sending any.
 - [x] Project scaffold: SwiftPM manifest, docs, source skeleton, tests.
 - [x] Monorepo layout: `apps/macos` + `apps/web` + `scripts/`.
 - [x] Menu-bar icon opens the menu (toggle, status, purchases, Legal, Quit).
@@ -1416,14 +1557,21 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [x] *(Daniel reports this done, 2026-12-04. The store still listed 1.1.8
-      that morning — check the iTunes lookup before assuming it is live.)*
-      **2.1.6 (26)** — current source version, set 2026-12-02 (Daniel) for
-      the Guideline 2.4.5(i) fix (File Shelf's pre-set ~/Downloads). Not
-      archived yet. In App Store Connect: the rejected 2.1.4 never shipped,
-      so rename that version to 2.1.6, attach build 26, update the File Shelf
-      line + review notes from `docs/app-store-listing.md`, paste the reply
-      from `docs/app-review-reply.md`, submit.
+- [ ] **2.1.7 (27)** — current source version, set 2026-12-13: Search
+      Tools, the widened rating prompt, the App Volume naming fix, the
+      welcome popover's new text (it offered Window Snapping, which no App
+      Store build shows; it now points at Search Tools). Pro tools run and
+      screenshots re-shot 2026-12-14 (see "Smoke test of 2.1.6"). In App Store
+      Connect **type the version as `2.1.7`** — not "V 2.1.7+27". Listing:
+      `docs/app-store-listing.md` (What's New written), plus the six
+      localizations in `docs/app-store-listing-localized.md`, which can go in
+      with this version once a fluent reader has checked them.
+- [x] **2.1.6 (26)** — **live on the Mac App Store since 2026-12-08**
+      (iTunes lookup, 2026-12-13; still 0 ratings). Its version string shows
+      as **"V 2.1.6+26"** on the store — typed that way into App Store
+      Connect; the binary says 2.1.6. The Guideline 2.4.5(i) fix (File
+      Shelf's pre-set ~/Downloads) passed review. Store copy installed on the
+      dev Mac 2026-12-12; smoke-tested 2026-12-13.
 - [x] **2.1.4 (24)** — rejected 2026-12-01 (2.4.5(i)); **uploaded 2026-11-23**
       (Daniel set the numbers; same code as 2.1.0 (22), uploaded the day
       before and now superseded — attach build 24, not 22).
@@ -1474,15 +1622,15 @@ does disabling instantly restore it) is required before claiming it works.
       reports (checked 2026-09-03) and what the store lists as ready.
       Bump the *build* number for every upload; Apple only
       requires increasing values, so the skipped 1.1.0–1.1.4 are harmless.
-      Version numbering state, as of 2026-11-22 (several different things,
+      Version numbering state, as of 2026-12-13 (several different things,
       easy to confuse — check them all before assuming a fix is missing):
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.6 (26) | 2026-12-02, for the 2.4.5(i) File Shelf fix — not archived yet; 2.1.4 (24) was rejected, 25 sits unused in App Store Connect |
-  | App Store Connect | 2.0.0 (20) "Waiting for Review" | to be withdrawn and renamed 2.1.4 with build 24; builds 21 and 22 unused |
-  | `/Applications/MaxCandela.app` | 1.1.8 (18) | store install, checked 2026-11-22 |
-  | App Store (live) | 1.1.8 | bug-sweep release |
+  | This repo | 2.1.7 (27) | 2026-12-13 — not archived yet |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution" | shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-13 |
+  | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release |
 
       **A fix you can't see is usually a build older than the fix** — confirm
       with `defaults read /Applications/MaxCandela.app/Contents/Info
@@ -1594,7 +1742,16 @@ does disabling instantly restore it) is required before claiming it works.
       Converting `app/page.tsx` off `'use client'` was measured and dropped:
       the page's own chunk is **8 KB gzipped** of a ~160 KB first load, so it
       is framework weight, not page weight.
-- [ ] GDPR/ePrivacy: GA cookies are live and there is still no consent
+- [x] *(2026-12-13: consent bar + Consent Mode v2 built — see "Cookie
+      consent" under SEO / metadata / analytics. A Google-certified CMP is
+      **pointless for now**: AdSense rejected maxcandela.com on 2026-10-20
+      ("Needs attention — Low value content", seen in the console
+      2026-12-14), so no ads serve anywhere and a Google consent message
+      would only stack a second banner on European visitors. Fix the content
+      and request review first; add the CMP when approved. AdSense also shows
+      ads.txt "Not found" — stale: `/ads.txt` is live with the right
+      publisher line. The original note follows.)*
+      GDPR/ePrivacy: GA cookies are live and there is still no consent
       mechanism. *(2026-08-27: the AdSense loader is now gone, which removes
       the certified-CMP requirement and the ad cookies — this is back to a
       plain GA-cookie question. Options: a consent banner, or switch to
@@ -1654,7 +1811,12 @@ None of these are code; all were verified live on 2026-08-27.
       the listing is a few days *ahead* of the live build on the two
       RevenueCat items (Purchases, User ID) until the next build ships —
       over-declaring is harmless; the reverse was the compliance problem.
-- [ ] **RevenueCat: upload + submit.** Everything up to the upload is done
+- [x] *(2026-12-13: shipped inside 2.1.6 — the store-installed build carries
+      `RCPublicAPIKey` and the GA secret, checked in its Info.plist. 1.1.7
+      was never uploaded. Left: open the RevenueCat dashboard and confirm
+      real customers arrive with `license_state`. The original note
+      follows.)*
+      **RevenueCat: upload + submit.** Everything up to the upload is done
       (2026-09-03): the **1.1.7 (17) archive is built** — universal, sandboxed,
       both keys injected, verified — and sits in Xcode's Organizer as
       "MaxCandela 1.1.7 (17)" under 2026-09-03. Remaining: Organizer →
@@ -1688,6 +1850,30 @@ None of these are code; all were verified live on 2026-08-27.
       page, and check **IndexNow** — early submissions returned `202` ("key
       pending validation"); the 2026-09-03 deploy got `200`, so the key has
       validated.
+- [ ] **`/how-it-works/` rewritten for clicks (2026-12-14) — measure it.**
+      Search Console, Sep 12 – Dec 11: the site had 15 clicks from 940
+      impressions, and this page had **833 of them at average position 11.1,
+      CTR 1.2%** ("how to make macbook screen brighter than max": pos 7.0,
+      4.3%; "…your screen…": pos 25.6, 0%). Ranking, not the snippet, was the
+      main problem, so the page gained what the pages above it have: a short
+      answer at the top, the two free settings, an Apple-sourced brightness
+      table per model (sources in the file header), "Which Macs", and an
+      "Is it safe?" section for the safety query. `<title>` adds "(safely)";
+      the h1 is unchanged. After it deploys: URL Inspection → Request
+      Indexing on `/how-it-works/`, then compare position and CTR in ~4
+      weeks. Same day: **`/brightintosh-alternative/`** built ("brightintosh"
+      showed impressions at position 50) — sitemap + footer, same layout as
+      the Vivid page, every BrightIntosh claim sourced and dated in its
+      header comment (US listing v6.0.13: free download, 3-day trial,
+      "Activate BrightIntosh" $1.99 one-time; GPL-3.0 on GitHub). Request
+      Indexing on it too after the push. Also that day:
+      `/betterdisplay-alternative/` re-checked against its four sources (all
+      claims unchanged; added "not a subscription" and "the boost needs Pro
+      after the trial"), and the three comparison pages now link each other
+      and are linked from the home page's FAQ footer. **Pushed to `main`
+      2026-12-14 at Daniel's request**, together with the cookie consent bar
+      and the Search Tools menu image / og.png — so the site shows Search
+      Tools a few days before 2.1.7 is in the store.
 - [ ] **Google Search Console: resubmit the sitemap and read Page Indexing.**
       Do this *after* the canonical fix deploys — before it, the four secondary
       pages will keep reporting as "Alternate page with proper canonical tag"
@@ -1717,19 +1903,32 @@ None of these are code; all were verified live on 2026-08-27.
       behind a conservative trigger (licensed user, after N successful boost
       sessions, never in DEBUG, never gated on the boost working). Not built —
       it changes shipping-app UX and needs a release, so it is Daniel's call.
-- [ ] `npm run lint` in `apps/web` is broken: Next 16 removed `next lint`, so
-      the script fails with "Invalid project directory provided, no such
-      directory: .../lint". Pre-existing; migrate to the ESLint CLI.
+- [x] `npm run lint` fixed (2026-12-13): `eslint .` with a flat
+      `eslint.config.mjs` (`eslint-config-next` core-web-vitals +
+      typescript). ESLint is held at 9 — the React, import and a11y plugins
+      don't declare ESLint 10 support. `@next/next/no-img-element` is off
+      (static export has no image optimizer). It found three real errors:
+      a ref written during render in `BrightnessUnlocker.tsx` (moved into an
+      effect) and two intended read-after-hydration `setState`s (disabled
+      inline with the reason). CI runs it.
 
 Keep this list current as work lands.
 
 ## Gotchas
 
+- **The App Store Connect version field is shown to customers verbatim.**
+  2.1.6 went live as "V 2.1.6+26" because that is what was typed there. Type
+  the plain `CFBundleShortVersionString` ("2.1.7").
+
 - **`defaults write com.maxcandela.MaxCandela …` edits the *store* app's
   sandbox container**, not the plist an unsandboxed dev build reads: the
-  `defaults` CLI redirects a bundle ID to its container when one exists. To
-  seed a `swift run` / Xcode-debug build, pass the file path instead:
-  `defaults write ~/Library/Preferences/com.maxcandela.MaxCandela <key> …`.
+  `defaults` CLI redirects a bundle ID to its container when one exists. A
+  bare `swift run` / `.build/debug/MaxCandela` has no bundle ID and reads
+  **`~/Library/Preferences/MaxCandela.plist`** (the process name — checked
+  2026-12-14: the welcome text followed that file, not the next one);
+  `defaults write ~/Library/Preferences/MaxCandela <key> …` seeds it. An
+  Xcode build has the bundle ID: there pass the file path
+  `~/Library/Preferences/com.maxcandela.MaxCandela`.
   Getting this wrong silently tests stale values *and* writes test values into
   the user's real install (found the hard way 2026-11-22).
 
