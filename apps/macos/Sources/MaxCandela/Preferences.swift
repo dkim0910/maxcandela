@@ -25,6 +25,7 @@ final class Preferences {
         static let boostApps = "com.maxcandela.boostApps"
         static let clickTogglesBoost = "com.maxcandela.clickTogglesBoost"
         static let menuLayout = "com.maxcandela.menuLayout"
+        static let searchShortcut = "com.maxcandela.search.shortcut"
     }
 
     private let defaults: UserDefaults
@@ -144,5 +145,11 @@ final class Preferences {
     var menuLayout: String? {
         get { defaults.string(forKey: Key.menuLayout) }
         set { defaults.set(newValue, forKey: Key.menuLayout) }
+    }
+
+    /// Whether ⌃⌥⌘Space opens Search Tools from any app. Off by default.
+    var searchShortcutEnabled: Bool {
+        get { defaults.bool(forKey: Key.searchShortcut) }
+        set { defaults.set(newValue, forKey: Key.searchShortcut) }
     }
 }

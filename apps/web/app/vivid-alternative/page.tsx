@@ -204,8 +204,9 @@ export default function VividAlternativePage() {
         also try MaxCandela’s boost in this browser first, on the{' '}
         <Link href="/#demo">home page demo</Link>, then{' '}
         <a href={APP_STORE_URL}>download it free from the Mac App Store</a>.
-        Comparing a display toolkit instead? See{' '}
-        <Link href="/betterdisplay-alternative/">MaxCandela vs BetterDisplay</Link>.
+        Comparing other apps? See{' '}
+        <Link href="/betterdisplay-alternative/">MaxCandela vs BetterDisplay</Link> and{' '}
+        <Link href="/brightintosh-alternative/">MaxCandela vs BrightIntosh</Link>.
       </p>
       <p className="legal-updated">
         Vivid is sold by Lumen Digital Ltd. MaxCandela is not affiliated with

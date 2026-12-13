@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       path="/privacy/"
       title="Privacy Policy"
       crumb="Privacy"
-      updated="November 22, 2026"
+      updated="December 13, 2026"
     >
       <p>
         MaxCandela is built to collect as little as possible. <strong>The Mac
@@ -151,6 +151,18 @@ export default function PrivacyPage() {
           learn how Google uses this data in{' '}
           <a href="https://policies.google.com/technologies/partner-sites">
             Google’s partner-sites policy</a>.</li>
+        <li>Asks before using these cookies where the law requires it.
+          Visitors in the European Economic Area, the United Kingdom and
+          Switzerland start with analytics and ad cookies off, judged by
+          Google from your IP address. With them off, Google Analytics sets
+          no cookies (it may still send Google basic, cookieless measurements
+          of the visit) and ads are not personalized. If your device is set
+          to a European time zone, you also see a bar to accept or reject
+          them, and the ad code is not loaded at all until you accept. Your
+          choice is saved in your browser’s local storage, on this device
+          only. Change it at any time with <em>Cookie settings</em> at the
+          bottom of every page; choosing Reject there turns the cookies off
+          and stops the ad code loading wherever you are.</li>
         <li>The in-browser brightness demo runs entirely on your device —
           nothing about your display or its content is sent anywhere.</li>
         <li>Our hosting provider may keep standard, short-lived server logs

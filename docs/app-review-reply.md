@@ -24,15 +24,16 @@ Hello,
 
 Thank you for the review. We have fixed the Guideline 2.4.5(i) issue in version 2.1.6 (26).
 
-The app no longer saves to a pre-set location, and the com.apple.security.files.downloads.read-write entitlement has been removed.
+The app no longer saves to a pre-set location. The com.apple.security.files.downloads.read-write entitlement has been removed, and File Shelf now asks where to save every time, using the standard dialogs:
 
-File Shelf (Pro Tools > File Shelf > Show Shelf) now asks where to save every time, using the standard dialogs:
-
-• Selecting one image and choosing Convert > JPEG…, PNG… or HEIC…, or selecting two or more PDFs and choosing Convert > Merge PDFs…, opens the standard Save dialog (NSSavePanel) with a suggested file name. The file is written only where the user chooses.
-• Selecting several images and choosing a format opens the standard Open dialog (NSOpenPanel) for choosing a folder, with a "Save Here" button. The new files are written only into that folder, under names not already taken there.
+• One image: select it on the shelf and choose Convert > JPEG…, PNG… or HEIC…. The standard Save dialog (NSSavePanel) opens with a suggested file name. The file is written only where the user chooses.
+• Several images: select them and choose a format. The standard Open dialog (NSOpenPanel) opens for choosing a folder, with a "Save Here" button. The new files are written only into that folder, under names not already taken there.
+• PDFs: select two or more and choose Convert > "Merge 2 PDFs in Shelf Order…" (the number follows the selection). The standard Save dialog opens, as for one image.
 • Cancel writes nothing.
 
-The only file entitlement left is com.apple.security.files.user-selected.read-write. It is used for these dialogs, for Screenshot's Save… (also the standard Save dialog), and to keep files the user drops on the shelf reachable after a relaunch.
+To find it: Pro Tools > File Shelf > Show Shelf in the menu (unlocked by the 14-day free trial), then drop images or PDFs from Finder onto the shelf window.
+
+The only file entitlement left is com.apple.security.files.user-selected.read-write. It is used for these dialogs, for Screenshot's Save… button (also the standard Save dialog), and to keep files dropped on the shelf reachable after a relaunch.
 
 Thank you.
 ```

@@ -431,14 +431,14 @@ h2 {
    past the bottom of the screen instead of making the hero taller; the
    hero's own fade takes the last rows, like a crop of a real display. The
    shadow follows the image's transparent corners.
-   The margin is sized to the image: the menu is 973 px tall, and 6 + 973 −
-   410 = 569 px keeps the hero the height it had with the 733 px capture
+   The margin is sized to the image: the menu is 997 px tall, and 6 + 997 −
+   434 = 569 px keeps the hero the height it had with the 733 px capture
    (−170 px). Change the two together after a re-capture. */
 .menu-shot {
   display: block;
   width: 278px;
   height: auto;
-  margin: 6px 52px -410px 0;
+  margin: 6px 52px -434px 0;
   user-select: none;
   filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.65));
   transform-origin: calc(100% - 20px) 0;
@@ -476,7 +476,7 @@ h2 {
   }
 
   .menu-shot {
-    margin: 0 28px -410px;
+    margin: 0 28px -434px;
   }
 }
 
@@ -1002,6 +1002,22 @@ h2 {
   color: var(--text);
 }
 
+/* "Cookie settings" — a button (it opens the consent bar, it goes nowhere)
+   dressed exactly like the links beside it. */
+.footer-button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.footer-button:hover {
+  color: var(--text);
+}
+
 /* Legal / secondary pages (privacy, terms, support, about) */
 
 .legal {
@@ -1077,11 +1093,14 @@ h2 {
    case on purpose: the older legal pages use one paragraph per heading, so a
    blanket margin on `.legal p` would re-space all of them. */
 .legal p + p,
-.legal ul + p {
+.legal ul + p,
+.legal ol + p,
+.legal .table-scroll + p {
   margin-top: 14px;
 }
 
-.legal ul {
+.legal ul,
+.legal ol {
   padding-left: 22px;
   margin: 8px 0;
 }
@@ -1152,4 +1171,63 @@ h2 {
 
 .legal a:hover {
   text-decoration: underline;
+}
+
+/* Cookie consent bar (components/ConsentBar.tsx). A plain strip along the
+   bottom: raised surface, one hairline, no shadow, left-aligned in the page
+   column. Accept and Reject are the same button on purpose. */
+.consent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px max(24px, calc((100vw - var(--maxw)) / 2));
+  background: var(--bg-raised);
+  border-top: 1px solid var(--border-strong);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.consent p {
+  flex: 1;
+  max-width: 640px;
+}
+
+.consent a {
+  color: var(--text);
+  text-underline-offset: 3px;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.consent .cta {
+  /* <button>s don't inherit the page font by default. */
+  font-family: inherit;
+  padding: 8px 18px;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .consent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .consent-actions {
+    margin-left: 0;
+  }
+
+  .consent .cta {
+    flex: 1;
+  }
 }

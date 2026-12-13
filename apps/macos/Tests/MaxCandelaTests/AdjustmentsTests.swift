@@ -174,4 +174,43 @@ final class AdjustmentsTests: XCTestCase {
         XCTAssertTrue(shouldAsk(asked: "1.1.9"))
         XCTAssertFalse(shouldAsk(broken: true))       // never where the boost may not work
     }
+
+    private func shouldAskForTools(days: Int = 5, firstDaysAgo: Double = 8, paywallDaysAgo: Double? = nil,
+                                   asked: String? = nil, broken: Bool = false) -> Bool {
+        let now = Date()
+        return ReviewPrompt.shouldAskForToolUse(
+            activeDays: days, firstActive: now.addingTimeInterval(-firstDaysAgo * 86_400),
+            paywallShownAt: paywallDaysAgo.map { now.addingTimeInterval(-$0 * 86_400) },
+            lastAskedVersion: asked, currentVersion: "1.2.0", boostReportedBroken: broken, now: now)
+    }
+
+    func testRatingPromptToolUseBar() {
+        XCTAssertTrue(shouldAskForTools())
+        XCTAssertFalse(shouldAskForTools(days: 4))
+        XCTAssertFalse(shouldAskForTools(firstDaysAgo: 6))          // five days in a row is not a week
+        XCTAssertFalse(shouldAskForTools(paywallDaysAgo: 1))        // just met the paywall
+        XCTAssertTrue(shouldAskForTools(paywallDaysAgo: 4))         // a free user, long past it
+        XCTAssertFalse(shouldAskForTools(asked: "1.2.0"))           // one ask per version, either route
+        XCTAssertFalse(shouldAskForTools(broken: true))
+    }
+
+    func testRatingPromptCountsEachDayOnce() {
+        var state: (lastDay: String, count: Int) = ("", 0)
+        for day in ["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02", "2026-12-05"] {
+            state = ReviewPrompt.recordingUse(on: day, lastDay: state.lastDay.isEmpty ? nil : state.lastDay,
+                                              count: state.count)
+        }
+        XCTAssertEqual(state.count, 3)
+        XCTAssertEqual(state.lastDay, "2026-12-05")
+    }
+
+    func testRatingPromptDayKeyIsLocalCalendarDay() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        // 2026-12-13 23:30 UTC is already the 14th in Seoul.
+        let date = Date(timeIntervalSince1970: 1_797_204_600)
+        XCTAssertEqual(ReviewPrompt.dayKey(for: date, calendar: calendar), "2026-12-14")
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        XCTAssertEqual(ReviewPrompt.dayKey(for: date, calendar: calendar), "2026-12-13")
+    }
 }

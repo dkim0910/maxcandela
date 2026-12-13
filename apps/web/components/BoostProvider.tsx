@@ -70,6 +70,12 @@ export default function BoostProvider({
   const [unlocker, setUnlocker] = useState<UnlockerState | null>(null);
   const onUnlockerState = useCallback((s: UnlockerState) => setUnlocker(s), []);
 
+  // The setState calls below are the point of this effect, not an accident:
+  // display capability, platform and sessionStorage exist only in the
+  // browser, and reading them during render would make the first client
+  // render differ from the static HTML (a hydration mismatch). One extra
+  // render after mount is the intended cost.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     // EDR/HDR capability check — a hint, not a headroom measurement.
     const mq = window.matchMedia('(dynamic-range: high)');
@@ -100,6 +106,7 @@ export default function BoostProvider({
     }
     return () => mq.removeEventListener('change', onChange);
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   // Side effects stay out of the state updater: React may run an updater
   // twice (Strict Mode does in dev), which sent every analytics event twice.

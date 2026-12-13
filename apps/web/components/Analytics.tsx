@@ -9,6 +9,11 @@ import { GA_ID, gaConfigured } from '@/lib/analytics';
  * stays clean.
  * IP anonymization is on and ad personalization signals are off — keep this
  * in sync with the /privacy page.
+ *
+ * Consent is not handled here. The root layout's inline bootstrap
+ * (lib/consent.ts) defines `gtag` and sets the Consent Mode defaults long
+ * before this lazy tag loads; the `gtag` declared below is the same
+ * dataLayer push, so redeclaring it changes nothing.
  */
 export default function Analytics() {
   if (!gaConfigured) return null;

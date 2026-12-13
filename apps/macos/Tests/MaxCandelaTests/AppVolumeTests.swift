@@ -294,6 +294,19 @@ final class AppVolumeTests: XCTestCase {
         XCTAssertEqual(AppVolumeModel.appKey(bundleID: "", pid: 42, appBundleIDs: apps), "pid:42")
     }
 
+    func testAccessoryHelpersAreNotAppsOfTheirOwn() {
+        // As measured on 2026-12-13: Chrome's Aperitif helper is an accessory app.
+        let ids = AppVolumeModel.appBundleIDs(running: [
+            ("com.google.Chrome", true),
+            ("com.google.Chrome.helper", false),
+            ("com.google.Chrome.beta", true),          // a separate browser: keeps its row
+            ("com.maxcandela.MaxCandela", false),       // a menu-bar app with no parent stays
+        ])
+        XCTAssertEqual(ids, ["com.google.Chrome", "com.google.Chrome.beta", "com.maxcandela.MaxCandela"])
+        XCTAssertEqual(AppVolumeModel.appKey(bundleID: "com.google.Chrome.helper", pid: 1, appBundleIDs: ids),
+                       "com.google.Chrome")
+    }
+
     func testGroupingMergesHelpersAndLeavesUsOut() {
         let processes = [
             AudioProcessInfo(objectID: 90, pid: 900, bundleID: "com.google.Chrome.helper", isRunningOutput: true),

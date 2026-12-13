@@ -39,9 +39,13 @@ export default function BrightnessUnlocker({
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   // Keep the callback out of the effect deps so parent re-renders can never
-  // re-trigger playback.
+  // re-trigger playback. Refreshed in an effect, not during render (React
+  // forbids writing a ref while rendering); declared before the playback
+  // effect, so it has run by the time that effect reads it.
   const onStateChangeRef = useRef(onStateChange);
-  onStateChangeRef.current = onStateChange;
+  useEffect(() => {
+    onStateChangeRef.current = onStateChange;
+  });
 
   useEffect(() => {
     const video = videoRef.current;

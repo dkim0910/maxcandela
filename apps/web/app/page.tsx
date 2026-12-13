@@ -117,7 +117,7 @@ const FAQS = [
   },
   {
     q: 'Which Macs are supported?',
-    a: 'Every tool except the brightness boost runs on any Mac with macOS 15.6 or later — MacBook Air, iMac and Mac mini included — with one exception: Hide Menu Bar Icons is offered on macOS 26 and earlier only, because macOS 27 has its own menu-bar overflow and the App Store sandbox blocks the technique there. The brightness boost needs a display with HDR headroom: a MacBook Pro 14″ or 16″ with the Liquid Retina XDR display, or a Pro Display XDR. Those panels can sustain ~1,000 nits while macOS holds everyday content near 600. MacBook Air, iMac and ordinary external monitors have no headroom to unlock. Two newer cases we have not been able to confirm: MacBook Pros with an M5 Pro or M5 Max chip, where a macOS bug is reported to stop display adjustments of this kind from taking effect, and the PROLED XDR display, which we have not tested. The app tells you straight away if your display has no headroom, the browser demo on this page is an honest test, and the boost is free to try for 14 days — check that the boost visibly works on your Mac before you buy.',
+    a: 'Every tool except the brightness boost runs on any Mac with macOS 15.6 or later — MacBook Air, iMac and Mac mini included — with one exception: Hide Menu Bar Icons is offered on macOS 26 and earlier only, because macOS 27 has its own menu-bar overflow and the App Store sandbox blocks the technique there. The brightness boost needs a display with HDR headroom: a MacBook Pro 14″ or 16″ with the Liquid Retina XDR display, or a Pro Display XDR. Those panels can sustain ~1,000 nits while macOS holds everyday content at 500–600 indoors. MacBook Air, iMac and ordinary external monitors have no headroom to unlock. Two newer cases we have not been able to confirm: MacBook Pros with an M5 Pro or M5 Max chip, where a macOS bug is reported to stop display adjustments of this kind from taking effect, and the PROLED XDR display, which we have not tested. The app tells you straight away if your display has no headroom, the browser demo on this page is an honest test, and the boost is free to try for 14 days — check that the boost visibly works on your Mac before you buy.',
   },
   {
     q: 'What is free and what is Pro?',
@@ -292,7 +292,7 @@ export default function Home() {
             <h2>Make your MacBook Pro screen brighter than macOS allows</h2>
             <p className="section-sub">
               An XDR panel can sustain around 1,000 nits; macOS holds everyday
-              content near 600. Drag the slider: the left is the normal cap,
+              content at 500–600 indoors. Drag the slider: the left is the normal cap,
               the right is the same desktop with the boost on.
             </p>
           </div>
@@ -422,7 +422,11 @@ export default function Home() {
             </Link>{' '}
             — why macOS caps it, and why a bright wallpaper can’t fix it. Still
             stuck? Our <Link href="/support/">support guide</Link> covers
-            troubleshooting, subscriptions and promo codes.
+            troubleshooting, subscriptions and promo codes. Weighing another
+            app? Compare{' '}
+            <Link href="/betterdisplay-alternative/">MaxCandela vs BetterDisplay</Link>,{' '}
+            <Link href="/vivid-alternative/">vs Vivid</Link> and{' '}
+            <Link href="/brightintosh-alternative/">vs BrightIntosh</Link>.
           </p>
         </section>
       </main>

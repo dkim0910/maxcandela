@@ -7,7 +7,7 @@ import { APP_STORE_URL } from '@/lib/site';
 const PATH = '/betterdisplay-alternative/';
 const TITLE = 'MaxCandela vs BetterDisplay for MacBook Pro XDR brightness';
 const DESCRIPTION =
-  'BetterDisplay is a full display toolkit; MaxCandela is a one-click XDR brightness boost with menu-bar tools. Price, trial, how each brightens the screen, and which to pick.';
+  'BetterDisplay is a display toolkit with a $21.99 Pro licence; MaxCandela is a $9.99 one-click XDR brightness boost plus menu-bar tools. Which to pick.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -21,6 +21,14 @@ export const metadata: Metadata = pageMetadata({
  * /guide/tutorials/xdr-and-hdr-brightness-upscaling/) and the README at
  * github.com/waydabber/BetterDisplay. "Not on the Mac App Store" is from an
  * iTunes Search API query for "betterdisplay" (macSoftware, US) the same day.
+ * Re-checked against the same four sources on 2026-12-14: price, trial,
+ * Paddle/Homebrew, macOS requirements (README "Compatibility": v5 26.3+, v4
+ * 13.2+), the four upscaling methods, PROLED excluded from direct mode, and
+ * the heat advice all unchanged; still not on the Mac App Store. New since:
+ * the home page says a purchase is perpetual, not a subscription, and that
+ * business users need a licence for any use past the trial ("many features
+ * are available free for non-business use" — README); brightness upscaling
+ * itself needs Pro or the trial (guide, Troubleshooting).
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
@@ -32,7 +40,7 @@ export const metadata: Metadata = pageMetadata({
  * methods work on M5 Pro / M5 Max), and rows that would read as "they lack X"
  * when all we know is that the pages we read did not mention X.
  */
-const CHECKED = 'November 22, 2026';
+const CHECKED = 'December 14, 2026';
 
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
@@ -44,12 +52,12 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'Price of the brightness boost',
     ours: '$9.99 once, or $0.99 a month',
-    theirs: '$21.99 / €19.99 Pro licence, with at least two years of updates',
+    theirs: '$21.99 / €19.99 Pro licence, once (not a subscription), with at least two years of updates',
   },
   {
     label: 'Free trial',
     ours: '14 days of everything',
-    theirs: '14 days of Pro',
+    theirs: '14 days of Pro; afterwards many features stay free for non-business use, but the brightness boost needs Pro',
   },
   {
     label: 'Where you buy it',
@@ -188,6 +196,9 @@ export default function BetterDisplayAlternativePage() {
         You can also try MaxCandela’s boost in this browser first, on the{' '}
         <Link href="/#demo">home page demo</Link>, then{' '}
         <a href={APP_STORE_URL}>download it free from the Mac App Store</a>.
+        Looking for a dedicated brightness app instead? See{' '}
+        <Link href="/vivid-alternative/">MaxCandela vs Vivid</Link> and{' '}
+        <Link href="/brightintosh-alternative/">MaxCandela vs BrightIntosh</Link>.
       </p>
       <p className="legal-updated">
         BetterDisplay is a product of Kodeon Software. MaxCandela is not

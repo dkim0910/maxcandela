@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SITE_NAME, SITE_URL } from './site';
+import { OG_IMAGE_ALT, SITE_NAME, SITE_URL } from './site';
 
 /**
  * Build the metadata for a secondary page.
@@ -43,7 +43,7 @@ export function pageMetadata({
           url: '/og.png',
           width: 1200,
           height: 630,
-          alt: 'MacBook Pro with its screen blazing at full brightness',
+          alt: OG_IMAGE_ALT,
         },
       ],
     },

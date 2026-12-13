@@ -61,24 +61,30 @@ final class WelcomeViewController: NSViewController {
         view = container
     }
 
-    /// Unit-tested: the popover must describe the click the app actually has.
+    /// Unit-tested: the popover must describe the click the app actually has,
+    /// and only tools the build actually has — it offered window snapping,
+    /// which no App Store build shows, until 2026-12-13.
     static func bodyText(clickTogglesBoost: Bool) -> String {
         let intro = "There’s no window or Dock icon — just this sun in your menu bar.\n\n"
+        let search = "Looking for something? Choose Search Tools, the first row under "
+            + "Tools, and type its name."
         if clickTogglesBoost {
             return intro
                 + "Click it to unlock your display’s full brightness, and click "
                 + "again to go back.\n\n"
                 + "Double-click (or right-click) for everything else: Extra Dim, "
-                + "Warmth, Keep Awake, the timer, clipboard tools and more."
+                + "Warmth, Keep Awake, the timer, clipboard tools and more.\n\n"
+                + search
         }
         return intro
-            + "Click it for your tools: the brightness boost, Extra Dim and "
-            + "Warmth for your display, plus Keep Awake, a timer, clipboard "
-            + "tools, a color picker, world clocks and a system read-out.\n\n"
-            + "The brightness boost, Warmth and the Pro tools — window "
-            + "snapping, hiding menu bar icons, copying text off the screen and "
-            + "more — are free to try for 14 days. Extra Dim and the everyday "
-            + "tools are free to keep."
+            + "Click it for your tools: Keep Awake, a timer, Focus sessions, "
+            + "clipboard tools, a scratchpad, a color picker, world clocks and "
+            + "more, plus the brightness boost, Extra Dim and Warmth for your "
+            + "display.\n\n" + search + "\n\n"
+            + "The brightness boost, Warmth and the Pro tools — screenshots with "
+            + "markup, copying text off the screen, a clipboard manager, "
+            + "per-app volume and more — are free to try for 14 days. Extra Dim "
+            + "and the everyday tools are free to keep."
     }
 
     private func makeLabel(_ text: String, size: CGFloat, weight: NSFont.Weight) -> NSTextField {
