@@ -230,6 +230,12 @@ final class ToolsTests: XCTestCase {
         let toolbox = WelcomeViewController.bodyText(clickTogglesBoost: false)
         XCTAssertTrue(toolbox.contains("Click it for your tools"))
         XCTAssertFalse(toolbox.contains("Double-click"))
+        // Both versions point at Search Tools, and neither sells a tool the
+        // App Store build hides (Window Snapping is sandbox-gated).
+        for text in [toolbox, WelcomeViewController.bodyText(clickTogglesBoost: true)] {
+            XCTAssertTrue(text.contains("Search Tools"))
+            XCTAssertFalse(text.lowercased().contains("snap"))
+        }
     }
 
     // MARK: - Clipboard manager (Pro)

@@ -1,13 +1,18 @@
-# App Store listing — 2.1.6 (build 26)
+# App Store listing — 2.1.7 (build 27)
 
-Paste-ready text for App Store Connect, for **2.1.6 (26)** — 2.1.4 (24),
-uploaded 2026-11-23, was rejected on 2026-12-01 under Guideline 2.4.5(i)
-(File Shelf's pre-set ~/Downloads); 2.1.6 is the same release with that fixed.
-In App Store Connect rename the 2.1.4 version to 2.1.6 and attach build 26
-(2.1.0 (22) and 2.1.4 (25) are unused uploads). History: 2.0.0 (build 20) went to review with the text in commit
-`7f65659` and was then withdrawn, so **2.1.6 is the update from 1.1.8** —
-the version users have. Everything below is written for someone coming from
-1.1.8 (a brightness-only app). Guideline 2.3 requires the listing to match the binary.
+Paste-ready text for App Store Connect, for **2.1.7 (27)** — the update from
+**2.1.6 (26), live since 2026-12-08**. 2.1.7 adds Search Tools, widens the
+rating prompt to people who use the tools (not only the boost), and fixes App
+Volume naming Chrome after one of its helpers. Everything except "What's New"
+and the description's first sentence is unchanged from 2.1.6; the 2.1.6
+What's New (the toolbox, for people coming from 1.1.8) is in git history.
+
+**Version field in App Store Connect: type exactly `2.1.7`.** 2.1.6 went live
+as "V 2.1.6+26" because that string was typed into the version field, and the
+store shows it verbatim in the version history. It must match the build's
+`CFBundleShortVersionString`, which is plain `2.1.7`.
+
+Guideline 2.3 requires the listing to match the binary.
 Translations for six more locales are in `app-store-listing-localized.md`.
 Character counts are checked by `scripts/check-listing-lengths.py`; every
 claim was checked against the code on 2026-11-22. Re-check if the tools change
@@ -52,7 +57,7 @@ macOS 27 where Hide Menu Bar Icons does not.
 ## Description (4000 max)
 
 ```
-MaxCandela puts 27 Mac tools under one icon in your menu bar. 14 are free with no time limit. Pro is free to try for 14 days.
+MaxCandela puts 27 Mac tools under one menu bar icon, searchable as you type. 14 are free with no time limit. Pro is free to try for 14 days.
 
 FREE TOOLS
 • Keep Awake — keep the display on for 30 minutes, hours, or until you turn it off.
@@ -107,14 +112,8 @@ Privacy Policy: https://maxcandela.com/privacy/
 ## What's New in This Version (4000 max)
 
 ```
-MaxCandela is now a menu bar toolbox: 27 Mac tools under the same sun icon, 14 of them free. The brightness boost is still here.
-
-• Free tools: Keep Awake, Timer, Focus (work and break cycles), Breaks (look-away reminders), clipboard tools with a short history, Scratchpad, Color Picker, Generate (UUIDs, passwords, timestamps and QR codes), World Clock, a Calendar month view, Sound, a System read-out, Desktop (hide desktop icons or the notch) and Extra Dim.
-• Pro tools: Screenshot with a markup editor, Copy Text and Scan QR Code from Screen, a clipboard manager, File Shelf with image conversion and PDF merging, App Volume for per-app volume, Bluetooth quick-connect, Dim Background Windows, Shortcuts, Next Meeting with your events in the Calendar view, Hide Menu Bar Icons (macOS 26 and earlier), Warmth and the XDR brightness boost.
-• Shortcuts actions: turn the boost on, off or toggle it from the Shortcuts app, Spotlight or Siri — or from Raycast, Alfred and other launchers with maxcandela://boost/on, /off and /toggle links.
-• Options: your own keyboard shortcut, pause the boost on battery, boost only in chosen apps, choose which display to boost, launch at login, and a Menu Layout that groups the tools into five short menus.
-• Pro is now free to try for 14 days.
-• If you used MaxCandela before, a click on the icon still toggles the boost; double-click or right-click opens the menu. Change it under Options.
+• Search Tools: find any tool or setting by typing its name and press Return to run it. It is the first row under Tools; under Options you can also open it from anywhere with Control-Option-Command-Space.
+• App Volume now lists Google Chrome under its own name instead of one of its helper processes.
 ```
 
 ## URLs
@@ -160,7 +159,7 @@ FREE: Keep Awake, Timer, Focus, Breaks, Clipboard, Scratchpad, Color Picker, Gen
 PRO ("Display" and "Pro Tools"): unlocked by the 14-day trial or either in-app purchase; afterwards shown as "… — Pro" rows that open the purchase dialog. Quit and Purchases > Restore Purchases are always available.
 
 NO ACCESSIBILITY
-An earlier submission (2.0.0, withdrawn before review) contained a Window Snapping tool that used the Accessibility API. A sandboxed app cannot move other apps' windows, so it is not in this build and the app no longer asks for Accessibility.
+No tool uses the Accessibility API and the app never asks for Accessibility. (Window Snapping, in the withdrawn 2.0.0, was removed for this reason.)
 
 PERMISSIONS AND ENTITLEMENTS
 Requested only on first use of the tool, never at launch. Nothing they give access to is transmitted.
@@ -184,13 +183,18 @@ OTHER
 
 ## Before submitting — not done
 
-- **Run every Pro tool on a real Mac, sandboxed, first** — see "Pro tools
-  pack" and "Ten more tools" in CLAUDE.md for what is unverified (App Volume
-  has never created a tap; Bluetooth, Screenshot, File Shelf and Dim
-  Background Windows have not been used on the glass). Remove from this
-  listing, the site and the paywall anything that does not work.
+- **Smoke test of the live 2.1.6 store build, 2026-12-13** (CLAUDE.md,
+  "Smoke test of 2.1.6"): every free tool, the boost, Extra Dim, Warmth, the
+  links, the shortcut, Hide Menu Bar Icons and the clipboard manager work
+  sandboxed. The Pro tools behind permissions followed on 2026-12-14 —
+  Screenshot, Copy Text, Scan QR Code, Next Meeting, Bluetooth (listing),
+  App Volume, File Shelf (drop, convert, save sheet) and Dim Background
+  Windows all work. Not run: running a shortcut, connecting a Bluetooth
+  device.
+- Screenshots, the site's menu capture and og.png were re-made 2026-12-14 and
+  show "Search Tools…".
 - Screenshots: `assets/screenshots/store/` has six for this release
-  (2026-11-22): 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
+  (re-shot 2026-12-14): 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
   6-generate-and-clocks. In App Store Connect, **delete the old "Snap
   windows into place" screenshot** and upload these in order. None shows the
   brightness effect itself, and none shows the Screenshot tool's editor (a

@@ -51,6 +51,21 @@ enum AppVolumeModel {
     /// otherwise match themselves. Without a public way to ask macOS which
     /// app is *responsible* for a process, anything else (WebKit's shared
     /// "com.apple.WebKit.GPU", for one) stands as its own row.
+    /// Which running bundle IDs count as apps for `appKey`. A regular app
+    /// (one with a Dock icon) always does. An accessory app does only if no
+    /// other running app's bundle ID is its dotted prefix: Chrome's
+    /// "Aperitif" helper (`com.google.Chrome.helper`) runs as an accessory
+    /// app, and counting it filed Chrome's sound under "Google Chrome Helper
+    /// (Aperitif)" instead of Google Chrome (found smoke-testing 2.1.6 on
+    /// 2026-12-13). Regular apps are left alone so Chrome Beta
+    /// (`com.google.Chrome.beta`) keeps its own row beside Chrome.
+    static func appBundleIDs(running: [(bundleID: String, isRegular: Bool)]) -> Set<String> {
+        let all = Set(running.map(\.bundleID))
+        return Set(running.filter { app in
+            app.isRegular || !all.contains { app.bundleID.hasPrefix($0 + ".") }
+        }.map(\.bundleID))
+    }
+
     static func appKey(bundleID: String?, pid: pid_t, appBundleIDs: Set<String>) -> String {
         guard let bundleID, !bundleID.isEmpty else { return "pid:\(pid)" }
         if appBundleIDs.contains(bundleID) { return bundleID }

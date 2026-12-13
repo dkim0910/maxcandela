@@ -40,6 +40,17 @@ final class MenuBarController {
     private let loginItem = NSMenuItem(title: "Launch at Login", action: nil, keyEquivalent: "")
     private let hotKey = GlobalHotKey()
 
+    /// "Search Tools…": first row of the Tools section in either layout (⌘F
+    /// while the menu is open), plus an opt-in global shortcut. See
+    /// `MenuSearchPanel`.
+    private let searchItem = NSMenuItem(title: "Search Tools…", action: nil, keyEquivalent: "f")
+    private let searchShortcutItem = NSMenuItem(title: "Shortcut \(MenuSearchPanel.shortcut.display) Opens Search Tools",
+                                                action: nil, keyEquivalent: "")
+    private let searchHotKey = GlobalHotKey()
+    private lazy var searchPanel = MenuSearchPanel(
+        index: { [weak self] in self?.searchIndex() ?? [] },
+        onRun: { [weak self] in self?.runSearchEntry($0) })
+
     /// The toolbox: everything in the menu that is not the display. Order
     /// here is the order in the menu. See `MenuTool`.
     private let tools: [MenuTool] = [
@@ -114,6 +125,7 @@ final class MenuBarController {
     /// running across the expiry moment kept boosting indefinitely.
     private var licenseTimer: Timer?
     private var wakeObserver: NSObjectProtocol?
+    private var menuActionObserver: NSObjectProtocol?
 
     /// Last observed license state; refreshed on launch and every menu open.
     private var licenseState: StoreManager.LicenseState = .trial(daysRemaining: StoreManager.shared.trialDaysRemaining)
@@ -150,9 +162,16 @@ final class MenuBarController {
         if Preferences.shared.hotKeyEnabled {
             hotKey.register(Preferences.shared.shortcut)
         }
+        searchHotKey.onPress = { [weak self] in self?.toggleSearchFromShortcut() }
+        if Preferences.shared.searchShortcutEnabled, !searchHotKey.register(MenuSearchPanel.shortcut) {
+            // Another app owns the chord: show the switch off rather than
+            // claim a shortcut that does nothing.
+            Preferences.shared.searchShortcutEnabled = false
+        }
         refresh()
         refreshLicense()
         startLicenseWatch()
+        watchMenuActions()
         #if DEBUG
         // MAXCANDELA_OPEN_MENU=1 opens the menu by itself shortly after
         // launch, so its layout can be screenshotted without a click.
@@ -168,6 +187,27 @@ final class MenuBarController {
         licenseTimer?.invalidate()
         if let wakeObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver)
+        }
+        if let menuActionObserver {
+            NotificationCenter.default.removeObserver(menuActionObserver)
+        }
+    }
+
+    /// Every row chosen in the status menu — any tool, in any licence state —
+    /// counts toward the rating prompt's "uses the app on several days" bar
+    /// (see `ReviewPrompt`). Rows of other menus (the hidden Edit menu, text
+    /// field context menus) and Quit do not count.
+    private func watchMenuActions() {
+        menuActionObserver = NotificationCenter.default.addObserver(
+            forName: NSMenu.didSendActionNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            guard let self, let sender = note.object as? NSMenu else { return }
+            var root = sender
+            while let parent = root.supermenu { root = parent }
+            guard root === self.menu else { return }
+            if let item = note.userInfo?["MenuItem"] as? NSMenuItem,
+               item.action == #selector(NSApplication.terminate(_:)) { return }
+            ReviewPrompt.menuActionWasChosen()
         }
     }
 
@@ -380,6 +420,10 @@ final class MenuBarController {
         let changeShortcutItem = NSMenuItem(title: "Change Shortcut…", action: #selector(changeShortcut), keyEquivalent: "")
         changeShortcutItem.target = self
         optionsMenu.addItem(changeShortcutItem.symbol("command"))
+        searchShortcutItem.target = self
+        searchShortcutItem.action = #selector(toggleSearchShortcut)
+        searchShortcutItem.toolTip = "Opens Search Tools from any app. Off by default so it never takes over the same keys in another app."
+        optionsMenu.addItem(searchShortcutItem.symbol("magnifyingglass"))
         let appsItem = NSMenuItem(title: "Boost Only In", action: nil, keyEquivalent: "")
         appsItem.submenu = appsMenu
         optionsMenu.addItem(appsItem.symbol("macwindow"))
@@ -451,7 +495,10 @@ final class MenuBarController {
     ///  - Flat: every tool as its own row, free then Pro. ~997 pt — taller
     ///    than the screen on a 14″ or 13″, where macOS makes it scroll.
     private func installToolSection() {
-        var items: [NSMenuItem] = [.separator(), .sectionHeader(title: "Tools")]
+        // Search first, in either layout: it reaches every row below.
+        searchItem.target = self
+        searchItem.action = #selector(showSearchFromMenu)
+        var items: [NSMenuItem] = [.separator(), .sectionHeader(title: "Tools"), searchItem.symbol("magnifyingglass")]
         lockedItems.removeAll()
         switch menuLayout {
         case .grouped:
@@ -583,6 +630,7 @@ final class MenuBarController {
         layoutItems.forEach { $0.item.state = $0.layout == layout ? .on : .off }
         batteryItem.state = brightness.pauseOnBattery ? .on : .off
         hotKeyItem.state = hotKey.isRegistered ? .on : .off
+        searchShortcutItem.state = searchHotKey.isRegistered ? .on : .off
 
         // Warmth is Pro, like the boost. Expired, it is already back at native
         // (BrightnessController.suspendForLicense), so its slider is disabled
@@ -913,14 +961,7 @@ final class MenuBarController {
     }
 
     private func showMenu() {
-        refreshLicense()
-        // Read from the system once per open, not in refresh(): the user can
-        // change it in System Settings, and refresh() is a 5 Hz hot path.
-        loginItem.state = LoginItem.isEnabled ? .on : .off
-        rebuildScheduleMenu()
-        rebuildAppsMenu()
-        tools.forEach { $0.menuWillOpen() }
-        refresh()
+        prepareMenuForOpening()
         // Assign the menu just long enough to pop it up, then detach so the
         // next click keeps reaching statusButtonClicked (a permanently
         // attached menu hijacks the click before we can refresh its contents).
@@ -931,6 +972,70 @@ final class MenuBarController {
         statusItem.button?.performClick(nil)
         stopMenuTicker()
         statusItem.menu = nil
+    }
+
+    /// Everything the menu re-reads each time it opens. Search Tools runs it
+    /// too, so what it lists is what the menu would show right now.
+    private func prepareMenuForOpening() {
+        refreshLicense()
+        // Read from the system once per open, not in refresh(): the user can
+        // change it in System Settings, and refresh() is a 5 Hz hot path.
+        loginItem.state = LoginItem.isEnabled ? .on : .off
+        rebuildScheduleMenu()
+        rebuildAppsMenu()
+        tools.forEach { $0.menuWillOpen() }
+        refresh()
+    }
+
+    // MARK: - Search Tools
+
+    /// From the menu row (or ⌘F in the open menu). Next run-loop turn, so
+    /// the menu has finished closing before its submenus are rebuilt.
+    @objc private func showSearchFromMenu() {
+        DispatchQueue.main.async { [weak self] in self?.searchPanel.show() }
+    }
+
+    private func toggleSearchFromShortcut() {
+        if searchPanel.isKey {
+            searchPanel.close()
+        } else {
+            searchPanel.show()
+        }
+    }
+
+    private func searchIndex() -> [MenuSearch.Entry] {
+        prepareMenuForOpening()
+        return MenuSearch.index(menu, excluding: [ObjectIdentifier(searchItem)])
+    }
+
+    /// Runs the row exactly as a click in the menu would — same target, same
+    /// sender, and `NSMenu.didSendActionNotification` posted — so a locked
+    /// Pro row opens the paywall here too. A submenu rebuilt since the panel
+    /// opened (the Warmth Schedule, Boost Only In) holds new rows, so a
+    /// detached row is looked up again by its path.
+    private func runSearchEntry(_ entry: MenuSearch.Entry) {
+        var item = entry.item
+        let attached = item.menu.map { $0.index(of: entry.item) >= 0 } ?? false
+        if !attached {
+            guard let fresh = MenuSearch.index(menu, excluding: [ObjectIdentifier(searchItem)])
+                .first(where: { $0.path == entry.path })?.item
+            else { NSSound.beep(); return }
+            item = fresh
+        }
+        guard let owner = item.menu else { NSSound.beep(); return }
+        owner.performActionForItem(at: owner.index(of: item))
+    }
+
+    @objc private func toggleSearchShortcut() {
+        if searchHotKey.isRegistered {
+            searchHotKey.unregister()
+            Preferences.shared.searchShortcutEnabled = false
+        } else if searchHotKey.register(MenuSearchPanel.shortcut) {
+            Preferences.shared.searchShortcutEnabled = true
+        } else {
+            showShortcutUnavailableAlert(MenuSearchPanel.shortcut)
+        }
+        refresh()
     }
 
     /// Keep the figures live while the menu is open, so changing brightness
@@ -982,6 +1087,7 @@ final class MenuBarController {
 
     private func showPaywallAlert() {
         Analytics.track("paywall_shown")
+        ReviewPrompt.paywallWasShown()
         let alert = NSAlert()
         alert.icon = Self.brandIcon
         alert.messageText = "Your free trial has ended"

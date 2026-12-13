@@ -47,9 +47,9 @@ final class AppVolumeEngine {
 
     /// Re-reads the HAL's clients and groups them into apps.
     func refreshApps() {
-        let appIDs = Set(NSWorkspace.shared.runningApplications
+        let appIDs = AppVolumeModel.appBundleIDs(running: NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy != .prohibited }
-            .compactMap(\.bundleIdentifier))
+            .compactMap { app in app.bundleIdentifier.map { ($0, app.activationPolicy == .regular) } })
         apps = AppVolumeModel.group(AudioProcessList.current(), appBundleIDs: appIDs,
                                     excludingPID: ProcessInfo.processInfo.processIdentifier)
     }
