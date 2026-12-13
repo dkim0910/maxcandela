@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import Analytics from '@/components/Analytics';
 import BoostProvider from '@/components/BoostProvider';
-import { APP_STORE_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+import ConsentBar from '@/components/ConsentBar';
+import { ADSENSE_CLIENT, CONSENT_BOOTSTRAP } from '@/lib/consent';
+import { APP_STORE_URL, OG_IMAGE_ALT, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 import './globals.css';
-
-// Google AdSense publisher ID (public — ships in the client script).
-const ADSENSE_CLIENT = 'ca-pub-7400069037778721';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -13,6 +12,11 @@ export const metadata: Metadata = {
   description:
     '27 Mac tools under one menu-bar icon. Keep Awake, focus timer, clipboard tools and more — free. Pro: screenshots, clipboard manager, XDR brightness boost.',
   applicationName: SITE_NAME,
+  // AdSense's site-ownership check. The loader script used to prove it by
+  // sitting in the static HTML; since consent it is injected at runtime
+  // (lib/consent.ts), so the meta tag — Google's documented alternative —
+  // carries the proof instead.
+  other: { 'google-adsense-account': ADSENSE_CLIENT },
   // Self-referential canonical for the HOMEPAGE only. Every child route MUST
   // override this with its own path — metadata is inherited, so a child that
   // omits `alternates` silently tells Google it is a duplicate of the home
@@ -44,7 +48,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: 'website',
     locale: 'en_US',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'MacBook Pro with its screen blazing at full brightness' }],
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: OG_IMAGE_ALT }],
   },
   twitter: {
     card: 'summary_large_image',
@@ -74,6 +78,14 @@ export default function RootLayout({
     // on these two elements — real hydration bugs elsewhere still surface.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body suppressHydrationWarning>
+        {/* Consent Mode defaults, first in <body> so they are set before any
+            Google tag can run: gtag.js loads lazily after window.onload, and
+            this script is now the only thing that loads AdSense — as a plain
+            element it creates, since AdSense rejects the data-nscript
+            attribute next/script adds. A native inline <script> runs as soon
+            as the parser reaches it. See lib/consent.ts; /privacy/ discloses
+            both tags, keep the two in step. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOTSTRAP }} />
         {/* Site-wide identity only. The SoftwareApplication node describes the
             *home page*, so it lives in app/page.tsx — emitting it from here put
             it on /privacy/ and /terms/ too, where each legal page claimed to be
@@ -83,15 +95,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
         />
         <Analytics />
-        {/* Native <script> (React 19 hoists it to <head>) rather than
-            next/script — AdSense rejects the data-nscript attribute that
-            next/script adds. /privacy/ discloses it; keep the two in step. */}
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-          crossOrigin="anonymous"
-        />
         <BoostProvider>{children}</BoostProvider>
+        <ConsentBar />
       </body>
     </html>
   );

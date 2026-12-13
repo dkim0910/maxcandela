@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CookieSettingsButton } from '@/components/ConsentBar';
 import { APP_STORE_URL } from '@/lib/site';
 
 /**
@@ -19,6 +20,7 @@ export default function SiteFooter() {
         <Link href="/how-it-works/">How it works</Link>
         <Link href="/betterdisplay-alternative/">vs BetterDisplay</Link>
         <Link href="/vivid-alternative/">vs Vivid</Link>
+        <Link href="/brightintosh-alternative/">vs BrightIntosh</Link>
         <Link href="/about/">About</Link>
         <Link href="/privacy/">Privacy Policy</Link>
         <Link href="/terms/">Terms of Use</Link>
@@ -28,6 +30,7 @@ export default function SiteFooter() {
             /support/, which users reach from the app's Legal ▸ Get Support
             menu and previously had no path back to the store. */}
         <a href={APP_STORE_URL}>Mac App Store</a>
+        <CookieSettingsButton />
       </nav>
       <p>
         MaxCandela · not affiliated with Apple Inc. · “MacBook Pro” and

@@ -15,3 +15,9 @@ export const SITE_NAME = 'MaxCandela';
 // non-US reader lands on their store with their own currency instead of USD.
 // Hardcoding /us/ sent everyone to the US listing.
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6792267034?mt=12';
+
+// Alt text for /og.png (scripts/make-hero.swift). One constant because the
+// image is declared twice — the root layout and lib/metadata.ts — and the old
+// alt described a picture that no longer exists in both.
+export const OG_IMAGE_ALT =
+  'The MaxCandela menu open under its menu-bar icon, beside the headline “27 Mac tools. One menu-bar icon.”';

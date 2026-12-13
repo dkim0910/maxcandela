@@ -5,10 +5,38 @@ import LegalShell from '@/components/LegalShell';
 import { firstPublished, lastModified } from '@/lib/git';
 import { APP_STORE_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 
+/*
+ * Figures on this page, and where they come from (checked 2026-12-14). Re-check
+ * them before editing a number.
+ *  - 2021 and early-2023 14″/16″ (M1 Pro/Max, M2 Pro/Max): SDR 500 nits; XDR
+ *    1,000 sustained full-screen, 1,600 peak (HDR only). support.apple.com
+ *    111902 (14-inch, 2021), 111340 (14-inch, 2023).
+ *  - Late-2023 M3 Pro/Max: SDR 600 nits. support.apple.com 117736. (The base
+ *    M3's own spec page was not checked, so the table names M3 Pro/Max.)
+ *  - 2024 and later (M4 121552, M5 125405, M6 148300): SDR "up to 1000 nits
+ *    (outdoor)"; same 1,000/1,600 XDR. The outdoor figure needs automatic
+ *    brightness: Digital Trends measured 585 nits on an M4 MacBook Pro with it
+ *    off; Notebookcheck's M4 reviews give 1,000+ "when the brightness sensor
+ *    is activated".
+ *  - PROLED XDR (2026): up to 1,000 nits sustained, 2,000 peak, SDR up to
+ *    2,000 in very bright surroundings. apple.com/macbook-pro/proled-xdr-display
+ *    and Apple's PROLED XDR technical paper. MaxCandela is untested on it.
+ *  - "Slightly dim the display on battery": Apple's "Change Battery settings
+ *    on a Mac laptop" guide (mchlfc3b7879); under Battery ▸ Options on
+ *    macOS 26.
+ *  - macOS limiting XDR brightness when hot: support.apple.com 101865.
+ * No competitor is named on this page, on purpose — nothing here needs
+ * checking against someone else's pricing page.
+ */
+
 const PATH = '/how-it-works/';
 const TITLE = 'How to make your MacBook screen brighter than max';
+// The <title> carries the safety question too: "is there a way to boost mac
+// screen brightness safely?" is one of the queries this page is shown for,
+// and Search Console had it at 0% CTR. ≤ 60 characters so it is not cut.
+const SEO_TITLE = 'How to make your MacBook screen brighter than max (safely)';
 const DESCRIPTION =
-  'Why macOS caps your MacBook Pro at ~600 nits when the panel is rated for 1,000, why a white wallpaper or bright overlay can’t fix it, and what actually works.';
+  'The slider stops at 500–600 nits indoors, but a 14″/16″ MacBook Pro panel can sustain 1,000. The free settings to check, the fix that works, and the heat.';
 
 // This page's own source file — the thing whose commit dates ARE the article's
 // dates. Relative to apps/web, which is `cwd` at build time.
@@ -16,7 +44,7 @@ const SOURCE = 'app/how-it-works/page.tsx';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
-  title: TITLE,
+  title: SEO_TITLE,
   description: DESCRIPTION,
 });
 
@@ -61,6 +89,7 @@ function articleSchema() {
       'EDR headroom',
       'nits',
       'macOS brightness cap',
+      'brighter than max',
     ],
   };
 }
@@ -76,16 +105,101 @@ export default function HowItWorksPage() {
         If you have pushed the brightness slider on a 14″ or 16″ MacBook Pro
         all the way up and thought <em>“this panel can do more than
         this”</em> — you are right. It can. Here is exactly why macOS holds
-        the rest back, why the obvious workarounds fail, and what actually
-        works.
+        the rest back, what you can change for free, why the obvious
+        workarounds fail, and what actually works.
+      </p>
+
+      <h2>The short answer</h2>
+      <p>
+        On a 14″ or 16″ MacBook Pro from 2021 or later, the brightness slider
+        stops at about <strong>500–600 nits</strong> indoors, but the display
+        is rated for <strong>1,000 nits sustained</strong> across the whole
+        screen and 1,600 nits peak. macOS keeps that extra range for HDR video.
+        To use it for everything on screen:
+      </p>
+      <ol>
+        <li>
+          <strong>Check two free settings.</strong> On a 2024 or later model,
+          turn on <em>Automatically adjust brightness</em> in System Settings
+          ▸ Displays — in bright light the Mac then lets everyday content
+          reach up to 1,000 nits by itself. On any MacBook, turn off{' '}
+          <em>Slightly dim the display on battery</em> in System Settings ▸
+          Battery ▸ Options.
+        </li>
+        <li>
+          <strong>For everything else — indoors, or on a 2021–2023
+          model — use an app that lifts every pixel into the HDR range.</strong>{' '}
+          A white wallpaper or a bright overlay does not work; the section
+          below explains why.
+        </li>
+        <li>
+          <strong>Expect more heat and shorter battery life</strong> while the
+          extra brightness is on, and use something that backs off as the
+          panel warms.
+        </li>
+      </ol>
+      <p>
+        A MacBook Air, a 13″ MacBook Pro, an Intel Mac or an ordinary external
+        monitor has no reserve to unlock: on those, the top of the slider
+        really is the maximum.
+      </p>
+
+      <h2>How bright is a MacBook Pro screen?</h2>
+      <p>
+        Apple publishes two figures for every MacBook Pro with an XDR display:
+        how bright everyday (SDR) content can get, and how bright HDR content
+        can get. The gap between them is the brightness you are missing.
+      </p>
+      <div className="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">MacBook Pro 14″/16″</th>
+              <th scope="col">Everyday content (slider at max)</th>
+              <th scope="col">HDR content</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">2021 (M1 Pro/Max), early 2023 (M2 Pro/Max)</th>
+              <td>500 nits</td>
+              <td>1,000 sustained, 1,600 peak</td>
+            </tr>
+            <tr>
+              <th scope="row">Late 2023 (M3 Pro/Max)</th>
+              <td>600 nits</td>
+              <td>1,000 sustained, 1,600 peak</td>
+            </tr>
+            <tr>
+              <th scope="row">2024 and later, Liquid Retina XDR</th>
+              <td>
+                About 600 indoors; up to 1,000 outdoors with automatic
+                brightness on
+              </td>
+              <td>1,000 sustained, 1,600 peak</td>
+            </tr>
+            <tr>
+              <th scope="row">2026, PROLED XDR</th>
+              <td>Up to 2,000 in very bright surroundings</td>
+              <td>1,000 sustained, 2,000 peak</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Figures are Apple’s own tech specs; the indoor figure for 2024 and
+        later models is what reviewers measured with automatic brightness off.
+        A nit is one candela per square meter — and the candela is the unit
+        this site is named after.
       </p>
 
       <h2>Your display has two brightness limits, not one</h2>
       <p>
-        The Liquid Retina XDR display in a MacBook Pro 14″/16″ (2021 or later)
-        is rated for around <strong>1,000 nits sustained</strong>. But when you
-        drag the brightness slider to maximum, ordinary content — your desktop,
-        Safari, Xcode, this page — stops at roughly <strong>600 nits</strong>.
+        So the Liquid Retina XDR display in a MacBook Pro 14″/16″ (2021 or
+        later) is rated for <strong>1,000 nits sustained</strong>, but when you
+        drag the brightness slider to maximum indoors, ordinary content — your
+        desktop, Safari, Xcode, this page — stops at{' '}
+        <strong>500 to 600 nits</strong>.
       </p>
       <p>
         That is not your Mac being tired or throttled. It is a deliberate
@@ -175,6 +289,39 @@ export default function HowItWorksPage() {
         display and eases off on its own.
       </p>
 
+      <h2>Is it safe to make your Mac brighter than max?</h2>
+      <p>
+        Done properly, yes — with two costs you should know about.
+      </p>
+      <ul>
+        <li>
+          <strong>It stays inside Apple’s own rating.</strong> These panels
+          are rated for 1,000 nits sustained across the full screen. A boost
+          that follows the headroom macOS reports, moment to moment, never
+          asks the display for more than macOS allows at that instant — and
+          macOS lowers that ceiling itself on battery, in heat and as ambient
+          light changes.
+        </li>
+        <li>
+          <strong>macOS has its own last line of defence.</strong> If the
+          panel gets too hot — a warm room plus very bright content for a long
+          time — macOS limits the brightness on its own and tells you so.
+          Apple documents this in its support article on limited brightness on
+          XDR displays.
+        </li>
+        <li>
+          <strong>Heat and battery are the real costs.</strong> A brighter
+          backlight uses more power and warms the area above the keyboard. Use
+          a tool that eases off as the panel warms (see above), and expect the
+          battery to drain faster while the boost is on.
+        </li>
+        <li>
+          <strong>Nothing is permanent.</strong> The boost changes no
+          system setting. Switching it off, or quitting the app, puts the
+          display straight back to normal.
+        </li>
+      </ul>
+
       <h2>The one-click version</h2>
       <p>
         <Link href="/">MaxCandela</Link> does all of the above from your menu
@@ -196,7 +343,10 @@ export default function HowItWorksPage() {
         <a href={APP_STORE_URL}>Mac App Store</a>, then $9.99 once or $0.99 a
         month. It needs a MacBook Pro 14″/16″ (2021 or later) or a Pro Display
         XDR — a MacBook Air or an ordinary external monitor has no headroom to
-        unlock. More detail on{' '}
+        unlock. Two cases we have not been able to confirm: the PROLED XDR
+        display, and MacBook Pros with an M5 Pro or M5 Max chip, where a macOS
+        bug is reported to stop brightness adjustments like this one from
+        taking effect — try it free before you buy. More detail on{' '}
         <Link href="/support/">the support page</Link>.
       </p>
     </LegalShell>
