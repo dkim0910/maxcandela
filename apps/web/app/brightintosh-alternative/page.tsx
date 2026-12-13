@@ -3,11 +3,12 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { APP_STORE_URL } from '@/lib/site';
+import { comparisonSchema } from '@/lib/schema';
 
 const PATH = '/brightintosh-alternative/';
 const TITLE = 'MaxCandela vs BrightIntosh for MacBook Pro XDR brightness';
 const DESCRIPTION =
-  'BrightIntosh is an open-source $1.99 brightness slider; MaxCandela is a one-click XDR boost with heat management and 26 more tools. Which to pick.';
+  'BrightIntosh is a $1.99 brightness slider; MaxCandela is an XDR brightness boost with heat management and 26 more Mac tools. Price, trial, which to pick.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -34,7 +35,7 @@ export const metadata: Metadata = pageMetadata({
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app (14-day trial, macOS 15.6,
- * $9.99 / $0.99).
+ * $9.99 / $0.99; source public on GitHub under MIT — checked 2026-12-14).
  *
  * Deliberately left out:
  *   - How BrightIntosh brightens the screen. Its README says it uses no
@@ -49,7 +50,7 @@ const CHECKED = 'December 14, 2026';
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'What it is',
-    ours: 'A one-click XDR brightness boost, plus 26 small menu-bar tools',
+    ours: 'An XDR brightness boost you switch on from the menu bar, plus 26 small menu-bar tools',
     theirs: 'A dedicated brightness app: a menu-bar and Control Center switch with a slider for how much extra brightness you get',
   },
   {
@@ -69,8 +70,8 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Source code',
-    ours: 'Closed source',
-    theirs: 'Open source (GPL-3.0) — you can build it yourself',
+    ours: 'Open source (MIT) on GitHub',
+    theirs: 'Open source (GPL-3.0) on GitHub',
   },
   {
     label: 'Automation',
@@ -92,6 +93,20 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
 export default function BrightIntoshAlternativePage() {
   return (
     <LegalShell path={PATH} title={TITLE} crumb="vs BrightIntosh" updated={CHECKED}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            comparisonSchema({
+              path: PATH,
+              name: TITLE,
+              description: DESCRIPTION,
+              source: 'app/brightintosh-alternative/page.tsx',
+              competitor: { name: 'BrightIntosh', url: 'https://brightintosh.de' },
+            }),
+          ),
+        }}
+      />
       <p>
         BrightIntosh and MaxCandela do the same core thing: they light up the
         brightness a MacBook Pro’s XDR display keeps in reserve for HDR, so
@@ -101,8 +116,7 @@ export default function BrightIntoshAlternativePage() {
       </p>
       <p>
         <strong>The short version:</strong> BrightIntosh is the cheapest way
-        to get the boost — $1.99 once, open source, with a slider for how
-        bright. MaxCandela costs more, and for that you get a single switch
+        to get the boost — $1.99 once, with a slider for how bright. MaxCandela costs more, and for that you get a single switch
         with heat management built in, a 14-day trial instead of three, and
         26 other menu-bar tools.
       </p>
@@ -148,12 +162,14 @@ export default function BrightIntoshAlternativePage() {
         when you unplug the charger or after a set time.
       </p>
       <p>
-        <strong>MaxCandela</strong> is a switch. One click on the ☀️ icon, a
-        keyboard shortcut, or an action in the Shortcuts app turns it on, and
-        it drives the display as bright as macOS allows at that moment. There
-        is no level to tune. The{' '}
-        <Link href="/how-it-works/">how-it-works page</Link> explains what it
-        does to get there and why colours stay accurate.
+        <strong>MaxCandela</strong> skips the slider. Turn Boost On, the
+        first row of its ☀️ menu, takes the display to the brightest level
+        macOS allows right now, and the boost keeps tracking that level as it
+        changes with heat, battery and ambient light — so it never asks for
+        more than macOS will give. A single click on the icon, a keyboard
+        shortcut or a Shortcuts action can switch it instead, if you set one
+        up. The <Link href="/how-it-works/">how-it-works guide</Link> explains
+        why the colours stay accurate.
       </p>
 
       <h2>Heat and battery</h2>
@@ -163,18 +179,20 @@ export default function BrightIntoshAlternativePage() {
         automations can turn the boost off on battery or after a while.
       </p>
       <p>
-        MaxCandela adds its own guard on top of macOS’s. It tracks how hard
-        and for how long it has been driving the display, eases the boost
-        down as the panel warms, and switches it off if things get too hot,
-        bringing it back once they cool. It can also pause on battery, run
-        only in the apps you choose, and leave a second display alone.
+        MaxCandela does not leave the heat to macOS alone. When we measured
+        a full boost on a 16″ MacBook Pro, macOS’s thermal reading never left
+        “nominal” — it watches the chip, and the heat was in the panel (
+        <Link href="/xdr-brightness-measurements/">the measurements</Link>).
+        So MaxCandela keeps its own estimate of how warm the panel is getting,
+        lowers the boost as that rises, and steps aside completely if the
+        Mac itself runs hot. Your setting is kept, so the boost comes back on
+        its own once things cool.
       </p>
 
       <h2>Choose BrightIntosh if…</h2>
       <ul>
         <li>you want the boost and nothing else, for the lowest price;</li>
         <li>you want to set how much extra brightness you get with a slider;</li>
-        <li>you want open-source software, or to build it yourself;</li>
         <li>you want a switch in Control Center;</li>
         <li>you use a Studio Display XDR, which it supports in beta;</li>
         <li>your Mac runs macOS 14.6 to 15.5.</li>
@@ -182,14 +200,14 @@ export default function BrightIntoshAlternativePage() {
 
       <h2>Choose MaxCandela if…</h2>
       <ul>
-        <li>you want full brightness in one click and nothing to tune;</li>
+        <li>you would rather not pick a level: on means as bright as the display allows right now;</li>
         <li>you want the boost to look after the display’s temperature itself;</li>
         <li>you want two weeks, not three days, to decide;</li>
         <li>you want the boost only in certain apps;</li>
         <li>
-          you would use the extras: Keep Awake, a focus timer, clipboard
-          tools, Extra Dim and more are free, and Pro adds screenshots with
-          markup, a clipboard manager, a file shelf and per-app volume.
+          you would use more than the boost: Keep Awake, a focus timer,
+          clipboard text tools and Extra Dim come free, and Pro adds a file
+          shelf, per-app volume, text capture from the screen and more.
         </li>
       </ul>
 

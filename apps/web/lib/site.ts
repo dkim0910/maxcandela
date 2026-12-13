@@ -16,6 +16,9 @@ export const SITE_NAME = 'MaxCandela';
 // Hardcoding /us/ sent everyone to the US listing.
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6792267034?mt=12';
 
+/** The app's public source repository (MIT licence, checked 2026-12-14). */
+export const GITHUB_URL = 'https://github.com/dkim0910/maxcandela';
+
 // Alt text for /og.png (scripts/make-hero.swift). One constant because the
 // image is declared twice — the root layout and lib/metadata.ts — and the old
 // alt described a picture that no longer exists in both.

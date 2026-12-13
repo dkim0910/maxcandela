@@ -16,7 +16,8 @@
 // and the footer's "Cookie settings" re-opens the bar to change it.
 //
 // AdSense is not in the static HTML any more: the bootstrap injects it only
-// when ads may run — an accepted choice, or no choice and no bar. Analytics
+// when ads may run — an accepted choice, or no choice and no bar — and only
+// while ADSENSE_ENABLED is true (it is off until AdSense approves the site). Analytics
 // still loads for everyone (components/Analytics.tsx) and obeys the consent
 // state, so with consent denied gtag sets no cookies (Consent Mode's
 // "advanced" behaviour: cookieless pings only).
@@ -29,6 +30,14 @@ export type ConsentChoice = 'granted' | 'denied';
 
 // Google AdSense publisher ID (public — ships in the client script).
 export const ADSENSE_CLIENT = 'ca-pub-7400069037778721';
+
+// OFF since 2026-12-14. AdSense rejected the site on 2026-10-20 ("Low value
+// content"), so the loader served no ads and only cost every non-European
+// visitor a third-party script and its cookies. Ownership stays proven by the
+// `google-adsense-account` meta tag (layout.tsx) and /ads.txt, which is what
+// a review needs. Set this back to `true` once AdSense approves the site (or
+// if its console asks for the code); nothing else has to change.
+export const ADSENSE_ENABLED = false;
 const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 
 /** EEA (EU 27 + Iceland, Liechtenstein, Norway), the UK and Switzerland. */
@@ -76,7 +85,7 @@ gtag('consent', 'default', {
     choice = null;
   }
   var bar = zone.indexOf('Europe/') === 0 || ${JSON.stringify(EXTRA_ZONES)}.indexOf(zone) !== -1;
-  if (choice === 'granted' || (choice === null && !bar)) {
+  if (${ADSENSE_ENABLED} && (choice === 'granted' || (choice === null && !bar))) {
     var s = document.createElement('script');
     s.async = true;
     s.src = ${JSON.stringify(ADSENSE_SRC)};
@@ -125,7 +134,7 @@ export function setConsent(choice: ConsentChoice) {
     ad_user_data: choice,
     ad_personalization: choice,
   });
-  if (choice === 'granted' && !document.querySelector(`script[src="${ADSENSE_SRC}"]`)) {
+  if (ADSENSE_ENABLED && choice === 'granted' && !document.querySelector(`script[src="${ADSENSE_SRC}"]`)) {
     const s = document.createElement('script');
     s.async = true;
     s.src = ADSENSE_SRC;

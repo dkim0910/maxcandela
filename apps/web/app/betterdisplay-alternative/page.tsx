@@ -3,11 +3,12 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { APP_STORE_URL } from '@/lib/site';
+import { comparisonSchema } from '@/lib/schema';
 
 const PATH = '/betterdisplay-alternative/';
 const TITLE = 'MaxCandela vs BetterDisplay for MacBook Pro XDR brightness';
 const DESCRIPTION =
-  'BetterDisplay is a display toolkit with a $21.99 Pro licence; MaxCandela is a $9.99 one-click XDR brightness boost plus menu-bar tools. Which to pick.';
+  'BetterDisplay is a display toolkit with a $21.99 Pro licence; MaxCandela is a $9.99 XDR brightness boost plus 26 menu-bar tools. Which to pick.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -45,7 +46,7 @@ const CHECKED = 'December 14, 2026';
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'What it is',
-    ours: 'A one-click XDR brightness boost, plus 26 small menu-bar tools',
+    ours: 'An XDR brightness boost you switch on from the menu bar, plus 26 small menu-bar tools',
     theirs:
       'A full display toolkit: HiDPI scaling, virtual screens, DDC control of external monitors, EDID overrides, picture-in-picture, XDR/HDR brightness and more',
   },
@@ -79,6 +80,20 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
 export default function BetterDisplayAlternativePage() {
   return (
     <LegalShell path={PATH} title={TITLE} crumb="vs BetterDisplay" updated={CHECKED}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            comparisonSchema({
+              path: PATH,
+              name: TITLE,
+              description: DESCRIPTION,
+              source: 'app/betterdisplay-alternative/page.tsx',
+              competitor: { name: 'BetterDisplay', url: 'https://betterdisplay.pro/' },
+            }),
+          ),
+        }}
+      />
       <p>
         Both apps light up the brightness a MacBook Pro’s XDR display keeps in
         reserve for HDR, so everyday content can go brighter than macOS
@@ -91,6 +106,11 @@ export default function BetterDisplayAlternativePage() {
         price. If you need to manage external monitors, HiDPI resolutions or
         an Intel Mac, BetterDisplay does far more, and its brightness feature
         comes with it.
+      </p>
+      <p>
+        If you came here for external-monitor control — a monitor’s own
+        brightness, input or resolution — MaxCandela does not do that, and
+        BetterDisplay is the one to look at.
       </p>
 
       <h2>At a glance</h2>
@@ -128,8 +148,9 @@ export default function BetterDisplayAlternativePage() {
         <strong>MaxCandela</strong> uses one method, the same on every
         supported Mac: a tiny HDR patch in a corner of the screen keeps the
         display in its high-brightness mode, and a colour-calibrated lift moves
-        your actual content up into that range. It is one click on the ☀️
-        icon, a keyboard shortcut, or an action in the Shortcuts app. The{' '}
+        your actual content up into that range. It is the first row of the
+        ☀️ menu — or, if you set it up, a single click on the icon, a keyboard
+        shortcut or an action in the Shortcuts app. The{' '}
         <Link href="/how-it-works/">how-it-works page</Link> explains why both
         halves are needed.
       </p>
@@ -152,11 +173,13 @@ export default function BetterDisplayAlternativePage() {
         your needs.
       </p>
       <p>
-        MaxCandela manages it for you. It tracks how hard and for how long it
-        has been driving the display, eases the boost down as the panel
-        warms, and switches it off if things get too hot, bringing it back
-        once they cool. You can also have it pause on battery, run only in the
-        apps you choose, and leave a second display alone.
+        MaxCandela manages it for you, with no slider to watch. It tracks how
+        hard and for how long it has been driving the display, eases the
+        boost down as the panel warms, and switches it off if things get too
+        hot, bringing it back once they cool —{' '}
+        <Link href="/xdr-brightness-measurements/">here is what we measured</Link>{' '}
+        while building that. You can also have it pause on battery, run only
+        in the apps you choose, and leave a second display alone.
       </p>
 
       <h2>Choose BetterDisplay if…</h2>

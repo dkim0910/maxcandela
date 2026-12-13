@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       path="/privacy/"
       title="Privacy Policy"
       crumb="Privacy"
-      updated="December 13, 2026"
+      updated="December 14, 2026"
     >
       <p>
         MaxCandela is built to collect as little as possible. <strong>The Mac
@@ -142,8 +142,9 @@ export default function PrivacyPage() {
           this purpose; see{' '}
           <a href="https://policies.google.com/privacy">Google’s Privacy
           Policy</a> for how Google processes this data.</li>
-        <li>Includes Google AdSense code, and ads may be served through it.
-          Google and its partners may use
+        <li>Is registered with Google AdSense but currently loads no ad code
+          and shows no ads. If ads are switched on later, Google and its
+          partners may use
           cookies and similar technologies to serve and personalize ads based on
           your visits to this and other sites. You can review and control ad
           personalization at{' '}

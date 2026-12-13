@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
+import { GITHUB_URL } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   path: '/about/',
@@ -24,13 +25,15 @@ export default function AboutPage() {
         your MacBook Pro’s screen is capable of far more brightness than
         macOS lets you use. The panel in a 14″ or 16″ MacBook Pro is rated
         for 1,000 nits of sustained brightness — but everyday content is
-        capped at roughly 600. The rest is reserved for HDR video, and most
-        of the time it just sits there, unused.
+        capped at 500 to 600 nits indoors. The rest is reserved for HDR video,
+        and most of the time it just sits there, unused. (The{' '}
+        <Link href="/how-it-works/">how-it-works guide</Link> has the figures
+        for each model.)
       </p>
       <p>
-        We built MaxCandela to hand that reserve back to you. One click in
-        the menu bar, and your whole screen — every app, every window —
-        steps up into the brightness your hardware always had.
+        We built MaxCandela to hand that reserve back to you. Choose Turn
+        Boost On in the menu bar, and your whole screen — every app, every
+        window — steps up into the brightness your hardware always had.
       </p>
 
       <h2>The name</h2>
@@ -49,7 +52,10 @@ export default function AboutPage() {
         washing out. It respects the system’s thermal and battery limits at all
         times and eases the boost back as your Mac heats up, collects no
         personal data, and never looks at what’s on your screen to do it.
-        Free for 14 days, then $9.99 once or $0.99/month.
+        Free for 14 days, then $9.99 once or $0.99/month. We tested it on a
+        16″ MacBook Pro before shipping it, and{' '}
+        <Link href="/xdr-brightness-measurements/">published what we
+        measured</Link> — including the heat.
       </p>
       <p>
         It has since grown into a small toolbox under the same ☀️ icon. Two
@@ -63,6 +69,15 @@ export default function AboutPage() {
         quick-connect, background window dimming, hidden menu-bar icons, your
         Shortcuts and your next meeting. The brightness boost is still what
         only an XDR display can do; the rest works on any Mac.
+      </p>
+
+      <h2>Open source</h2>
+      <p>
+        MaxCandela’s source code is public on{' '}
+        <a href={GITHUB_URL}>GitHub</a> under the MIT licence, so anyone can
+        read exactly what it does to the display. The copy in the Mac App
+        Store is the one to install: it is signed by Apple, sandboxed, and
+        it is where purchases and updates come from.
       </p>
 
       <h2>This website</h2>
@@ -95,6 +110,10 @@ export default function AboutPage() {
       <p>
         Questions, problems, ideas? Head to the{' '}
         <Link href="/support/">Support page</Link> — we read everything.
+        Comparing apps? See MaxCandela{' '}
+        <Link href="/vivid-alternative/">vs Vivid</Link>,{' '}
+        <Link href="/betterdisplay-alternative/">vs BetterDisplay</Link> and{' '}
+        <Link href="/brightintosh-alternative/">vs BrightIntosh</Link>.
       </p>
     </LegalShell>
   );
