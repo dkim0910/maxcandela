@@ -352,10 +352,18 @@ from `lib/schema.ts`, plus `updatedLabel()` for LegalShell's "Last updated"
   set up (it was committed empty before that), and overwritten from
   `RC_PUBLIC_API_KEY` in `.env` when that is set, by both `bundle-macos.sh`
   and the Xcode post-build script; empty ⇒ silently off. DEBUG reads `MAXCANDELA_RC_API_KEY` from the environment or stays off.
-  SDK is `purchases-ios-spm` (SPM-only mirror), `from: 5.87.1` in *both*
-  `Package.swift` and `project.yml` — keep them equal. `Package.resolved` is
-  gitignored, so a fresh clone may resolve a newer 5.x; the SDK uses no
-  `Bundle.module`, so the CLI bundler needs no resource bundle copied. The
+  SDK is `purchases-ios-spm` (SPM-only mirror), `from: 5.109.0` in *both*
+  `Package.swift` and `project.yml` — keep them equal, and never below
+  5.100.0 (see the 7934 item in the TODO list). `Package.resolved` is
+  gitignored, so a fresh clone may resolve a newer 5.x. **Since 5.109.0 the
+  SDK ships resources** (`RevenueCat_RevenueCat.bundle`: privacy manifest +
+  `checkpoints`, read via `Bundle.module` in `CheckpointRuleDeliveryStore`).
+  Xcode embeds the bundle in the archive, so the App Store build is fine;
+  `scripts/bundle-macos.sh` copies no resource bundle, and SwiftPM's
+  accessor then falls back to this Mac's absolute `.build` path — so a
+  `dist/` app works on the build machine only and would `fatalError` on
+  another Mac if that code path ran. Use the Xcode archive for anything
+  that leaves this Mac. The
   SDK's own `Transaction.updates` listener runs alongside ours and never
   finishes transactions in this mode (`finishTransactions` is false when
   purchases are completed by the app — read in the 5.87.1 source, not the
@@ -1268,13 +1276,28 @@ does disabling instantly restore it) is required before claiming it works.
       bullet in `/privacy` (it says no ad code loads), and add Google's
       certified consent message (AdSense → Privacy & messaging) for the
       EEA/UK — the site's own consent bar is not a certified CMP.
-- [ ] **RevenueCat rejects the store receipt (found 2026-12-14).** The live
-      2.1.6 logs "There was an unknown backend error. Rejecting receipt.
-      (7934)" — HTTP 400, 14 times in 20 minutes on the dev Mac (a lifetime
-      purchase) — and "Error fetching offerings". If real buyers hit it too,
-      the purchase ledger in RevenueCat is empty. Check Customers /
-      Transactions in the dashboard, then the app's App Store Connect API /
-      In-App Purchase key setup there. Cause not found yet.
+- [ ] **RevenueCat rejected the store receipt — fixed in 2.1.7, verify after
+      release.** The live 2.1.6 logged "There was an unknown backend error.
+      Rejecting receipt. (7934)" 39 times in a day on the dev Mac (a
+      Lifetime purchase), and RevenueCat holds no purchase for any of its 12
+      customers. **Cause:** 7934 is `oldReplayedReceipt` (named in SDK
+      5.100.0+; 5.87.1 didn't know it, hence "unknown"). The SDK's StoreKit 2
+      observer re-posts an old transaction on every app activation, and the
+      backend refuses rapid replays; RevenueCat's fix (purchases-ios #8142,
+      released 5.100.0) adds a 5-minute cooldown per transaction. **Fix:**
+      SDK `from: 5.109.0` (2026-12-14). The keys were never the problem —
+      the In-App Purchase key and App Store Connect API key both show "Valid
+      credentials", and the RevenueCat app's bundle ID matches. Also fixed
+      the same day, dashboard-side: the "Error fetching offerings" every 30
+      min was an empty Offerings list; a `default` offering now holds the
+      Lifetime and Monthly packages. **After 2.1.7 is installed from the
+      store:** `log show --last 1h --predicate 'process == "MaxCandela" AND
+      eventMessage CONTAINS "7934"'` should go quiet, and the dev Mac's
+      customer (`46E8…`) should show the Lifetime purchase. Optional, more
+      robust: App Store Server Notifications → RevenueCat (reveal the URL
+      under the app's settings in RevenueCat, paste it into App Store
+      Connect → App Information → Production Server URL, then switch on
+      "Track new purchases from server-to-server notifications").
 - [ ] **Launch on Product Hunt (2026-12-13, Daniel: add to TODO).** "27 Mac
       tools, 14 free, one menu-bar icon" — the Product Hunt tools are
       connected, so Claude can draft the tagline, description, first comment

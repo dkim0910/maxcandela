@@ -14,7 +14,8 @@ options:
 packages:
   RevenueCat:
     url: https://github.com/RevenueCat/purchases-ios-spm.git
-    from: 5.87.1
+    # ≥ 5.100.0 required — see the note in Package.swift (error 7934).
+    from: 5.109.0
 
 settings:
   base:
