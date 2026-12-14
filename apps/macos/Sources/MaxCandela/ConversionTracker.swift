@@ -34,7 +34,9 @@ import StoreKit
 ///
 /// RevenueCat only accepts StoreKit 2 transactions once the App Store
 /// Connect In-App Purchase Key (.p8) is uploaded to the RevenueCat app
-/// (console-side; see CLAUDE.md). Until then installs count, purchases don't.
+/// (done; console-side, see CLAUDE.md). It also needs SDK ≥ 5.100.0: older
+/// versions re-post an old purchase on every activation and the backend
+/// refuses the replays with error 7934, so the purchase is never recorded.
 ///
 /// App Store privacy label implication (App Store Connect → App Privacy):
 /// adds "Purchases → Purchase History" and "Identifiers → User ID", both not

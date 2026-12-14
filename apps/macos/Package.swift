@@ -20,7 +20,10 @@ let package = Package(
         // and purchases so trial → paid conversion is visible on its charts.
         // Mirror of purchases-ios that ships only the SPM sources (faster clone).
         // Keep the version in step with project.yml (the Xcode/App Store build).
-        .package(url: "https://github.com/RevenueCat/purchases-ios-spm.git", from: "5.87.1")
+        // ≥ 5.100.0 required: older SDKs resubmit an old StoreKit 2 purchase on
+        // every app activation, and RevenueCat's backend refuses the replays
+        // with 7934 ("Rejecting receipt") — the purchase never lands (#8142).
+        .package(url: "https://github.com/RevenueCat/purchases-ios-spm.git", from: "5.109.0")
     ],
     targets: [
         .executableTarget(
