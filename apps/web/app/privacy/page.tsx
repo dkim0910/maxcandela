@@ -94,13 +94,18 @@ export default function PrivacyPage() {
           Policy</a> for how RevenueCat processes this data.</li>
         <li>AI Usage shows what you have used or spent at the AI services you
           choose to link: OpenAI, Anthropic (Claude), Google (Gemini API),
-          Ollama, OpenRouter, DeepSeek and Moonshot (Kimi). A key you paste is
-          saved in your Mac’s Keychain only after that service has accepted
-          it, and is sent only to that service’s own API, over HTTPS, to fetch
-          your usage. <em>Ollama on This Mac</em> talks only to Ollama running
-          on your Mac and needs no key. The figures are kept in memory and
-          shown in the menu. Neither your keys nor your figures are ever sent
-          to us or to anyone else, and <em>Unlink</em> deletes the key.</li>
+          Ollama, OpenRouter, DeepSeek and Moonshot (Kimi), and the tokens
+          Claude Code used on your Mac. A key you paste is saved in your Mac’s
+          Keychain only after that service has accepted it, and is sent only
+          to that service’s own API, over HTTPS, to fetch your usage.{' '}
+          <em>Ollama on This Mac</em> talks only to Ollama running on your Mac
+          and needs no key. <em>Claude Code on This Mac</em> reads Claude
+          Code’s own log files in the folder you choose (normally .claude in
+          your home folder), on your Mac only, and never changes them. The
+          figures are kept in memory and shown in the menu. Neither your keys,
+          those logs nor your figures are ever sent to us or to anyone else.{' '}
+          <em>Unlink</em> deletes the key from your Mac; the key itself keeps
+          working at that service until you delete it there.</li>
         <li>Linking the Gemini API signs you in with Google and asks for one
           permission: read-only access to Cloud Monitoring. MaxCandela uses it
           only to read the Gemini API’s request and token counts for the
