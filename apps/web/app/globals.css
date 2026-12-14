@@ -31,7 +31,11 @@
   --border-strong: #333b44;
   --text: #eef1f4;
   --text-dim: #9aa4ae;
-  --text-mute: #6b7480;
+  /* The faintest text colour still has to reach WCAG AA (4.5:1) for small
+     type: #7d8693 is 5.3:1 on --bg, 4.9:1 on --bg-raised, 4.55:1 on
+     --bg-raised-2. The old #6b7480 measured 3.8–4.1:1 (Lighthouse, 2026-12-14)
+     on the footer, bylines, captions and pricing fine print. */
+  --text-mute: #7d8693;
   --accent: #ffb02e;
   --accent-2: #ffd479;
   --accent-dim: #7a5516;
@@ -1169,8 +1173,23 @@ h2 {
   margin: 6px 0;
 }
 
+/* Links in running text are underlined as well as amber: colour alone does
+   not mark a link for anyone who can't tell amber from the grey around it
+   (WCAG 1.4.1 — Lighthouse flagged every in-text link on /how-it-works/).
+   A half-strength underline keeps the page quiet; hover fills it in. */
 .legal a {
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 176, 46, 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Not running text: buttons, the store badge and the breadcrumb trail keep
+   their own look. `.cta`'s own `none` is weaker than `.legal a`, hence these. */
+.legal a.cta,
+.legal a.app-store-link,
+.legal .crumbs a {
   text-decoration: none;
 }
 
@@ -1230,6 +1249,10 @@ h2 {
 }
 
 .legal a:hover {
+  text-decoration-color: currentColor;
+}
+
+.legal .crumbs a:hover {
   text-decoration: underline;
 }
 

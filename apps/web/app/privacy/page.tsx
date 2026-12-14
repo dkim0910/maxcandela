@@ -23,8 +23,8 @@ export default function PrivacyPage() {
         app collects no personal data</strong>, and what its tools read on your
         Mac — the screen, your files, calendar, audio or Bluetooth devices —
         stays on your Mac. This
-        <strong> website</strong> uses analytics and includes Google ad code
-        (ads may appear), which can set cookies — details below.
+        <strong> website</strong> uses analytics, which can set cookies —
+        details below.
       </p>
 
       <h2>The Mac app</h2>
@@ -92,9 +92,32 @@ export default function PrivacyPage() {
           identifier, still not linked to you). See{' '}
           <a href="https://www.revenuecat.com/privacy">RevenueCat’s Privacy
           Policy</a> for how RevenueCat processes this data.</li>
+        <li>AI Usage shows what you have used or spent at the AI services you
+          choose to link: OpenAI, Anthropic (Claude), Google (Gemini API),
+          Ollama, OpenRouter, DeepSeek and Moonshot (Kimi). A key you paste is
+          saved in your Mac’s Keychain only after that service has accepted
+          it, and is sent only to that service’s own API, over HTTPS, to fetch
+          your usage. <em>Ollama on This Mac</em> talks only to Ollama running
+          on your Mac and needs no key. The figures are kept in memory and
+          shown in the menu. Neither your keys nor your figures are ever sent
+          to us or to anyone else, and <em>Unlink</em> deletes the key.</li>
+        <li>Linking the Gemini API signs you in with Google and asks for one
+          permission: read-only access to Cloud Monitoring. MaxCandela uses it
+          only to read the Gemini API’s request and token counts for the
+          Google Cloud project you name, and reads nothing else. The sign-in
+          token is kept in your Mac’s Keychain and sent only to Google;{' '}
+          <em>Unlink</em> deletes it and revokes MaxCandela’s access, which you
+          can also do at{' '}
+          <a href="https://myaccount.google.com/connections">Google Account →
+          Third-party apps</a>. MaxCandela’s use and transfer of information
+          received from Google APIs adheres to the{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy">Google
+          API Services User Data Policy</a>, including the Limited Use
+          requirements.</li>
         <li>Otherwise makes no network connections except to Apple’s App Store
           services for purchases and license verification (handled by Apple’s
-          StoreKit framework).</li>
+          StoreKit framework), and to the AI services you link in AI
+          Usage.</li>
         <li>Clipboard tools: the text tools read your clipboard only at the
           moment you choose one, and write the result back to it. Clipboard
           history is off until you turn it on; while on, it keeps the last 15
