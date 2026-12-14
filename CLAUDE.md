@@ -1155,8 +1155,9 @@ CI is `.github/workflows/ci.yml` (added 2026-12-13): on pushes to `main`/`dev`
 and pull requests touching `apps/**`, a macos-latest job runs `swift build` +
 `swift test` and an ubuntu job runs `npm ci`, `tsc --noEmit`, `npm run lint` and
 `npm run build`. Checks only — `deploy-web.yml` still does the publishing. Every
-step was run locally before it was committed; the workflow itself has **not run
-on GitHub yet** (first push). The repo is public, so macOS minutes are free.
+step was run locally before it was committed, and the workflow has since passed
+on GitHub (first runs 2026-12-14, on `dev` and `main`). The repo is public, so
+macOS minutes are free.
 
 ### App Store build (Xcode project via XcodeGen)
 
@@ -1258,6 +1259,15 @@ does disabling instantly restore it) is required before claiming it works.
       shows its paywall only after an async licence check. One ask per
       version across both routes; never on a `KnownIssues` chip. Unit-tested;
       ships in 2.1.7. Global-hotkey panel opens don't count — menu use only.
+- [ ] **AdSense: re-apply later (Daniel, 2026-12-14: "wait a bit").** The
+      loader is paused (`ADSENSE_ENABLED = false` in `lib/consent.ts`) since
+      the "Low value content" rejection of 2026-10-20. Wait until the
+      2026-12-14 guides are indexed and earning impressions in Search
+      Console, then: AdSense → Sites → maxcandela.com → Request review.
+      If approved: flip `ADSENSE_ENABLED` to true, rewrite the AdSense
+      bullet in `/privacy` (it says no ad code loads), and add Google's
+      certified consent message (AdSense → Privacy & messaging) for the
+      EEA/UK — the site's own consent bar is not a certified CMP.
 - [ ] **RevenueCat rejects the store receipt (found 2026-12-14).** The live
       2.1.6 logs "There was an unknown backend error. Rejecting receipt.
       (7934)" — HTTP 400, 14 times in 20 minutes on the dev Mac (a lifetime
@@ -1899,8 +1909,12 @@ None of these are code; all were verified live on 2026-08-27.
       home slider is lazy (the LCP is the hero `<h1>`, measured), dropping
       two 1240-px image preloads; the home `<title>` fits 60 characters;
       AdSense loader paused. **Not done, deliberately:** a changelog (no
-      reliable release dates on record), `llms.txt`, and a named author —
-      Daniel's name appears nowhere on the site, and that is his call.
+      reliable release dates on record) and `llms.txt`. **Author = Nelera**
+      (Daniel's call, 2026-12-14: no personal name on the site). Nelera is the
+      App Store seller name; `DEVELOPER_NAME` in `lib/site.ts` drives the
+      guide bylines, the footer, `/about/`'s "Who makes it" and the
+      `#developer` Organization node that the app and articles cite as
+      `author`. Plain text only — nelera.net is a personal portfolio.
       After it deploys, Request Indexing on the four new guides and the
       rewritten `/how-it-works/`.
 - [ ] **Google Search Console: resubmit the sitemap and read Page Indexing.**

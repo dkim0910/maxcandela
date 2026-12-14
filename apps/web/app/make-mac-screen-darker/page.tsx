@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { articleSchema, updatedLabel } from '@/lib/schema';
+import { DEVELOPER_NAME } from '@/lib/site';
 
 /*
  * Sources, read 2026-12-14:
@@ -62,7 +63,7 @@ export default function DarkerPage() {
         }}
       />
       <p className="legal-byline">
-        By the developer of MaxCandela. Setting names are Apple’s, linked to
+        By {DEVELOPER_NAME}, the developer of MaxCandela. Setting names are Apple’s, linked to
         Apple’s own pages.
       </p>
 

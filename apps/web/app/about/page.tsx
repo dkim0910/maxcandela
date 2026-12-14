@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
-import { GITHUB_URL } from '@/lib/site';
+import { DEVELOPER_NAME } from '@/lib/site';
 
 export const metadata: Metadata = pageMetadata({
   path: '/about/',
@@ -43,6 +43,13 @@ export default function AboutPage() {
         maximum candelas.
       </p>
 
+      <h2>Who makes it</h2>
+      <p>
+        MaxCandela is made by {DEVELOPER_NAME} — the name you will see as the
+        seller on its Mac App Store page. The guides on this site are ours
+        too, written from what we built and measured.
+      </p>
+
       <h2>The Mac app</h2>
       <p>
         A tiny menu-bar utility for macOS 15.6+. It engages the display’s
@@ -73,9 +80,8 @@ export default function AboutPage() {
 
       <h2>Open source</h2>
       <p>
-        MaxCandela’s source code is public on{' '}
-        <a href={GITHUB_URL}>GitHub</a> under the MIT licence, so anyone can
-        read exactly what it does to the display. The copy in the Mac App
+        MaxCandela’s source code is public under the MIT licence, so anyone
+        can read exactly what it does to the display. The copy in the Mac App
         Store is the one to install: it is signed by Apple, sandboxed, and
         it is where purchases and updates come from.
       </p>

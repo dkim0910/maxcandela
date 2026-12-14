@@ -70,7 +70,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Source code',
-    ours: 'Open source (MIT) on GitHub',
+    ours: 'Open source (MIT)',
     theirs: 'Open source (GPL-3.0) on GitHub',
   },
   {

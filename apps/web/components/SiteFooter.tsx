@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CookieSettingsButton } from '@/components/ConsentBar';
-import { APP_STORE_URL } from '@/lib/site';
+import { APP_STORE_URL, DEVELOPER_NAME } from '@/lib/site';
 
 /**
  * Shared footer with the legal/support links every page needs. App Store
@@ -37,7 +37,7 @@ export default function SiteFooter() {
         <CookieSettingsButton />
       </nav>
       <p>
-        MaxCandela · not affiliated with Apple Inc. · “MacBook Pro” and
+        MaxCandela by {DEVELOPER_NAME} · not affiliated with Apple Inc. · “MacBook Pro” and
         “Liquid Retina XDR” are trademarks of Apple Inc.
       </p>
     </footer>

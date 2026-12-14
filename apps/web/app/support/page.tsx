@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
@@ -52,6 +53,13 @@ export default function SupportPage() {
         <li>With <em>Options ▸ Pause Boost on Battery</em> switched on, the
           boost waits until the Mac is plugged in; the menu says{' '}
           <em>“Paused on battery”</em> while it does.</li>
+        <li>A screen that looks dim even with the boost off usually has a
+          macOS setting behind it — automatic brightness, dimming on battery,
+          True Tone or a reference mode. Our guide{' '}
+          <Link href="/macbook-pro-screen-dim/">why is my MacBook Pro screen
+          so dim?</Link> goes through each one, and{' '}
+          <Link href="/how-it-works/">how it works</Link> has the brightness
+          figures for every MacBook Pro.</li>
       </ul>
 
       <h3>I have an M5 Pro or M5 Max MacBook Pro and nothing changes</h3>
@@ -89,6 +97,9 @@ export default function SupportPage() {
       </p>
       <p>
         Extra Dim is free. Warmth, like the boost, is part of MaxCandela Pro.
+        For other ways to darken a Mac at night, see{' '}
+        <Link href="/make-mac-screen-darker/">how to make a Mac screen darker
+        than the lowest brightness</Link>.
       </p>
 
       <h3>Can I switch the boost from Shortcuts, Raycast or a script?</h3>
@@ -122,7 +133,9 @@ export default function SupportPage() {
         macOS, then restores it once things cool down. The ☀️ menu says which is
         happening — <em>“eased for heat”</em> or{' '}
         <em>“Paused — Mac too hot”</em>. You can switch the boost off yourself at
-        any time; that is never blocked.
+        any time; that is never blocked. We{' '}
+        <Link href="/xdr-brightness-measurements/">published how we tested
+        it</Link>, including why it does not rely on macOS’s own heat reading.
       </p>
 
       <h3>The menu is taller than my screen</h3>
@@ -229,10 +242,13 @@ export default function SupportPage() {
       <p>
         Yes — MaxCandela only uses the brightness range macOS itself exposes
         for HDR content, and never asks for more than the limit the system
-        reports. On top of that it runs its own heat protection, easing the
-        boost down and eventually stopping it, because a sustained bright panel
-        warms up in a way macOS does not step in for by itself. Quitting the app
-        instantly returns everything to normal.
+        reports — a limit macOS lowers by itself on battery and in heat. On top
+        of that it runs its own heat protection, easing the boost down and
+        eventually stopping it, because in our tests macOS’s own thermal
+        reading stayed at “nominal” through a full boost: the heat lands in the
+        panel, and that reading watches the chip (
+        <Link href="/xdr-brightness-measurements/">what we measured</Link>).
+        Quitting the app instantly returns everything to normal.
       </p>
     </LegalShell>
   );

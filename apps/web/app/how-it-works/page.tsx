@@ -4,7 +4,7 @@ import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import BeforeAfter from '@/components/BeforeAfter';
 import { articleSchema, updatedLabel } from '@/lib/schema';
-import { APP_STORE_URL } from '@/lib/site';
+import { APP_STORE_URL, DEVELOPER_NAME } from '@/lib/site';
 
 /*
  * Figures on this page, and where they come from (checked 2026-12-14). Re-check
@@ -114,7 +114,7 @@ export default function HowItWorksPage() {
         }}
       />
       <p className="legal-byline">
-        By the developer of MaxCandela, tested on a 16″ MacBook Pro (M1 Pro).
+        By {DEVELOPER_NAME}, the developer of MaxCandela, tested on a 16″ MacBook Pro (M1 Pro).
         Every figure links to Apple’s own page.
       </p>
 
