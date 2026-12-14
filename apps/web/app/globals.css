@@ -799,11 +799,23 @@ h2 {
 
 /* ---- Pricing ---- */
 
+/* Pricing and everything below it sit in a centred column (Daniel,
+   2026-12-14): narrower than the 1120px page, they hung off the left edge
+   with empty space to the right. Headings and the fine print centre; text
+   inside the cards and the FAQ stays left-aligned, which reads better. */
+.pricing .section-head,
+.faq .section-head {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
 .price-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   max-width: 800px;
+  margin: 0 auto;
 }
 
 .price-card {
@@ -887,7 +899,8 @@ h2 {
 }
 
 .pricing-fineprint {
-  margin-top: 28px;
+  margin: 28px auto 0;
+  text-align: center;
   max-width: 720px;
   font-size: 13px;
   line-height: 1.6;
@@ -909,6 +922,7 @@ h2 {
 
 .faq-list {
   max-width: 760px;
+  margin: 0 auto;
   border-top: 1px solid var(--border);
 }
 
@@ -958,7 +972,7 @@ h2 {
 }
 
 .faq-more {
-  margin-top: 28px;
+  margin: 28px auto 0;
   max-width: 760px;
   font-size: 14.5px;
   color: var(--text-dim);
