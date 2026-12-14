@@ -58,7 +58,7 @@ export function MenuShot() {
       src="/menu-main-1x.webp"
       srcSet="/menu-main-1x.webp 1x, /menu-main-2x.webp 2x"
       width={278}
-      height={997}
+      height={1018}
       decoding="async"
       alt="The MaxCandela menu, open: a Display section with Turn Boost On, Extra Dim, Warmth and Warmth Schedule; Tools with Search Tools, Keep Awake, Timer, Focus, Breaks, Clipboard, Scratchpad, Color Picker, Generate, World Clock, Calendar, Sound, System and Desktop; Pro Tools with Hide Menu Bar Icons, Screenshot, Copy Text from Screen, Scan QR Code from Screen, Shortcuts, Next Meeting, Bluetooth, File Shelf, Dim Background Windows and App Volume; then MaxCandela Pro, Purchases, Options, Legal and Quit MaxCandela."
     />

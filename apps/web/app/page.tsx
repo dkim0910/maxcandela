@@ -26,11 +26,11 @@ const COMPARE_BOOSTED = {
 
 // The free tools. Each line states what the app does today — check it
 // against apps/macos/Sources/MaxCandela/Tools before adding or rewording a
-// card. Kept to one line each: the page lists 27 tools, and full-sentence
+// card. Kept to one line each: the page lists 29 tools, and full-sentence
 // descriptions turned the list into a wall of grey text (2026-11-26). The
-// counts in the copy are derived from these arrays: "14 free" is
-// TOOLS.length (13) + Extra Dim (free since 2026-11-22), "27" is TOOLS +
-// PRO_TOOLS (11) + the three display tools. Hide Menu Bar Icons is counted
+// counts in the copy are derived from these arrays: "15 free" is
+// TOOLS.length (14) + Extra Dim (free since 2026-11-22), "29" is TOOLS +
+// PRO_TOOLS (12) + the three display tools. Hide Menu Bar Icons is counted
 // although macOS 27 hides it (see its line); Window Snapping is not — the
 // App Store build hides it everywhere (WindowSnapTool.isAvailable).
 const TOOLS = [
@@ -46,6 +46,7 @@ const TOOLS = [
   { title: 'Calendar', text: 'This month as a grid in the menu, with week numbers.' },
   { title: 'Sound', text: 'Switch speakers, headphones and mics, and mute the mic.' },
   { title: 'System at a glance', text: 'CPU, memory, disk, battery health, uptime and local IP.' },
+  { title: 'AI Usage', text: 'What you’ve used or spent at OpenAI, Claude, Gemini and more, and Claude Code’s tokens.' },
   { title: 'Desktop', text: 'Hide your desktop icons, or paint the menu bar black so the notch blends in.' },
 ];
 
@@ -62,6 +63,7 @@ const PRO_TOOLS = [
   { title: 'App Volume', text: 'A volume slider for each app that’s playing sound, up to 200%.' },
   { title: 'Bluetooth', text: 'Connect or disconnect paired headphones, keyboards and mice in one click.' },
   { title: 'Dim background windows', text: 'Darken every window except the app you’re working in.' },
+  { title: 'Extra Dock', text: 'A second Dock for apps, folders, files and websites, anywhere on screen.' },
   { title: 'Hide menu bar icons', text: 'Tuck icons you rarely need behind a chevron. macOS 26 and earlier.' },
   { title: 'Shortcuts', text: 'Run any shortcut from Apple’s Shortcuts app from the menu.' },
   { title: 'Next meeting', text: 'What’s next on your calendar, with a Join button for video calls.' },
@@ -121,7 +123,7 @@ const FAQS = [
   },
   {
     q: 'What is free and what is Pro?',
-    a: 'The 13 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out and Desktop — are free with no time limit. So is Extra Dim. MaxCandela Pro adds the eleven Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $0.99/month or $9.99 once.',
+    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So is Extra Dim. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $0.99/month or $9.99 once.',
   },
   {
     q: 'Which tools ask for a system permission?',
@@ -206,13 +208,13 @@ export default function Home() {
                 carry the heading weight now; the MacBook Pro brightness query
                 is served by the display section's h2 and /how-it-works/. */}
             <h1>
-              27 Mac tools.
+              29 Mac tools.
               <br />
               <span className="hl">One menu-bar icon.</span>
             </h1>
             <p className="subtitle">
-              Keep Awake, Focus, Breaks, clipboard tools and a scratchpad are
-              free. Pro adds screenshots with markup, a clipboard manager,
+              Keep Awake, Focus, clipboard tools, AI usage and a scratchpad
+              are free. Pro adds screenshots with markup, an extra Dock,
               per-app volume and an XDR brightness boost for MacBook Pro.
             </p>
             <div className="cta-row">
@@ -230,7 +232,7 @@ export default function Home() {
               </ScrollLink>
             </div>
             <ul className="hero-meta">
-              <li>14 tools free, no time limit</li>
+              <li>15 tools free, no time limit</li>
               <li>Any Mac with macOS 15.6 or later</li>
               <li>No account</li>
             </ul>
@@ -362,14 +364,14 @@ export default function Home() {
             so they share one card and one list. */}
         <section className="block pricing" id="pricing">
           <div className="section-head">
-            <h2>Pricing: 14 tools free, all 27 for $9.99 once</h2>
+            <h2>Pricing: 15 tools free, all 29 for $9.99 once</h2>
           </div>
           <div className="price-cards">
             <div className="price-card">
               <h3>Free</h3>
               <p className="price">$0</p>
               <ul>
-                <li>The 13 everyday tools above</li>
+                <li>The 14 everyday tools above</li>
                 <li>Extra Dim</li>
                 <li>No time limit, no account</li>
               </ul>
@@ -385,7 +387,7 @@ export default function Home() {
               <p className="price-alt">or $0.99 a month, cancel anytime</p>
               <ul>
                 <li>Everything in Free</li>
-                <li>The 11 Pro tools</li>
+                <li>The 12 Pro tools</li>
                 <li>XDR brightness boost and Warmth</li>
                 <li>Free for 14 days</li>
                 <li>Every Mac on your Apple ID</li>
