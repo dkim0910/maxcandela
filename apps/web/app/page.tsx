@@ -7,7 +7,7 @@ import ScrollLink from '@/components/ScrollLink';
 import BeforeAfter from '@/components/BeforeAfter';
 import { MenuShot, MockMenuBar } from '@/components/MenuMock';
 import { useBoost } from '@/components/BoostProvider';
-import { APP_STORE_URL, GITHUB_URL, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+import { APP_STORE_URL, DEVELOPER_ID, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 
 // Responsive sources for the comparison slider. The originals are 3456×2234
 // PNGs (~5 MB each, misnamed .jpg) — far more than the 1240px box can show, so
@@ -326,15 +326,18 @@ export default function Home() {
                 onClick={toggle}
                 disabled={supported !== true || isMac !== true}
                 aria-pressed={enabled}
+                // Ties the button to why it is (un)available — a disabled
+                // button with no description gives a screen reader no reason.
+                aria-describedby={status.note ? 'demo-status demo-note' : 'demo-status'}
               >
                 <span className="toggle-dot" aria-hidden="true" />
                 {enabled ? 'Boost on, press to restore' : 'Try the boost'}
               </button>
-              <div className={`status ${status.cls}`} role="status">
+              <div id="demo-status" className={`status ${status.cls}`} role="status">
                 <span className="status-dot" aria-hidden="true" />
                 {status.text}
               </div>
-              {status.note && <p className="demo-fineprint">{status.note}</p>}
+              {status.note && <p id="demo-note" className="demo-fineprint">{status.note}</p>}
               {enabled && unlocker?.error && (
                 <p className="diag">{unlocker.error}</p>
               )}
@@ -466,13 +469,16 @@ const homeSchema = {
       // the listing's sellerUrl already points back here.
       downloadUrl: APP_STORE_URL,
       installUrl: APP_STORE_URL,
-      // The store listing, and the public source (MIT) — both identify this app.
-      sameAs: [APP_STORE_URL, GITHUB_URL],
+      // The store listing identifies this app. The source repository is not
+      // linked anywhere on the site (Daniel's call, 2026-12-14: it leads to a
+      // personal account); the pages only say the code is public under MIT.
+      sameAs: [APP_STORE_URL],
       // Stated so an engine answering "will it work on my Mac?" has the real
       // answer: the tools run anywhere, the boost needs an XDR display.
       softwareRequirements:
         'macOS 15.6 or later. The brightness boost needs a display with HDR headroom: MacBook Pro 14″/16″ with Liquid Retina XDR, or Pro Display XDR.',
       publisher: { '@id': `${SITE_ORIGIN}#organization` },
+      author: { '@id': DEVELOPER_ID },
       description:
         'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, world clocks, a month calendar, a sound switcher, a system read-out, desktop icon and notch hiding, and Extra Dim. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
       // The app itself is free to download and the free tools are free to

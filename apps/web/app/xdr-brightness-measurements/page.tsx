@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { articleSchema, updatedLabel } from '@/lib/schema';
-import { GITHUB_URL } from '@/lib/site';
+import { DEVELOPER_NAME } from '@/lib/site';
 
 /*
  * Every number on this page is a measurement recorded in the repository's
@@ -60,7 +60,7 @@ export default function MeasurementsPage() {
         }}
       />
       <p className="legal-byline">
-        By the developer of MaxCandela. All tests on one 16″ MacBook Pro with
+        By {DEVELOPER_NAME}, the developer of MaxCandela. All tests on one 16″ MacBook Pro with
         an M1 Pro chip, July to December 2026.
       </p>
       <p>
@@ -226,9 +226,8 @@ export default function MeasurementsPage() {
         <li>Long-term effects of months of daily boosting.</li>
       </ul>
       <p>
-        The app’s heat model and its tests are in its{' '}
-        <a href={GITHUB_URL}>source code on GitHub</a>, so you can check how
-        it decides. For the background — why macOS caps the slider at all and
+        The app’s heat model and its tests are part of its source code,
+        which is public under the MIT licence. For the background — why macOS caps the slider at all and
         how bright each MacBook Pro gets — see{' '}
         <Link href="/how-it-works/">how to make your MacBook screen brighter
         than max</Link>.

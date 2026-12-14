@@ -3,7 +3,15 @@ import Analytics from '@/components/Analytics';
 import BoostProvider from '@/components/BoostProvider';
 import ConsentBar from '@/components/ConsentBar';
 import { ADSENSE_CLIENT, CONSENT_BOOTSTRAP } from '@/lib/consent';
-import { APP_STORE_URL, OG_IMAGE_ALT, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+import {
+  APP_STORE_URL,
+  DEVELOPER_ID,
+  DEVELOPER_NAME,
+  OG_IMAGE_ALT,
+  SITE_NAME,
+  SITE_ORIGIN,
+  SITE_URL,
+} from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -129,6 +137,14 @@ const siteSchema = {
         availableLanguage: 'en',
       },
       sameAs: [APP_STORE_URL],
+    },
+    {
+      // The developer: the seller named on the App Store listing. The app and
+      // the guides name it as their author.
+      '@type': 'Organization',
+      '@id': DEVELOPER_ID,
+      name: DEVELOPER_NAME,
+      description: 'The developer of MaxCandela and its seller on the Mac App Store.',
     },
     {
       '@type': 'WebSite',

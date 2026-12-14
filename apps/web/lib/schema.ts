@@ -1,4 +1,4 @@
-import { SITE_NAME, SITE_ORIGIN, SITE_URL } from './site';
+import { DEVELOPER_ID, SITE_NAME, SITE_ORIGIN, SITE_URL } from './site';
 import { firstPublished, lastModified } from './git';
 
 /**
@@ -16,6 +16,7 @@ export const APP_REF = {
 };
 
 const ORG_REF = { '@id': `${SITE_ORIGIN}#organization` };
+const DEVELOPER_REF = { '@id': DEVELOPER_ID };
 
 /**
  * An informational page: TechArticle with git-derived dates, so `dateModified`
@@ -49,7 +50,7 @@ export function articleSchema({
     dateModified: lastModified(source).toISOString(),
     image: `${SITE_URL}/og.png`,
     inLanguage: 'en-US',
-    author: ORG_REF,
+    author: DEVELOPER_REF,
     publisher: ORG_REF,
     about: APP_REF,
     articleSection: section,

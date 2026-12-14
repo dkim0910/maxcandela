@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
 import { articleSchema, updatedLabel } from '@/lib/schema';
+import { DEVELOPER_NAME } from '@/lib/site';
 
 /*
  * Sources, read 2026-12-14:
@@ -68,7 +69,7 @@ export default function KeepAwakePage() {
         }}
       />
       <p className="legal-byline">
-        By the developer of MaxCandela. Commands checked against macOS’s own
+        By {DEVELOPER_NAME}, the developer of MaxCandela. Commands checked against macOS’s own
         manual pages; setting names are Apple’s.
       </p>
 
