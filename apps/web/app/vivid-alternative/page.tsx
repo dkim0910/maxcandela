@@ -204,7 +204,7 @@ export default function VividAlternativePage() {
         <li>you want the boost to look after the display’s temperature itself;</li>
         <li>you want to try the whole screen, not half of it, before you buy;</li>
         <li>
-          a brightness app alone feels like a lot to pay for: MaxCandela’s 13
+          a brightness app alone feels like a lot to pay for: MaxCandela’s 14
           everyday tools and Extra Dim are free to keep, and the same Pro
           unlock that buys the boost adds screenshots with markup, a
           clipboard manager and per-app volume.

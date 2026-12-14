@@ -72,6 +72,12 @@ export default function PrivacyPage() {
           app of the windows on screen — not their titles or contents — to
           know where to darken. This is read on your Mac while the tool is on
           and is not stored or sent.</li>
+        <li>Extra Dock keeps the list of apps, folders, files and websites you
+          add to it on your Mac. For files and folders it keeps a reference,
+          as File Shelf does, and never changes them. A website is kept as its
+          address only: MaxCandela does not contact the site or fetch its
+          icon; your browser opens it when you click. Hide at the Screen Edge
+          reads only where the pointer is.</li>
         <li>Shortcuts stores only the names of the shortcuts you add and asks
           the Shortcuts app to run them; MaxCandela does not see what a
           shortcut does.</li>

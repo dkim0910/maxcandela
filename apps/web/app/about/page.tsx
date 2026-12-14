@@ -8,7 +8,7 @@ export const metadata: Metadata = pageMetadata({
   path: '/about/',
   title: 'About MaxCandela — a menu-bar toolbox for Mac',
   description:
-    'MaxCandela started as a way to unlock a MacBook Pro’s full XDR brightness and grew into a menu-bar toolbox: 27 small Mac tools under one icon.',
+    'MaxCandela started as a way to unlock a MacBook Pro’s full XDR brightness and grew into a menu-bar toolbox: 29 small Mac tools under one icon.',
 });
 
 export default function AboutPage() {
@@ -20,7 +20,7 @@ export default function AboutPage() {
     >
       <p>
         <strong>MaxCandela is a toolbox that lives in your Mac’s menu
-        bar</strong> — 27 small tools under one icon, 14 of them free. It
+        bar</strong> — 29 small tools under one icon, 15 of them free. It
         began with one simple frustration:{' '}
         your MacBook Pro’s screen is capable of far more brightness than
         macOS lets you use. The panel in a 14″ or 16″ MacBook Pro is rated

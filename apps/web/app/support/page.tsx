@@ -140,8 +140,8 @@ export default function SupportPage() {
 
       <h3>The menu is taller than my screen</h3>
       <p>
-        With every tool in one list, the menu is taller than the screen of a
-        14″ MacBook Pro or a 13″ MacBook Air, so macOS scrolls it. Choose{' '}
+        With every tool in one list, the menu is taller than most Mac
+        screens, a 16″ MacBook Pro’s included, so macOS scrolls it. Choose{' '}
         <em>Options ▸ Menu Layout ▸ Grouped by Category</em> to put the tools
         in five short groups; the whole menu then fits, with Quit as the last
         row.
@@ -193,6 +193,41 @@ export default function SupportPage() {
         Store apps there, so MaxCandela leaves the tool out of the menu rather
         than show one that does nothing. It is available on macOS 26 and
         earlier.
+      </p>
+
+      <h3>How do I disconnect an account from AI Usage?</h3>
+      <p>
+        AI Usage arrives in MaxCandela 2.1.9. Open the account under AI Usage
+        and choose <em>Unlink</em>. For a key you pasted (OpenAI, Claude API,
+        OpenRouter, DeepSeek, Kimi or Ollama Cloud), Unlink deletes the key
+        from your Mac’s Keychain, but the key keeps working at that service
+        until you delete it there: <em>Unlink and Open Key Page</em> opens the
+        page. In the Claude Console that is Admin keys — click ⋯ at the end of
+        the key’s row and choose <em>Delete admin key</em>. For the Gemini
+        API, Unlink also asks Google to revoke MaxCandela’s access, which you
+        can check at{' '}
+        <a href="https://myaccount.google.com/connections">Google Account →
+        Third-party apps</a>. For Claude Code, Unlink gives up MaxCandela’s
+        access to the folder; your logs are not changed.
+      </p>
+
+      <h3>How do I add to, remove from or hide the Extra Dock?</h3>
+      <p>
+        The Extra Dock (Pro) arrives in MaxCandela 2.1.9. It holds apps,
+        folders, files and websites. To add one, drag it onto the dock: an app,
+        folder or file from Finder, or a link from your browser. You can also
+        right-click the dock and choose <em>Add App…</em>, <em>Add Folder or
+        File…</em> or <em>Add Website…</em>, and keep an open app by
+        right-clicking it and choosing <em>Keep in Dock</em>.
+      </p>
+      <p>
+        To remove an icon, right-click it and choose <em>Remove from
+        Dock</em>; nothing on your Mac is deleted. Drag icons along the dock to
+        rearrange them. To move the dock itself, point at it and drag the
+        handle that appears at its end. To hide it, right-click it and choose{' '}
+        <em>Hide Extra Dock</em>, or press Control-Option-Command-D if you
+        turned that shortcut on. It comes back from the MaxCandela menu:{' '}
+        <em>Extra Dock → Show Extra Dock</em>.
       </p>
 
       <h3>I have a promo code — where do I enter it?</h3>
