@@ -10,10 +10,8 @@ export const metadata: Metadata = pageMetadata({
     'Help with MaxCandela: which Macs are supported, why the boost may look different, managing your subscription, restoring purchases, and how to get in touch.',
 });
 
-const SUPPORT_EMAIL = 'hello+maxcandela@nelera.net';
-// The "+" must be percent-encoded in a mailto: URL — several mail clients
-// decode a bare "+" as a space and mangle the address.
-const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL.replace('+', '%2B')}?subject=MaxCandela%20support`;
+const SUPPORT_EMAIL = 'maxcandela@nelera.net';
+const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=MaxCandela%20support`;
 
 export default function SupportPage() {
   return (
