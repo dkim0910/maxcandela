@@ -4,7 +4,7 @@
 
 <h1 align="center">MaxCandela</h1>
 
-<p align="center"><strong>27 Mac tools under one menu-bar icon — including an XDR brightness boost that takes your MacBook Pro screen past the limit macOS sets.</strong></p>
+<p align="center"><strong>29 Mac tools under one menu-bar icon — including an XDR brightness boost that takes your MacBook Pro screen past the limit macOS sets.</strong></p>
 
 <p align="center">
   <a href="https://maxcandela.com">maxcandela.com</a>
@@ -120,7 +120,7 @@ temperature.
 - 🔒 [Privacy Policy](https://maxcandela.com/privacy/)
 - 📄 [Terms of Use](https://maxcandela.com/terms/)
 - 💬 [Support](https://maxcandela.com/support/) — or email
-  [hello+maxcandela@nelera.net](mailto:hello%2Bmaxcandela@nelera.net)
+  [maxcandela@nelera.net](mailto:maxcandela@nelera.net)
 
 ## License
 
