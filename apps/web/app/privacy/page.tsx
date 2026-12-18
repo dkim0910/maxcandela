@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       path="/privacy/"
       title="Privacy Policy"
       crumb="Privacy"
-      updated="December 14, 2026"
+      updated="December 18, 2026"
     >
       <p>
         MaxCandela is built to collect as little as possible. <strong>The Mac
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
           identifier, still not linked to you). See{' '}
           <a href="https://www.revenuecat.com/privacy">RevenueCat’s Privacy
           Policy</a> for how RevenueCat processes this data.</li>
-        <li>AI Usage shows what you have used or spent at the AI services you
+        <li>AI Usage shows what you have used, spent or have left at the AI services you
           choose to link: OpenAI, Anthropic (Claude), Google (Gemini API),
           Ollama, OpenRouter, DeepSeek and Moonshot (Kimi), and the tokens
           Claude Code used on your Mac. A key you paste is saved in your Mac’s
