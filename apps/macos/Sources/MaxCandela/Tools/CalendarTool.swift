@@ -44,6 +44,16 @@ final class CalendarTool: MenuTool {
         return String(format: "in %d h %02d min", minutes / 60, minutes % 60)
     }
 
+    /// Pure, unit-tested. What goes before an event's time: nothing today,
+    /// "Tomorrow ", else the weekday ("Wed "). The list looks 36 hours ahead,
+    /// so from noon on it reaches into the day after tomorrow.
+    static func dayPrefix(for date: Date, now: Date, calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return "" }
+        if let tomorrow = calendar.date(byAdding: .day, value: 1, to: now),
+           calendar.isDate(date, inSameDayAs: tomorrow) { return "Tomorrow " }
+        return MonthLayout.formatter(template: "EEE", calendar: calendar).string(from: date) + " "
+    }
+
     private func rebuild() {
         submenu.removeAllItems()
         menuItem.title = "Next Meeting"
@@ -93,7 +103,7 @@ final class CalendarTool: MenuTool {
         formatter.dateStyle = .none
         let calendar = Calendar.current
         for event in events {
-            let day = calendar.isDateInToday(event.startDate) ? "" : "Tomorrow "
+            let day = Self.dayPrefix(for: event.startDate, now: now, calendar: calendar)
             let link = CalendarAccess.joinURL(for: event)
             let title = "\(day)\(formatter.string(from: event.startDate)) — \(event.title ?? "Event")"
             let item = NSMenuItem(title: link == nil ? title : "\(title)   Join", action: #selector(open(_:)), keyEquivalent: "")

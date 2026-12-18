@@ -4,8 +4,8 @@ import Carbon.HIToolbox
 /// The "Search Tools…" window: type to filter every action in the menu,
 /// ↑/↓ to move, Return to run, Escape to close.
 ///
-/// It sits *beside* the menu, never instead of it. With 27 tools the flat
-/// menu is ~1,000 pt and scrolls on a 14″ screen; search reaches any row in a
+/// It sits *beside* the menu, never instead of it. With 29 tools the flat
+/// menu is ~1,020 pt and scrolls even on a 16″ screen; search reaches any row in a
 /// few keystrokes without changing what the menu looks like — and the menu
 /// stays the one path App Review has seen to Quit and Restore Purchases.
 ///

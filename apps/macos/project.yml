@@ -19,8 +19,8 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "2.1.7" 
-    CURRENT_PROJECT_VERSION: "27" 
+    MARKETING_VERSION: "2.1.10" 
+    CURRENT_PROJECT_VERSION: "30" 
     DEVELOPMENT_TEAM: YU66583SCF          # your Apple Developer team
     SWIFT_VERSION: "5.9"
 

@@ -56,11 +56,12 @@ final class MenuBarController {
     private let tools: [MenuTool] = [
         KeepAwakeTool(), TimerTool(), FocusTool(), BreaksTool(),
         ClipboardTool(), ScratchpadTool(), ColorPickerTool(),
-        GeneratorTool(), WorldClockTool(), MonthCalendarTool(), AudioTool(), SystemTool(), DesktopTool(),
+        GeneratorTool(), WorldClockTool(), MonthCalendarTool(), AudioTool(), SystemTool(), AIUsageTool(),
+        DesktopTool(),
         // Pro (`isPro`): listed under their own heading by buildMenu().
         MenuBarHiderTool(), WindowSnapTool(), ScreenshotTool(),
         ScreenTextTool(), ScreenTextTool(reading: .codes), ShortcutsTool(), CalendarTool(),
-        BluetoothTool(), FileShelfTool(), WindowDimmerTool(),
+        BluetoothTool(), FileShelfTool(), WindowDimmerTool(), ExtraDockTool(),
         AppVolumeTool(),
     ].filter { $0.isSupported }
     /// The "— Pro" row shown in place of each Pro tool while Pro is not
@@ -1682,8 +1683,16 @@ extension MenuBarController {
             } else if let tool = self.tools.first(where: { String(describing: type(of: $0)) == shot }),
                       let submenu = tool.menuItem.submenu {
                 tool.menuWillOpen()
-                submenu.popUp(positioning: nil,
-                              at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 140), in: nil)
+                let corner = NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 140)
+                if let dock = tool as? ExtraDockTool {
+                    // The dock itself sits under its menu, raised to the
+                    // menus' level, so the reported rectangle holds both.
+                    let size = submenu.size
+                    dock.presentForScreenshot(centredOn: CGPoint(x: corner.x + size.width / 2,
+                                                                 y: corner.y - size.height - 70),
+                                              level: .popUpMenu)
+                }
+                submenu.popUp(positioning: nil, at: corner, in: nil)
             }
         }
     }

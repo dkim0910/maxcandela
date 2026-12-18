@@ -89,10 +89,14 @@ final class ClipboardTool: MenuTool {
     /// Pro arriving loads a remembered history and arms the shortcut; Pro
     /// lapsing drops back to the free limits and lets the shortcut go. The
     /// saved file is left alone — it is the user's, and Pro may come back.
+    /// When it does, the saved entries join whatever was copied meanwhile
+    /// (also in the moment between launch and the licence check): loading
+    /// only into an empty history let the next copy overwrite the file.
     private func proChanged() {
         if ProGate.shared.isAllowed {
-            if historyEnabled, remember, history.entries.isEmpty, let saved = Self.load() {
-                history = saved
+            if historyEnabled, remember, let saved = Self.load() {
+                history.restore(saved, capacity: ClipboardHistory.proCapacity)
+                if history != saved { Self.save(history) }
             }
             if historyEnabled { hotKey.register(Self.panelShortcut) }
         } else {
@@ -204,6 +208,11 @@ final class ClipboardTool: MenuTool {
     @objc private func clearHistory() {
         history.clear()
         historyChanged()
+        // Without Pro nothing is written, so a list remembered earlier would
+        // still be on disk and come back with Pro.
+        if !ProGate.shared.isAllowed, let url = Self.storeURL {
+            try? FileManager.default.removeItem(at: url)
+        }
         rebuild()
     }
 

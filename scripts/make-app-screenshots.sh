@@ -56,7 +56,7 @@ shoot() {
 
 rm -f "$RAW/WindowSnapTool.png"   # removed from the App Store build
 for shot in main ClipboardTool GeneratorTool WorldClockTool KeepAwakeTool \
-            FocusTool BreaksTool DesktopTool WindowDimmerTool; do
+            FocusTool BreaksTool DesktopTool WindowDimmerTool ExtraDockTool; do
   shoot "$shot"
 done
 # A free user's calendar: the grid, and the events row marked Pro. (A Pro

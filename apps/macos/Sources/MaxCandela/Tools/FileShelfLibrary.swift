@@ -323,7 +323,10 @@ final class ShelfLibrary {
         return ShelfItem(id: record.id, url: url, kind: ShelfItemKind(url: url), isOwnedCopy: false)
     }
 
+    /// Nothing is written while the shelf is unloaded: its list in memory is
+    /// empty then, and the saved one is being kept for when Pro comes back.
     func save() {
+        guard isLoaded else { return }
         let list = model.items.compactMap { records[$0.id] }.filter { $0.bookmark != nil || $0.ownedPath != nil }
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
