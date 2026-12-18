@@ -14,7 +14,7 @@ lighting up the display's **Extended Dynamic Range (EDR)** headroom. Think
 Vivid / BetterDisplay's brightness-boost feature, built from scratch. macOS
 only — the target hardware is MacBook Pros with XDR panels. No Android/Windows.
 Since 2026-11-21 the app is a **menu-bar toolbox** and the boost is one of its
-27 tools (14 free, 13 Pro — see "The toolbox pivot").
+29 tools (15 free, 14 Pro — see "The toolbox pivot").
 
 It's a monorepo with two apps:
 
@@ -459,14 +459,16 @@ Tools/                 → the toolbox: MenuTool (contract), KeepAwakeTool,
                          ClipboardPanel + TextTransforms, ScratchpadTool,
                          ColorPickerTool, GeneratorTool (+ QRCode),
                          WorldClockTool, MonthCalendarTool, AudioTool,
-                         SystemTool, DesktopTool; Pro (ProGate):
+                         SystemTool, AIUsageTool (+ AIUsage, AIUsageClient,
+                         GoogleUsage, KeychainStore), DesktopTool; Pro (ProGate):
                          MenuBarHiderTool, WindowSnapTool (hidden when
                          sandboxed), ScreenshotTool, ScreenTextTool (twice:
                          text and codes), ShortcutsTool, CalendarTool,
                          BluetoothTool, FileShelfTool, WindowDimmerTool,
+                         ExtraDockTool (+ ExtraDockModel, ExtraDockPanel),
                          AppVolumeTool. The list that counts is
                          `MenuBarController.tools`. See "The toolbox pivot"
-                         and "Ten more tools".
+                         and "Ten more tools"; AI Usage has its own section.
 MenuGroups             → MenuGroup (the five categories) + MenuLayout (flat,
                          the default, or grouped) for the Tools section
 MenuStyling            → NSMenuItem.symbol(_:) / NSMenu.addSection(_:) helpers
@@ -518,7 +520,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 318 across 21 suites (one per file in
+swift test                  # unit tests — 370 across 23 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -536,8 +538,11 @@ npm run build               # static export → apps/web/out/  (NOT while dev ru
 # CURRENT_PROJECT_VERSION in project.yml AND CFBundleShortVersionString +
 # CFBundleVersion in Resources/Info.plist first (they must match; Apple wants
 # a new version string once the previous one has shipped, not just a new build).
-# In App Store Connect type the version as the plain CFBundleShortVersionString
-# ("2.1.7") — 2.1.6 went live as "V 2.1.6+26", shown verbatim on the store.
+# In App Store Connect name the version "V<version>+<build>" ("V2.1.9+29") —
+# Daniel's naming, on purpose; the store shows it verbatim.
+# The version moves WITH the build: 2.1.9 is 29, 2.1.10 is 30, 2.1.11 is 31.
+# Never a new build under the old version (2026-12-18: a "2.1.9 (30)" was
+# uploaded by mistake and had to be redone as 2.1.10 (30)).
 xcodegen generate           # only if project.yml changed (the .xcodeproj is gitignored)
 xcodebuild -project MaxCandela.xcodeproj -scheme MaxCandela -configuration Release \
   -destination 'generic/platform=macOS' -archivePath build/MaxCandela.xcarchive \
@@ -805,8 +810,8 @@ in the header comment of `app/globals.css`; the short version:
   desktop; `MenuShot` drops open from the ☀ in `MockMenuBar` at the right —
   both in `components/MenuMock.tsx`. The menu bar is drawn in HTML/CSS; the
   **menu is a real capture** (`public/menu-main-{1x,2x}.webp`, true size 278
-  CSS px; since 2026-11-22 the next release's sandbox-gated flat menu, 997 pt since Search Tools,
-  cropped by the hero's fade via a −434 px bottom margin) since 2026-11-22. The HTML drawing it replaced had drifted (no
+  CSS px; since 2026-11-22 the next release's sandbox-gated flat menu, 1,018 pt since Extra Dock,
+  cropped by the hero's fade via a −455 px bottom margin) since 2026-11-22. The HTML drawing it replaced had drifted (no
   icons, no Warmth Schedule, nothing below Pro Tools). After any change to
   `MenuBarController.buildMenu()`, re-run `scripts/make-app-screenshots.sh`
   then `scripts/optimize-web-images.sh` (which crops `raw/main.png` via
@@ -821,16 +826,26 @@ in the header comment of `app/globals.css`; the short version:
   pricing is two cards, Free and Pro, with Monthly folded into Pro. Home
   page 8,528 → 6,193 px tall at 1728 px wide.
 - Buttons no longer lift on hover and the primary is flat amber.
+- **Pricing and the FAQ are centred** (Daniel, 2026-12-14: "the price and
+  below is all to the left"): their 680–800 px columns hung off the left of
+  the 1,120 px page. Headings and the fine print centre; text inside the
+  cards and the FAQ stays left-aligned. Home page only; checked at 1728 and
+  390 px. **Deployed 2026-12-14** (merge `e02fc21`; equal gaps measured on
+  the live page).
 - **Not checked:** phone widths (breakpoints exist at 600–900 px but nobody
   has looked), and the page under the live boost demo.
 - **Known stale asset:** the before/after screenshots show the *old* welcome
   popover text. Re-shoot them (`assets/screenshots/`, then
   `scripts/optimize-web-images.sh`).
 
-**App Store screenshots (2026-11-21; new set 2026-11-22).** `scripts/make-app-screenshots.sh`
-regenerates all six into `assets/screenshots/store/` (2880×1800, opaque PNG):
+**App Store screenshots (2026-11-21; new set 2026-11-22; seven since
+2026-12-14).** `scripts/make-app-screenshots.sh`
+regenerates all seven into `assets/screenshots/store/` (2880×1800, opaque PNG):
 toolbox, calendar, focus/breaks, clipboard, present (desktop/keep
-awake/dimmer), generate/clocks. Captures run with `APP_SANDBOX_CONTAINER_ID`
+awake/dimmer), generate/clocks, extra dock (its menu plus the dock itself,
+raised to the menus' level). The full menu (1,018 pt since Extra Dock)
+scrolls even on a 16″ MacBook Pro, so the composer fades it out below App
+Volume (`mainFade`). Captures run with `APP_SANDBOX_CONTAINER_ID`
 set so they show the App Store build's tool list (no Window Snapping), the
 flat layout, and — for the calendar — an expired trial, so no real events can
 appear. A markup-editor screenshot was tried twice and dropped (Daniel:
@@ -981,8 +996,10 @@ exclude our own windows via the SCK filter (the 120 ms sleep is gone).
   then `… <pid> 150 15` (+7 dB for 15 s). Its header lists every check.
 - **Menu Layout is a user choice** (Options ▸ Menu Layout, `MenuLayout` in
   `MenuGroups.swift`). **"All Tools in One List" is the default** (Daniel's
-  call, 2026-11-22, over the recommendation): 997 pt — taller than the space
-  under the menu bar on a 14″ MacBook Pro (~949 pt) or 13″ Air (~923 pt),
+  call, 2026-11-22, over the recommendation): 1,018 pt since Extra Dock —
+  taller than the space under the menu bar on a 14″ MacBook Pro (~949 pt)
+  or 13″ Air (~923 pt), and since 2026-12-14 on a 16″ MacBook Pro at its
+  default scaling too (captured: a half-cut Legal row and a scroll arrow),
   where macOS scrolls it and Options/Legal/Quit drop below the fold (the
   reachability App Review raised in the 1.0.4 rejection — mention the
   setting in the review notes). "Grouped by Category" is five rows
@@ -1010,7 +1027,8 @@ exclude our own windows via the SCK filter (the 120 ms sleep is gone).
   per-open refresh is now `prepareMenuForOpening()`, shared with the panel.
   The flat menu grew one row, to 997 pt (it was 973): the store
   screenshots, the site's menu capture (`MenuMock` 278×997, `.menu-shot`
-  margin −434 px so the hero keeps its height) and og.png were re-made
+  margin −434 px so the hero keeps its height; 278×1018 / −455 px since
+  Extra Dock) and og.png were re-made
   2026-12-14.
   **Seen on screen** (debug build, 2026-12-13): opens, takes typing, "upper"
   narrows to Clipboard ▸ UPPERCASE. Not seen: ⌘F inside the open status
@@ -1025,6 +1043,329 @@ exclude our own windows via the SCK filter (the 120 ms sleep is gone).
   .app, set `CFBundleIdentifier` to `com.maxcandela.MaxCandela.sandboxtest`
   (own container — never the store app's), then
   `codesign --force --deep --sign - --entitlements Resources/MaxCandela.entitlements`.
+
+### Extra Dock (2026-12-14) — built, smoke-tested on the sandboxed test copy
+
+Daniel's request: an extra dock, on this screen or a second one, with
+bookmarks you click. His choices: **Pro**; pinned items **and** open apps
+(after a divider, like the Dock); floating, dragged anywhere by its
+background; **Hide at the Screen Edge**; one opt-in **⌃⌥⌘D** that shows it
+(or calls it out from its edge) and hides it. Windows & Desktop group.
+
+- **No new entitlement, no prompt.** Apps open through Launch Services
+  (`NSWorkspace.openApplication`, `activates = true`), which also brings a
+  running app forward — `NSRunningApplication.activate` is unreliable from
+  an inactive app since macOS 14. Files and folders are pinned with File
+  Shelf's read-only `ShelfBookmark`; websites are an address (http/https
+  only, `DockModel.websiteURL`) shown as a coloured letter tile — no
+  favicon fetch, so no site is contacted until clicked. Apps are found by
+  bundle ID first, bookmark second.
+- **Auto-hide** snaps to the nearest *free* edge — bottom, left or right,
+  never top (menu bar) and never an edge another display touches
+  (`blockedEdges`: the pointer runs across those, so the dock could never be
+  called back) — and polls `NSEvent.mouseLocation` at 10 Hz in `.common`
+  mode while on (no event tap, no Accessibility). Out on a 3 pt strip at the
+  edge under the dock; away 0.5 s after the pointer leaves, never while a
+  right-click menu is open or an icon is held.
+- Pinned icons reorder by dragging; an open app dragged into the pinned part
+  is kept there (`DockGeometry.pinnedEnd`). Apps, files, folders and web
+  links can be dropped on it; right-click: Open, Show in Finder, Copy
+  Address, Keep in Dock, Remove. Pins live in `com.maxcandela.dock.*`
+  defaults; capacity 40.
+- **Presses track themselves — do not go back to
+  `isMovableByWindowBackground`.** With it, macOS took any press that began
+  to move — on an icon too — as a window drag before the icon saw it, so
+  icons could never be reordered (a still click got through, which hid it).
+  Now `DockItemView.mouseDown` and `DockStripView.mouseDown` (→
+  `ExtraDockPanel.trackMove`) each follow the press to its release with
+  `nextEvent`. Found by the smoke test, 2026-12-14.
+- **Grab handle on hover** (Daniel, 2026-12-14: "hard to move around"): an
+  18 pt grip grows out of the bar's left end (top when upright; the other
+  end where the screen edge leaves no room) while the pointer is over it,
+  and goes 0.5 s after it leaves. It grows *outwards*, so no icon moves under
+  the pointer, and `ExtraDockPanel.frame` never includes it — placing,
+  snapping and saving work on the bar alone; only auto-hide's "is the
+  pointer on the dock" check uses `outerFrame`. The 8 pt around the icons
+  still drags the bar too. It goes back on a 0.25 s pointer check
+  (`handleWatch`), not on `mouseExited`: an exit that happens while an alert
+  or menu is up is never delivered, and the handle stayed out.
+- **Closing it was not discoverable** (Daniel, 2026-12-14: "how to close
+  dock?"): the row was "✓ Show Extra Dock" beside "✓ Show Open Apps". It is
+  now named for what a click does — "Show Extra Dock" / "Hide Extra Dock",
+  no tick — and the dock has its own right-click menu (Add App…, Add Folder
+  or File…, Add Website…, Show Open Apps, Hide at the Screen Edge, How to
+  Use…, Hide Extra Dock), on the bar and the handle; every icon's menu ends
+  with Hide Extra Dock. Hiding is never Pro-gated.
+- **How to use it** (`ExtraDockTool.helpText`, tested): what goes on it, how
+  to add, remove, rearrange, move and hide it. Shown once, the first time
+  the user puts the dock up (`com.maxcandela.dock.helpSeen`), and from
+  "How to Use the Extra Dock…" in both menus. `/support` has a matching
+  entry, going live with the 29/15 site update (see AI Usage).
+- **Seen on the sandboxed test copy, 2026-12-14:** the handle comes out on
+  hover, goes ~1 s after the pointer leaves, and drags the dock; the bar,
+  handle and icon right-click menus list the rows above; Hide Extra Dock
+  from the bar's menu, then the menu row reads "Show Extra Dock" and brings
+  it back; How to Use opens the help. 7-extra-dock.png re-captured with the
+  new rows.
+- **The icon name is also hidden by a pointer check** (0.25 s, while shown):
+  once, after a right-click changed the pins, the icons were rebuilt under
+  a still pointer and the name stayed up with the pointer gone.
+- **Smoke-tested 2026-12-14 on the sandboxed test copy with the real pointer
+  and keyboard:** clicking icons brings apps forward and opens a pinned
+  file (Preview) and site (browser) from the sandbox; drag-reorder both
+  ways; an open app dragged into the pinned part is kept; the bar dragged
+  by its background moves and saves its place; right-click Remove, Keep in
+  Dock, Copy Address, Show in Finder; Add Folder or File… (open panel) pins
+  a bookmarked file; a file dragged from Finder lands where dropped; Icon
+  Size (48/60/72 pt bars); Vertical; Hide at the Screen Edge at the bottom,
+  left and right — the pointer at that edge calls it out, it slides away
+  ~0.75 s after the pointer leaves; ⌃⌥⌘D turns it off/on, and calls it out
+  for 3 s when hidden; Search Tools finds every row. **Not seen:** a link
+  dropped from a browser, a second display, full-screen Spaces.
+- In the 2.1.9 listing (29 tools, 15 free) and the store screenshots
+  (7-extra-dock.png, from screenshot mode's `presentForScreenshot`: Apple's
+  apps, two folders and the site, in memory only). On the site since the 29/15
+  update (Pro list, pricing, FAQ, `/privacy`).
+
+- **Fixes of 2026-12-18 (in build 30, not in build 29):**
+  - **The dock has a home.** `home` is the frame the user last gave it,
+    saved as `com.maxcandela.dock.origin` = [x, y, width, height] (build 29
+    saved [x, y] only; `settleHome` gives those a size). Only the user
+    changes it (`keepPlace`, after a drag or a setting change), and every
+    layout is worked out from it: `DockGeometry.screen(for:screens:)` picks
+    the display its centre is on, or the nearest while that one is
+    unplugged; `placed(size:vertical:home:screen:)` keeps the same centre,
+    clamped into that screen; `hidingEdge(saved:home:screen:screens:)`
+    keeps the saved edge while it is free on that screen, else the free one
+    nearest the home (`blockedEdges`, as before). Before, each resize
+    started from the last result: the dock crept along as apps opened and
+    closed, and stayed on the main display once its own had been unplugged
+    for a moment.
+  - **Pins follow a moved or renamed item.** `location(of:)` resolves the
+    bookmark again whenever nothing is at the known path (also a drive
+    plugged in later); an item in the Trash counts as missing
+    (`DockModel.isInTrash`).
+  - **When Pro lapses**, `unload()` also stops the auto-hide pointer check;
+    left running, it kept bringing the dock back from its edge.
+  - `submenu.autoenablesItems = false`, or AppKit re-enabled Vertical while
+    the dock hides at an edge. A rebuild that arrives while an icon or the
+    bar is held waits (`panel.isBusy`), or the dock jumped back to where
+    the drag began. `DockModel.websiteURL` refuses bare text with a user
+    part ("mailto:me@example.com" read as a login at example.com).
+  - Covered by `ExtraDockTests` (geometry and model only). Seen on the
+    debug copy 2026-12-18: the dock kept its place over three restarts, and
+    Vertical is disabled while it hides at an edge. **Not seen:** a second
+    display, a pin moved in Finder, a lapse with the dock hidden.
+
+### AI Usage (2026-12-14) — built and tested; NOT yet used with a real key
+
+Daniel's request: an AI usage indicator in the app — "open ai claude
+openlama google and more", linked by the user. **Free** (Daniel's call,
+2026-12-14), in Devices & System; with Extra Dock the toolbox is 29 tools,
+15 free. The site was moved to 29/15 ahead of 2.1.9's approval (Daniel, 2026-12-14, after submitting 2.1.9: "ok deploy") —
+deployed the same evening (merge `f451427`), checked live.
+
+- **Only documented usage APIs**, each with its doc URL beside its parser in
+  `AIUsage.swift` (researched from official docs 2026-12-14):
+  OpenAI `/v1/organization/costs` + `/usage/completions` (**Admin key**,
+  org owners only, dollars as numbers); Anthropic legacy
+  `/v1/organizations/cost_report` + `/usage_report/messages` (**Admin key**
+  `sk-ant-admin01-`, org admins only — on an individual Console account
+  ("<name>'s Individual Org") platform.claude.com/keys/admin-keys renders
+  "Page not found" (seen 2026-12-14 on Daniel's account; Settings ▸
+  Organization offers "Convert to team"), so Claude's "Get a key" button
+  opens **Settings ▸ Organization**, where Anthropic's docs start.
+  **Tried and ruled out 2026-12-14:** a personal API key with **Scope:
+  Organization** (Keys ▸ API keys ▸ Create key ▸ Somewhere else), which
+  Anthropic's usage-cost-api page lists as accepted, gets **403 "Missing
+  permissions"** from the usage API on an individual account. So for an
+  individual account, converting to a team organization really is the only
+  way. (Daniel's Console org was converted the same day, as the team
+  "Nelera"; every test key made along the way has been deleted.) Since then a 403 with a body shows the provider's own sentence
+  (`AIUsageError.denied`) instead of our generic hint; cost is a **decimal string in cents**, only
+  finished UTC days; header `anthropic-version: 2026-10-21`, the value every
+  example in those docs sends); Ollama local `/api/ps` + `/api/tags` on
+  `http://127.0.0.1:11434` (no key; Ollama keeps no usage history) and
+  Ollama Cloud `ollama.com/api/balance` + `/api/usage`; OpenRouter
+  `/api/v1/key` (+ `/credits` for a management key); DeepSeek
+  `/user/balance`; Kimi `api.moonshot.ai` / `.cn` `/v1/users/me/balance`.
+- **Deliberately absent** (no documented API for a key a normal user can
+  make): ChatGPT Plus/Pro, Claude Pro/Max and Gemini-app limits; Groq;
+  Perplexity; Mistral below Enterprise; Together (admin org key). Possible
+  later: xAI (management key + team_id), Fireworks (account_id), GitHub
+  Copilot (self-paid plans only). "About These Figures…" says so. The
+  plan's bars live only at claude.ai/settings/usage (Claude Code's row
+  links there) — Claude in Chrome refuses claude.ai Settings pages, so
+  check that link by hand.
+- **Claude Code on This Mac (2026-12-14, Daniel: "usage this week this
+  hour")** — the one non-API source. `ClaudeCodeUsage.swift` reads Claude
+  Code's own JSON-lines logs (`projects/**/*.jsonl` under the `.claude`
+  folder the user picks in an open panel; read-only security-scoped
+  bookmark under the existing user-selected-files entitlement — **no new
+  entitlement**). Rows: last hour / last 5 hours / last 7 days (input incl.
+  cache reads · output) and replies in 7 days; tokens, never a % of the
+  plan, whose limits Anthropic doesn't publish. **Undocumented format**,
+  learnt from the logs on the dev Mac: one reply = several lines with one
+  `message.id` (dedupe across files, largest figure per field), timestamps
+  out of order within a file. Incremental: each file is read once, then
+  only appended bytes; files untouched for 7 days are skipped. Measured on
+  the dev Mac (5.6 GB of logs, 1.7 GB touched in 7 days, 6.1 B tokens a
+  week): first read **2.3 s**, later reads **0.03 s** — it was 8.6 s with
+  JSONSerialization, ISO8601DateFormatter and memmem; `ClaudeCodeLine`
+  (field-only reader), `utcDate` and the `_`-anchored search replaced
+  them, and the field reader matched full parsing on all 80,747 real reply
+  lines. Pinned, it re-reads every 60 s (`pinnedEvery`). **Verified
+  2026-12-14 on a sandboxed test copy:** the open panel opens inside
+  `.claude`, Choose links it, the row filled in ("52M last hour · 6.1B in
+  7 days"), and the bookmark survived a relaunch with no prompt.
+- **Keychain reads never prompt** (2026-12-14, Daniel: it should ask only
+  when he links). An item's access list names the build that saved it, so
+  any other build (test copies, debug builds) got macOS's Keychain prompt
+  on every menu open. `KeychainStore` now reads and deletes with
+  `SecKeychainSetUserInteractionAllowed(false)` (deprecated — three
+  warnings — but the switch the file keychain obeys;
+  `kSecUseAuthenticationUIFail` is ignored there and prompted anyway) and
+  reports a locked item as "key locked". Only `write`, at link time, may
+  still ask. Deleting another build's item: one saved by an earlier
+  sandboxed test copy was deleted quietly; one saved by an unsigned CLI
+  tool was refused (-25244, prompts allowed or not).
+- **Unlink asks first and says what it can't do** (2026-12-14, Daniel:
+  unlinking should make the key stop working): "Unlink <provider>…" names
+  what MaxCandela removes (Keychain item, Google sign-in + revoke request,
+  the `.claude` bookmark) and that a pasted key **keeps working at its
+  provider** until deleted there; "Unlink and Open Key Page" opens
+  `revokePage` (Claude: keys/admin-keys). MaxCandela never deletes a key at
+  the provider itself. If the Keychain item survives (`delete` → false),
+  a second alert names it and opens Keychain Access. Seen on the sandboxed
+  test copy: the dialog, Cancel keeping the link, and the `.claude`
+  bookmark surviving a rebuild with a new signature.
+  Every link dialog except local Ollama's ends with how to stop it later
+  (`stopLaterNote`); Unlink says what to do on the key page (`revokeHow`:
+  exact for Claude — ⋯ ▸ "Delete admin key" — generic for the rest, whose
+  key pages weren't seen signed in). `/privacy` says so too (deployed
+  2026-12-14, Daniel's OK). `/support` has a "How do I disconnect an
+  account from AI Usage?" entry, published with the 29/15 site update
+  (Daniel, 2026-12-14, after submitting 2.1.9: "ok deploy").
+- **Gemini = Google sign-in**, not a key: Google has no usage endpoint for a
+  Gemini API key. `GoogleUsage` does OAuth with PKCE (S256, no secret) via
+  `ASWebAuthenticationSession`, an **iOS-type** client (Google's macOS
+  guidance) and its reversed-client-ID scheme as the redirect — no
+  listening socket, so **no new entitlement**. Scope `monitoring.read`;
+  figures from Cloud Monitoring: `serviceruntime …/api/request_count` on
+  `consumed_api` (service generativelanguage) and the BETA
+  `generativelanguage …/generate_content_usage_output_token_count`.
+  **Requests and output tokens only — Google exposes no spend there.** The
+  client ID is `GoogleOAuthClientID` in Info.plist (empty ⇒ Gemini is not
+  offered); DEBUG reads `MAXCANDELA_GOOGLE_CLIENT_ID`.
+  **Console side done 2026-12-14** (Claude, at Daniel's request): Google
+  Cloud project **`maxcandela`** (billing: "Firebase 결제", Daniel's
+  choice), Google Auth Platform External, scope `monitoring.read`, iOS
+  client "MaxCandela for Mac" (bundle `com.maxcandela.MaxCandela`, team
+  YU66583SCF) — its ID is committed in Info.plist. **`monitoring.read` is a
+  *sensitive* scope** (the console files it there). **Pushed to "In
+  production", unverified, 2026-12-14** (Daniel's call, so 2.1.9 can ship
+  Gemini; it was Testing before, where only listed test users could sign in
+  and refresh tokens expired after 7 days). Until Google verifies the app,
+  every user sees Google's "unverified app" screen and only **100 Google
+  accounts, ever** (the cap never resets) can grant the scope — the
+  Audience page shows the count. Verification: Google Auth Platform →
+  Verification Center; needs the live privacy policy (Limited Use text is
+  live since 2026-12-14), a demo video of the sign-in, up to ~10 business
+  days. The consent screen's support email is Daniel's personal Gmail (the
+  only choice offered) — move it to a Google Group or another account
+  before verification.
+  **Verified 2026-12-14 on a sandboxed test copy:** the sign-in opens in
+  Chrome, Google accepts the custom scheme for an iOS client, the token
+  lands in the Keychain, and the menu read "Gemini API — 0 requests this
+  month" for project `maxcandela` **and** for the "Default Gemini Project"
+  AI Studio made (`gen-lang-client-0615526776`), which does **not** have
+  the Monitoring API enabled — so only *our* project needs it; users enable
+  nothing. **Not verified: a non-zero figure** — no project here has
+  Gemini traffic (console: none in 30 days), so a wrong metric filter would
+  also read 0. Errors show Google's own sentence in the menu (`refused`).
+- **Keys** live in the login Keychain (`KeychainStore`, service
+  `com.maxcandela.ai-usage`, file-based keychain so `swift run` works),
+  saved **only after the key has worked once**. `AIUsageClient` sends each
+  key only to its provider's hard-coded https host; `SameHostRedirects`
+  refuses cross-host redirects; ephemeral session. Nothing reaches us and no
+  analytics event was added. **`/privacy` describes AI Usage since
+  2026-12-14** (keys in the Keychain, sent only to the linked service; the
+  Gemini sign-in's one read-only permission; Google's Limited Use
+  statement, which Google's verification requires on the live policy) — it
+  went in ahead of the release on purpose. **App Store privacy label:
+  probably no change** — Apple counts data as collected only when it leaves
+  the device so that *we or our partners* can access it beyond serving the
+  request; keys and figures go only to the user's own provider and never
+  to us. Re-read Apple's definition when submitting 2.1.9. Google consent
+  screen branding (2026-12-14): home, privacy and terms links on
+  maxcandela.com, authorized domain `maxcandela.com`, no logo (a logo forces
+  verification).
+- **Link dialogs carry a how-to** (2026-12-14, Daniel's request):
+  `AIProvider.keySteps` — numbered steps per provider, shown under
+  `linkExplanation` (`linkGuide`), and Gemini gets the same as a Continue /
+  Cancel alert before the browser opens. Written from each provider's own
+  docs; Claude's Console and AI Studio's API Keys page were also looked at.
+  Every "Get a key" link is the page that provider's docs name (OpenRouter's
+  is `openrouter.ai/keys`). Signed out, so **not seen with a real account**:
+  OpenAI, OpenRouter, DeepSeek, Kimi, Ollama — their docs give the URL but
+  few UI labels, so those steps stay generic on purpose. Google's
+  unverified-app screen wording isn't documented either; the Gemini guide
+  only says Google may show it.
+- **Menu results must be delivered in the common run-loop modes**
+  (`onMainRunLoop`): measured 2026-12-14, a 20 ms Ollama fetch delivered via
+  the main actor reached the open menu only when it closed (the open menu
+  holds the run loop in event-tracking mode). Same family as the timer
+  gotcha below.
+- **Verified:** 348 tests (fixtures are each provider's documented
+  example); every live endpoint answers a fake key with 401/403 →
+  "key rejected" (OpenAI, Anthropic, Ollama Cloud, OpenRouter, DeepSeek,
+  Kimi on both hosts); a **sandboxed** copy with no ATS exception reads a
+  stand-in Ollama on 127.0.0.1 and its row fills in while the menu is open;
+  Keychain write/read/delete works inside the sandbox.
+  **Not verified:** any figure from a *real* account (needs real Admin /
+  API keys — the parsers follow the docs, not live answers), including a
+  non-zero Gemini figure; the link dialog's look and paste; the pinned
+  menu-bar figure over hours.
+
+- **Fixes of 2026-12-18 (in build 30, not in build 29):**
+  - **Two crashes.** `ClaudeCodeUsage.utcDate` refuses a timestamp with
+    more than 18 fractional digits (`count <= 39`), which overflowed its
+    digit reader. `JSON.number` returns nil for "nan", "inf" and anything
+    of 1e18 or more, which crashed where the menu turns a figure into an
+    Int.
+  - **Memory.** `ClaudeCodeUsage` reads each chunk inside `autoreleasepool`;
+    without it the first read held a week of logs at once (1.2 GB for
+    1.1 GB of logs, per the code's own note of 2026-12-18).
+  - **No more "$0.00" from an answer with no data:** OpenAI's and
+    Anthropic's pages without a `data` list, and OpenRouter's key answer
+    without `data`, are `AIUsageError.unreadable` ("Couldn't read the
+    answer").
+  - **Google:** a 429 or 5xx from the token endpoint is temporary
+    (`.rateLimited` / `.badResponse`) and no longer reads as a refused
+    sign-in. A Change Project that fails goes back to the previous project
+    (`verifyGoogle(linking:previous:)`); a failed first link still signs
+    out.
+  - Tests: 370 in all. Still **not run against a real account**.
+
+### Smoke test of the 2.1.9 source (2026-12-14)
+
+Run on the sandboxed test copy (Xcode Debug build of the current tree,
+re-signed with the shipping entitlements), M1 Pro 16″, macOS 26.6.2, with
+the same tools as the 2.1.6 run below. `swift build -c release` also passes.
+**Works:** the menu lists all 14 free tools, Extra Dim, Warmth and the 11
+Pro rows, with Window Snapping hidden (sandboxed) · Keep Awake (the
+assertion appears, Off removes it) · Timer (menu-bar countdown, Cancel) ·
+Focus (countdown, Stop) · Clipboard UPPERCASE / Base64 (invalid JSON left
+alone) · Generate UUID / ISO date · boost 1.8779 at 4.0× and back to 1.0000,
+trigger window gone · Extra Dim 40% → 0.8392 · Warmth lowers G/B only ·
+Search Tools ("dock" finds every Extra Dock row) · the menus of Breaks,
+Scratchpad, Color Picker, World Clock, Calendar, Sound, System, AI Usage
+(Claude Code row live), Desktop, Hide Menu Bar Icons, Screenshot,
+Shortcuts, File Shelf, Dim Background Windows, App Volume · Extra Dock (see
+its section). **Not run this time** (unchanged since the 2.1.6 run, or
+behind a permission the test copy lacks): Bluetooth, Next Meeting, the
+screen-capture tools, mic mute, Desktop's curtain, the dimmer overlay. All
+seven store screenshots were re-shot afterwards.
 
 ### Smoke test of 2.1.6 — the live store build (2026-12-13)
 
@@ -1098,6 +1439,7 @@ running instance first (`pkill -x MaxCandela`) to avoid two menu-bar icons.
 | `MAXCANDELA_FORCE_TEMP=43.5 swift run MaxCandela` | Fake the chassis thermometer → walk the ease/protect ladder without cooking the Mac |
 | `MAXCANDELA_FORCE_NO_HEADROOM=1 swift run MaxCandela` | Pretend no display has EDR headroom → preview the "no boost available" alert (what App Review saw on a MacBook Air) |
 | `MAXCANDELA_OPEN_MENU=1 swift run MaxCandela` | Opens the menu by itself 2 s after launch, so its layout can be captured without a click |
+| `MAXCANDELA_GOOGLE_CLIENT_ID=….apps.googleusercontent.com swift run MaxCandela` | Offer Gemini under AI Usage ▸ Link an Account in a debug run (a bare binary has no Info.plist to read `GoogleOAuthClientID` from) |
 | `MAXCANDELA_RC_API_KEY=appl_… swift run MaxCandela` | Turn RevenueCat on in a debug run. Off otherwise — dev launches must not count as customers, and a bare binary has no Info.plist to read the key from. SDK output goes to the unified log, not stderr: `log show --last 5m --predicate 'subsystem CONTAINS "revenuecat"'` |
 
 **The offer-code sheet is NOT ours to position** (measured 2026-07-28, installed
@@ -1276,8 +1618,8 @@ does disabling instantly restore it) is required before claiming it works.
       bullet in `/privacy` (it says no ad code loads), and add Google's
       certified consent message (AdSense → Privacy & messaging) for the
       EEA/UK — the site's own consent bar is not a certified CMP.
-- [ ] **RevenueCat rejected the store receipt — fixed in 2.1.7, verify after
-      release.** The live 2.1.6 logged "There was an unknown backend error.
+- [ ] **RevenueCat rejected the store receipt — fixed in 2.1.7, which never
+      shipped; the fix reaches users in 2.1.9 — verify after that release.** The live 2.1.6 logged "There was an unknown backend error.
       Rejecting receipt. (7934)" 39 times in a day on the dev Mac (a
       Lifetime purchase), and RevenueCat holds no purchase for any of its 12
       customers. **Cause:** 7934 is `oldReplayedReceipt` (named in SDK
@@ -1290,7 +1632,7 @@ does disabling instantly restore it) is required before claiming it works.
       credentials", and the RevenueCat app's bundle ID matches. Also fixed
       the same day, dashboard-side: the "Error fetching offerings" every 30
       min was an empty Offerings list; a `default` offering now holds the
-      Lifetime and Monthly packages. **After 2.1.7 is installed from the
+      Lifetime and Monthly packages. **After 2.1.9 is installed from the
       store:** `log show --last 1h --predicate 'process == "MaxCandela" AND
       eventMessage CONTAINS "7934"'` should go quiet, and the dev Mac's
       customer (`46E8…`) should show the Lifetime purchase. Optional, more
@@ -1580,10 +1922,10 @@ does disabling instantly restore it) is required before claiming it works.
       trial/pricing in the App Description (2.3.2), and add the standard Apple
       EULA link to the description (3.1.2(c)). Checklist + reply text in
       `docs/app-review-reply.md`.
-- [x] Support address is `hello+maxcandela@nelera.net` (`SUPPORT_EMAIL` in
-      `apps/web/app/support/page.tsx`; the `+` is percent-encoded in the
-      mailto). The app links the support *page*, not a mailto, so the address
-      can change without an app update. Verify the alias actually delivers.
+- [x] Support address is `maxcandela@nelera.net` (`SUPPORT_EMAIL` in
+      `apps/web/app/support/page.tsx`; no "hello+" since 2026-12-18). The app
+      links the support *page*, not a mailto, so the address can change without
+      an app update.
 - [x] Need to update the image in our web
 - [x] Need to update the image in the app
 - [x] Real App Store badge asset + store URL on the web page — live, not
@@ -1601,12 +1943,57 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [ ] **2.1.7 (27)** — current source version, set 2026-12-13: Search
+- [ ] **2.1.10 (30)** — current source version, archived
+      (`build/MaxCandela-2.1.10-30.xcarchive`) and uploaded to App Store
+      Connect 2026-12-18 19:51 KST ("Upload succeeded", processing; not seen
+      in App Store Connect afterwards, the browser session had expired), **not
+      attached to a version yet**: 2.1.9 (29) is still the build in review. It has the 17 app
+      fixes of 2026-12-18 (AI Usage crashes on a damaged log timestamp or a
+      non-finite number; clipboard history and shelf overwritten when Pro
+      lapses; Extra Dock placement). To ship it: remove V2.1.9+29 from review,
+      attach build 2.1.10 (30), rename the version V2.1.10+30, paste the three
+      texts again, submit (Daniel wants to look before it is submitted).
+      **A wrongly numbered 2.1.9 (30) with the same code is also in App Store
+      Connect, uploaded 2026-12-18 morning: never attach it** (Daniel: the
+      version follows the build, 30 is 2.1.10). Checked on a
+      debug copy: every menu opens, the Extra Dock keeps its place over three
+      restarts; AI Usage with real accounts was not.
+- [ ] **2.1.9 (29)** — in review: AI Usage (free) and Extra
+      Dock (Pro). **It was 2.1.8 until 2026-12-14**: 2.1.8 (28) was
+      archived and **uploaded 2026-12-14** with AI Usage only
+      (`apps/macos/build/MaxCandela-2.1.8.xcarchive`); Claude's key link,
+      the per-provider link guides and Extra Dock came after it. Apple
+      refuses a second 2.1.8 (28), so Daniel moved the release to
+      **2.1.9 (29)** (archive `build/MaxCandela-2.1.9-29.xcarchive`). Build
+      28 stays in App Store Connect unused; a 2.1.8 (29) archive made the
+      same evening was never uploaded and was discarded. **In App Store
+      Connect (2026-12-14 evening):** Daniel pulled 2.1.7 from review
+      ("Developer Rejected"); Claude then turned that version record into
+      **V2.1.9+29** (Prepare for Submission), attached build 2.1.9 (29)
+      and replaced the screenshots with the seven new ones, then pasted the
+      promotional text, description, What's New and App Review notes from
+      `docs/app-store-listing.md` and saved them (checked by hash after a
+      reload; keywords unchanged). The review notes there had been the
+      1.0.x-era text, ending in a stray draft remark ("That last paragraph
+      matters…"). **Daniel submitted it the same evening — Waiting for
+      Review.** 2.1.7 never shipped, so its fixes (Search Tools, the
+      RevenueCat 7934 fix, the App Volume naming) reach users in 2.1.9.
+      Listing text is in `docs/app-store-listing.md`;
+      its "Before submitting" list has what is still open (no real-key
+      check yet). The site and og.png were moved to 29/15 before approval
+      (Daniel, 2026-12-14, after submitting 2.1.9: "ok deploy"); the menu capture is 278×1018, `.menu-shot` margin −455 px. The seven store screenshots were re-made on
+      2026-12-14. Name the version `V2.1.9+29` (Daniel's naming).
+- [ ] **2.1.7 (27)** — set 2026-12-13: Search
       Tools, the widened rating prompt, the App Volume naming fix, the
       welcome popover's new text (it offered Window Snapping, which no App
       Store build shows; it now points at Search Tools). Pro tools run and
       screenshots re-shot 2026-12-14 (see "Smoke test of 2.1.6"). In App Store
-      Connect **type the version as `2.1.7`** — not "V 2.1.7+27". Listing:
+      Connect it was named "V2.1.7+27".
+      **Submitted 2026-12-14 — Waiting for Review**; it went in as
+      "V2.1.7+27" and Claude changed the field to `2.1.7` the same day —
+      against Daniel's naming, which he confirmed later that day (see the
+      gotcha). It does **not** contain AI Usage
+      (archived before it existed). Listing:
       `docs/app-store-listing.md` (What's New written), plus the six
       localizations in `docs/app-store-listing-localized.md`, which can go in
       with this version once a fluent reader has checked them.
@@ -1666,13 +2053,13 @@ does disabling instantly restore it) is required before claiming it works.
       reports (checked 2026-09-03) and what the store lists as ready.
       Bump the *build* number for every upload; Apple only
       requires increasing values, so the skipped 1.1.0–1.1.4 are harmless.
-      Version numbering state, as of 2026-12-13 (several different things,
+      Version numbering state, as of 2026-12-18 (several different things,
       easy to confuse — check them all before assuming a fix is missing):
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.7 (27) | 2026-12-13 — not archived yet |
-  | App Store Connect | 2.1.6 (26) "Ready for Distribution" | shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | This repo | 2.1.10 (30) | 2026-12-18 — archived and uploaded 19:51 KST (upload accepted; processing not confirmed), not attached to a version yet; a wrongly numbered 2.1.9 (30) with the same code is also there, unused; build 2.1.9 (29) is the one in review and lacks the 2026-12-18 fixes; 2.1.8 (28) predates the link guides and Extra Dock |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.9+29 "Waiting for Review" (submitted 2026-12-14) with build 2.1.9 (29) (the 2.1.7 record, pulled from review 2026-12-14); builds 27 and 28 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-13 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release |
 
@@ -1982,9 +2369,10 @@ Keep this list current as work lands.
 
 ## Gotchas
 
-- **The App Store Connect version field is shown to customers verbatim.**
-  2.1.6 went live as "V 2.1.6+26" because that is what was typed there. Type
-  the plain `CFBundleShortVersionString` ("2.1.7").
+- **The App Store Connect version field is Daniel's to name: "V<version>+<build>"**
+  ("V2.1.9+29"), shown to customers verbatim ("V 2.1.6+26"). That is on
+  purpose (Daniel, 2026-12-14: "that's what this build should be called") —
+  do not "correct" it to the plain `CFBundleShortVersionString`.
 
 - **`defaults write com.maxcandela.MaxCandela …` edits the *store* app's
   sandbox container**, not the plist an unsandboxed dev build reads: the
@@ -2018,12 +2406,28 @@ Keep this list current as work lands.
   brackets its ticker around `performClick`, which blocks for exactly as long
   as the menu is on screen. While that ticker runs, `refresh()` is a hot path —
   don't insert/remove menu items or rebuild images in it unless they changed.
+- **A tracking area whose owner is not an NSView/NSResponder** gets plain
+  AppKit selectors (`mouseEntered:`), but a bare `@objc func
+  mouseEntered(with:)` on an NSObject exports `mouseEnteredWith:` — the
+  first hover crashes the app with "unrecognized selector". Write
+  `@objc(mouseEntered:)` (and `mouseExited:`, `mouseMoved:`). It shipped to
+  the test copy once, in the Extra Dock's grab handle (2026-12-14).
 - Gamma changes must never be applied as hard table swaps in a loop — each
   swap reads as screen flicker. Fade via the 30 Hz animator; likewise debounce
   `didChangeScreenParametersNotification` (our own EDR engagement fires it).
 - `NSWindow`'s `screen:` initializer variant traps in Swift subclasses on
   newer macOS ("unimplemented initializer") — call the base designated
   `init(contentRect:styleMask:backing:defer:)` with global coordinates instead.
+- **`apps/web/public/sw.js` is a kill switch — do not delete it as unused.**
+  maxcandela.com was a GoDaddy Website Builder page before GitHub Pages, and
+  it registered a Workbox worker at `/sw.js` that browsers kept. While that
+  URL was a 404 the worker never updated and served this site's images from
+  its own cache: on 2026-12-14 Daniel's Chrome showed the 2026-11-21 menu
+  capture after the 29-tools deploy. Ours replaces it, clears its caches and
+  unregisters (deployed `1483fa6`; reproduced and checked on localhost with a
+  stand-in worker — the first visit after it still shows the old file, the
+  next is clean). Nothing on the site registers a worker; keep it that way,
+  or the two would fight over the same URL.
 - Hydration-mismatch warnings citing `data-*` attributes on `<html>`/`<body>`
   are browser extensions (Grammarly etc.), not bugs — both elements carry
   `suppressHydrationWarning` in the root layout.

@@ -20,6 +20,10 @@ final class ToolsTests: XCTestCase {
         // Natural order: 2 before 10, the way Finder sorts.
         XCTAssertEqual(TextTransform.sortLines.apply(to: "item 10\nitem 2\nitem 1"), "item 1\nitem 2\nitem 10")
         XCTAssertEqual(TextTransform.removeDuplicateLines.apply(to: "a\nb\na\nc\nb"), "a\nb\nc")
+        // Windows line endings are line ends too, and stay as they were.
+        XCTAssertEqual(TextTransform.trim.apply(to: "  a  \r\n  b  \r\n"), "a\r\nb")
+        XCTAssertEqual(TextTransform.sortLines.apply(to: "c\r\na\r\nb"), "a\r\nb\r\nc")
+        XCTAssertEqual(TextTransform.removeDuplicateLines.apply(to: "b\r\na\r\nb"), "b\r\na")
     }
 
     func testURLToolsRoundTrip() {
@@ -270,6 +274,23 @@ final class ToolsTests: XCTestCase {
         XCTAssertTrue(history.entries.contains("clip 0"))
     }
 
+    func testASavedHistoryJoinsWhatWasCopiedMeanwhile() {
+        var saved = ClipboardHistory()
+        for index in 0..<20 { saved.add("old \(index)", capacity: ClipboardHistory.proCapacity) }
+        saved.togglePin("old 3")
+        var history = ClipboardHistory()
+        history.add("old 5")
+        history.add("new")
+        history.restore(saved, capacity: ClipboardHistory.proCapacity)
+        XCTAssertEqual(history.entries.count, 21)
+        XCTAssertEqual(Array(history.entries.prefix(3)), ["new", "old 5", "old 19"])
+        XCTAssertTrue(history.isPinned("old 3"))
+        // Into an empty history it is simply the saved one.
+        var empty = ClipboardHistory()
+        empty.restore(saved, capacity: ClipboardHistory.proCapacity)
+        XCTAssertEqual(empty, saved)
+    }
+
     func testHistoryRoundTripsThroughItsSavedForm() throws {
         var history = ClipboardHistory()
         history.add("a")
@@ -385,6 +406,20 @@ final class ToolsTests: XCTestCase {
         XCTAssertEqual(CalendarTool.relativeText(minutes: -5), "now")
         XCTAssertEqual(CalendarTool.relativeText(minutes: 12), "in 12 min")
         XCTAssertEqual(CalendarTool.relativeText(minutes: 125), "in 2 h 05 min")
+    }
+
+    func testNextMeetingNamesTheRightDay() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        calendar.locale = Locale(identifier: "en_US")
+        func at(_ day: Int, _ hour: Int) throws -> Date {
+            try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)))
+        }
+        let mondayEvening = try at(14, 22)
+        XCTAssertEqual(CalendarTool.dayPrefix(for: try at(14, 23), now: mondayEvening, calendar: calendar), "")
+        XCTAssertEqual(CalendarTool.dayPrefix(for: try at(15, 9), now: mondayEvening, calendar: calendar), "Tomorrow ")
+        // 35 hours ahead is Wednesday, not tomorrow.
+        XCTAssertEqual(CalendarTool.dayPrefix(for: try at(16, 9), now: mondayEvening, calendar: calendar), "Wed ")
     }
 
     // MARK: - Hide menu bar icons + sound

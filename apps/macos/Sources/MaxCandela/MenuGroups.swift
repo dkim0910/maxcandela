@@ -46,9 +46,9 @@ enum MenuGroup: CaseIterable {
             return .clipboard
         case "ScreenshotTool", "ScreenTextTool", "ColorPickerTool":
             return .screen
-        case "DesktopTool", "WindowDimmerTool", "MenuBarHiderTool", "WindowSnapTool":
+        case "DesktopTool", "WindowDimmerTool", "MenuBarHiderTool", "WindowSnapTool", "ExtraDockTool":
             return .windows
-        case "AudioTool", "AppVolumeTool", "BluetoothTool", "SystemTool", "ShortcutsTool":
+        case "AudioTool", "AppVolumeTool", "BluetoothTool", "SystemTool", "AIUsageTool", "ShortcutsTool":
             return .devices
         default:
             return nil
@@ -73,7 +73,7 @@ enum MenuLayout: String, CaseIterable {
     var toolTip: String {
         switch self {
         case .grouped: return "Tools sit in five short groups, so the menu fits on any Mac screen."
-        case .flat: return "Every tool in one long list, one click away. On a 14-inch or smaller screen the menu scrolls."
+        case .flat: return "Every tool in one long list, one click away. It is taller than most Mac screens, so the menu scrolls."
         }
     }
 

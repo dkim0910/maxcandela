@@ -40,19 +40,15 @@ enum TextTransform: CaseIterable {
         case .lowercase: return text.lowercased()
         case .titleCase: return text.capitalized
         case .trim:
-            return text.split(separator: "\n", omittingEmptySubsequences: false)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .joined(separator: "\n")
+            return Self.mapLines(of: text) { $0.map { $0.trimmingCharacters(in: .whitespaces) } }
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         case .sortLines:
-            return text.components(separatedBy: "\n")
-                .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-                .joined(separator: "\n")
+            return Self.mapLines(of: text) {
+                $0.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            }
         case .removeDuplicateLines:
             var seen = Set<String>()
-            return text.components(separatedBy: "\n")
-                .filter { seen.insert($0).inserted }
-                .joined(separator: "\n")
+            return Self.mapLines(of: text) { $0.filter { seen.insert($0).inserted } }
         case .urlEncode:
             // Everything but RFC 3986 unreserved characters — the form that is
             // safe to drop into a query value.
@@ -93,6 +89,15 @@ enum TextTransform: CaseIterable {
         }
     }
 
+    /// Runs `change` on the lines and puts them back with the line ending they
+    /// came with. Windows text ends its lines in "\r\n", which Swift treats as
+    /// one character: split on "\n" alone, such text is a single line.
+    private static func mapLines(of text: String, _ change: ([String]) -> [String]) -> String {
+        let unified = text.replacingOccurrences(of: "\r\n", with: "\n")
+        let ending = unified == text ? "\n" : "\r\n"
+        return change(unified.components(separatedBy: "\n")).joined(separator: ending)
+    }
+
     private static func reserialise(_ text: String, options: JSONSerialization.WritingOptions) -> String? {
         guard let object = try? JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed]),
               let data = try? JSONSerialization.data(withJSONObject: object,
@@ -118,6 +123,15 @@ struct ClipboardHistory: Codable, Equatable {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         entries.removeAll { $0 == text }
         entries.insert(text, at: 0)
+        trim(to: capacity)
+    }
+
+    /// Brings a saved list back underneath what is already here: newer copies
+    /// stay on top, nothing is listed twice, pins from both are kept.
+    mutating func restore(_ saved: ClipboardHistory, capacity: Int) {
+        let present = Set(entries)
+        entries += saved.entries.filter { !present.contains($0) }
+        pinned.formUnion(saved.pinned)
         trim(to: capacity)
     }
 

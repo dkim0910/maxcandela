@@ -20,7 +20,7 @@
 	     Bluetooth permission prompt (NSBluetoothAlwaysUsageDescription). -->
 	<key>com.apple.security.device.bluetooth</key>
 	<true/>
-	<!-- User-selected files, one key for two tools (Xcode treats read-only
+	<!-- User-selected files, one key for three tools (Xcode treats read-only
 	     and read-write as one setting; read-write includes read):
 	     - File Shelf (FileShelfTool): security-scoped bookmarks so files
 	       dropped on the shelf are still reachable after a relaunch. Apple
@@ -31,6 +31,9 @@
 	       they pick in an open panel.
 	     - Screenshot (ScreenshotEditor): Save… writes the PNG to the file
 	       the user picks in the save panel, and nowhere else.
+	     - AI Usage (ClaudeCodeUsage): the user picks Claude Code's .claude
+	       folder in an open panel; a read-only security-scoped bookmark lets
+	       the app re-read its logs after a relaunch. Nothing is written there.
 	     There is deliberately no files.downloads.read-write: App Review
 	     rejected 2.1.4 (24) under Guideline 2.4.5(i) for the shelf saving
 	     to a pre-set ~/Downloads. Do not add it back. -->

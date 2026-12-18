@@ -26,7 +26,16 @@ struct Layer {
     let scale: CGFloat    // of its pixel size
     let centre: CGPoint   // on the canvas, origin bottom-left
     var alpha: CGFloat = 1
+    /// Capture pixels, from the bottom, that fade into the background.
+    var fadeBottom: CGFloat = 0
 }
+
+// The flat menu outgrew the screen with the 2026-12 tools (1,018 pt on a 16"
+// MacBook Pro), so macOS scrolls it: a half-cut Legal row and a scroll arrow
+// end the capture. Everything below App Volume fades out instead, as on the
+// site's hero. Re-tune if the rows above App Volume change: 420 px is the
+// capture's bottom margin plus the MaxCandela Pro, Options and Legal rows.
+let mainFade: CGFloat = 420
 
 struct Shot {
     let name: String
@@ -38,20 +47,20 @@ struct Shot {
 // The full menu, dimmed, stands behind an open submenu to show where it lives.
 // Kept clear of the submenu beside it: each capture is a rectangle of backdrop
 // around its menu, and where two overlap the front one would cut a visible
-// notch out of the one behind. The menu is 973 pt since the 2026-11 tools, so
-// it is scaled to fit the canvas height.
-let menuBehind = Layer(file: "main", scale: 0.8, centre: CGPoint(x: 1640, y: 900), alpha: 0.38)
+// notch out of the one behind. The menu is 1,018 pt since the 2026-12 tools,
+// so it is scaled to fit the canvas height.
+let menuBehind = Layer(file: "main", scale: 0.8, centre: CGPoint(x: 1640, y: 900), alpha: 0.38, fadeBottom: mainFade)
 
 // Layers draw in order, so where two captures' backdrop margins meet, the one
 // drawn last must not cover the other's menu — positions below are worked out
 // from the capture sizes (points + 88, ×2 pixels) so none does.
 let shots: [Shot] = [
     Shot(name: "1-toolbox",
-         headline: "27 Mac tools.\nOne menu-bar icon.",
+         headline: "29 Mac tools.\nOne menu-bar icon.",
          // No "free", no prices, no "trial" in any caption: App Review rejected
          // 2.1.4 (24) under Guideline 2.3.7 for "14 are free." here (2026-11-25).
-         body: "Timers, a calendar, clipboard tools and more. Pro adds screenshots with markup, a file shelf, per-app volume and an XDR brightness boost.",
-         layers: [Layer(file: "main", scale: 0.82, centre: CGPoint(x: 2200, y: 900))]),
+         body: "Timers, a calendar, clipboard tools, AI usage and more. Pro adds screenshots with markup, an extra Dock, per-app volume and an XDR brightness boost.",
+         layers: [Layer(file: "main", scale: 0.78, centre: CGPoint(x: 2200, y: 870), fadeBottom: mainFade)]),
     Shot(name: "2-calendar",
          headline: "Your month,\nin the menu bar.",
          body: "A calendar a click away, with week numbers if you want them. Pro adds your events and a one-click Join.",
@@ -79,6 +88,14 @@ let shots: [Shot] = [
          layers: [menuBehind,
                   Layer(file: "GeneratorTool", scale: 1.5, centre: CGPoint(x: 2420, y: 1160)),
                   Layer(file: "WorldClockTool", scale: 1.5, centre: CGPoint(x: 2420, y: 600))]),
+    // One capture holds the Extra Dock menu and, under it, the dock itself
+    // (screenshot mode raises the dock to the menus' level). Its apps are
+    // Apple's own, set in ExtraDockTool.presentForScreenshot — never the
+    // apps open on the Mac that made the picture.
+    Shot(name: "7-extra-dock",
+         headline: "A second Dock,\nwhere you want it.",
+         body: "Keep apps, folders, files and websites one click away. Put it on any screen, or let it hide at the edge until you point there.",
+         layers: [Layer(file: "ExtraDockTool", scale: 1.0, centre: CGPoint(x: 2110, y: 860))]),
 ]
 
 func capture(_ name: String) -> NSBitmapImageRep? {
@@ -122,9 +139,15 @@ for shot in shots {
             break
         }
         let size = NSSize(width: CGFloat(image.pixelsWide) * layer.scale, height: CGFloat(image.pixelsHigh) * layer.scale)
-        image.draw(in: NSRect(x: layer.centre.x - size.width / 2, y: layer.centre.y - size.height / 2,
-                              width: size.width, height: size.height),
-                   from: .zero, operation: .sourceOver, fraction: layer.alpha, respectFlipped: false, hints: nil)
+        let frame = NSRect(x: layer.centre.x - size.width / 2, y: layer.centre.y - size.height / 2,
+                           width: size.width, height: size.height)
+        image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: layer.alpha, respectFlipped: false, hints: nil)
+        if layer.fadeBottom > 0 {
+            // Opaque over the lowest third (the scroll arrow), clear at the top.
+            let fade = NSRect(x: frame.minX, y: frame.minY, width: frame.width, height: layer.fadeBottom * layer.scale)
+            NSGradient(colors: [background, background, background.withAlphaComponent(0)],
+                       atLocations: [0, 0.38, 1], colorSpace: .sRGB)?.draw(in: fade, angle: 90)
+        }
     }
 
     let left: CGFloat = 190
