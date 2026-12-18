@@ -78,7 +78,11 @@ final class ExtraDockTests: XCTestCase {
         XCTAssertEqual(DockGeometry.size(pinned: 2, open: 1, icon: icon, vertical: true), CGSize(width: 60, height: 167))
         // No divider without both kinds.
         XCTAssertEqual(DockGeometry.itemOffsets(pinned: 0, open: 2, icon: icon), [8, 58])
-        XCTAssertEqual(DockGeometry.size(pinned: 3, open: 0, icon: icon, vertical: false).width, 8 + 3 * 44 + 2 * 6 + 8)
+        // Padding, three icons, two gaps, padding. Typed and summed on its own line:
+        // as one literal expression inside XCTAssertEqual, CI's compiler gave up
+        // type-checking it ("unable to type-check this expression in reasonable time").
+        let threePinned: CGFloat = 8 + 3 * icon + 2 * 6 + 8
+        XCTAssertEqual(DockGeometry.size(pinned: 3, open: 0, icon: icon, vertical: false).width, threePinned)
         // Empty: long enough for the hint, and never upright.
         XCTAssertEqual(DockGeometry.size(pinned: 0, open: 0, icon: icon, vertical: true),
                        CGSize(width: DockGeometry.emptyLength, height: 60))
