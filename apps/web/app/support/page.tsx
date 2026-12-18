@@ -195,7 +195,7 @@ export default function SupportPage() {
 
       <h3>How do I disconnect an account from AI Usage?</h3>
       <p>
-        AI Usage arrives in MaxCandela 2.1.9. Open the account under AI Usage
+        AI Usage arrives in MaxCandela 2.1.10. Open the account under AI Usage
         and choose <em>Unlink</em>. For a key you pasted (OpenAI, Claude API,
         OpenRouter, DeepSeek, Kimi or Ollama Cloud), Unlink deletes the key
         from your Mac’s Keychain, but the key keeps working at that service
@@ -211,7 +211,7 @@ export default function SupportPage() {
 
       <h3>How do I add to, remove from or hide the Extra Dock?</h3>
       <p>
-        The Extra Dock (Pro) arrives in MaxCandela 2.1.9. It holds apps,
+        The Extra Dock (Pro) arrives in MaxCandela 2.1.10. It holds apps,
         folders, files and websites. To add one, drag it onto the dock: an app,
         folder or file from Finder, or a link from your browser. You can also
         right-click the dock and choose <em>Add App…</em>, <em>Add Folder or
