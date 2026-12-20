@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       path="/privacy/"
       title="Privacy Policy"
       crumb="Privacy"
-      updated="December 18, 2026"
+      updated="December 20, 2026"
     >
       <p>
         MaxCandela is built to collect as little as possible. <strong>The Mac
@@ -107,8 +107,17 @@ export default function PrivacyPage() {
           <em>Ollama on This Mac</em> talks only to Ollama running on your Mac
           and needs no key. <em>Claude Code on This Mac</em> reads Claude
           Code’s own log files in the folder you choose (normally .claude in
-          your home folder), on your Mac only, and never changes them. The
-          figures are kept in memory and shown in the menu. Neither your keys,
+          your home folder), on your Mac only, and never changes them.
+          MaxCandela writes in that folder only if you turn on{' '}
+          <em>Show Plan Limits</em> for a Claude plan: it saves a small script
+          there and sets it as Claude Code’s status line in Claude Code’s
+          settings file, leaving a status line you already have alone. Claude
+          Code then keeps your plan’s 5-hour and weekly limit figures in a
+          file beside the script, which MaxCandela reads.{' '}
+          <em>Turn Off Plan Limits</em> removes the script, the setting and
+          that file. Your figures are shown in the menu and, so that the AI
+          Usage widget can show them, the latest ones are kept in a file on
+          your Mac. Neither your keys,
           those logs nor your figures are ever sent to us or to anyone else.{' '}
           <em>Unlink</em> deletes the key from your Mac; the key itself keeps
           working at that service until you delete it there.</li>
@@ -153,6 +162,13 @@ export default function PrivacyPage() {
           screen-saver events. It does not watch your keyboard or mouse.</li>
         <li>Hide Desktop Icons draws a copy of your wallpaper from its file,
           or a plain colour; it does not capture the screen.</li>
+        <li>Widgets show what the menu shows: your countdowns, the cities you
+          chose for World Clock, which switches are on and your AI Usage
+          figures. So that its widgets can show them, MaxCandela keeps these
+          in small files on your Mac, in storage shared only by the app and
+          its own widgets. The System widget reads CPU, memory, disk and
+          battery on your Mac itself, and a click on a widget’s button goes
+          to the app on your Mac. None of it is sent anywhere.</li>
         <li>Stores its settings (whether the boost is enabled, trial start
           date, your options, recently picked colours) only on your Mac.</li>
       </ul>
