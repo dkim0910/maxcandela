@@ -2525,9 +2525,9 @@ does disabling instantly restore it) is required before claiming it works.
       after a reload). The description in the record is still 2.1.10's.
       **`/privacy` was brought up to date and deployed that day** (plan
       limits writing in the .claude folder; widget figures kept in files on
-      the Mac; dated December 20, 2026). **`/support` still says AI Usage
-      and the Extra Dock "arrive in MaxCandela 2.1.10"** (twice): 2.1.10
-      never shipped, so that should read 2.1.11. Read
+      the Mac; dated December 20, 2026). `/support` said AI Usage and the Extra Dock "arrive in MaxCandela
+      2.1.10" (twice); 2.1.10 never shipped, so both read 2.1.11 since the
+      same day (deployed). Read
       back from the archive: app, widget and archive record all 2.1.11
       (31); universal; team YU66583SCF, both signatures valid, Apple
       Development as every archive before it (the export re-signs); the
