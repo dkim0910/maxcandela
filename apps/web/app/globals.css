@@ -1242,6 +1242,18 @@ h2 {
   width: 26%;
 }
 
+/* MaxCandela's own column (comparison pages) or row (/how-it-works/) is the
+   one to read first: full-strength text beside the other app's grey, and an
+   amber column heading. Colour only — no fill, no border. */
+.legal td.ours,
+.legal tr.ours td {
+  color: var(--text);
+}
+
+.legal thead th.ours {
+  color: var(--accent);
+}
+
 /* On a phone the 520px floor pushed the BetterDisplay column off screen
    behind a sideways swipe nobody would think to make (checked at 390px,
    2026-11-22). Let the three columns share the width instead; the wrapper

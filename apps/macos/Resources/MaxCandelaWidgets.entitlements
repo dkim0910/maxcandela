@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The widget extension (WidgetExtension/). An app extension must be
+	     sandboxed. It gets nothing else of the app's: no network, no files,
+	     no calendar, no Bluetooth, no audio. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The one place the app and its widgets can both open: the app
+	     leaves small files there (WidgetFeed) that the widgets read. See
+	     the same key in MaxCandela.entitlements. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>YU66583SCF.com.maxcandela.MaxCandela</string>
+	</array>
+</dict>
+</plist>

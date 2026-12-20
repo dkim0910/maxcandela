@@ -122,10 +122,17 @@ enum ShelfBookmark {
     /// plain bookmark, which is what an unsandboxed process (`swift run`,
     /// the tests) gets; in the sandbox that one would resolve but not grant
     /// access, and `ShelfLibrary.load` then drops the entry quietly.
-    static func make(for url: URL) -> Data? {
-        if let data = try? url.bookmarkData(options: [.withSecurityScope, .securityScopeAllowOnlyReadAccess],
-                                            includingResourceValuesForKeys: nil, relativeTo: nil) {
-            return data
+    ///
+    /// `readOnly: false` asks for a read-write scope first — used only for
+    /// Claude Code's folder, where turning plan limits on writes the status
+    /// line — and settles for read-only when that is all the app holds.
+    static func make(for url: URL, readOnly: Bool = true) -> Data? {
+        var scopes: [URL.BookmarkCreationOptions] = [[.withSecurityScope, .securityScopeAllowOnlyReadAccess]]
+        if !readOnly { scopes.insert([.withSecurityScope], at: 0) }
+        for options in scopes {
+            if let data = try? url.bookmarkData(options: options, includingResourceValuesForKeys: nil, relativeTo: nil) {
+                return data
+            }
         }
         NSLog("MaxCandela: shelf could not make a security-scoped bookmark for %@; it will not survive a relaunch", url.lastPathComponent)
         return try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)

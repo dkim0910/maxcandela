@@ -130,6 +130,9 @@ final class MenuBarController {
 
     /// Last observed license state; refreshed on launch and every menu open.
     private var licenseState: StoreManager.LicenseState = .trial(daysRemaining: StoreManager.shared.trialDaysRemaining)
+    /// False until the App Store has answered once in this launch. Until
+    /// then `licenseState` is a placeholder and ProGate refuses everyone.
+    private var licenceChecked = false
 
     init(brightness: BrightnessController) {
         self.brightness = brightness
@@ -173,6 +176,7 @@ final class MenuBarController {
         refreshLicense()
         startLicenseWatch()
         watchMenuActions()
+        installWidgetSwitches()
         #if DEBUG
         // MAXCANDELA_OPEN_MENU=1 opens the menu by itself shortly after
         // launch, so its layout can be screenshotted without a click.
@@ -314,6 +318,7 @@ final class MenuBarController {
             value: (1.0 - Double(brightness.extraDim)) / dimRange
         ) { [weak self] value in
             self?.brightness.setExtraDim(CGFloat(1.0 - value * dimRange))
+            WidgetSwitchBoard.shared.noteChange()
         }
         let dimItem = NSMenuItem()
         dimItem.view = dimSlider
@@ -572,6 +577,9 @@ final class MenuBarController {
             currentStatusSymbol = symbol
         }
         boostItem.state = brightness.isEnabled ? .on : .off
+        // Boost, licence and battery changes all pass through here; the
+        // board writes only when a tile differs.
+        WidgetSwitchBoard.shared.noteChange()
         // Filled sun while boosting. Only on a change — this is the 5 Hz path.
         let boostSymbol = brightness.isEnabled ? "sun.max.fill" : "sun.max"
         if boostSymbol != currentBoostSymbol {
@@ -761,7 +769,11 @@ final class MenuBarController {
 
     /// Called at quit: let every tool release what it holds.
     func shutdown() {
+        // Before the tools stop: their switches going off one by one as the
+        // app quits is not news, the feed says "not running" once.
+        WidgetSwitchBoard.shared.shutdown()
         tools.forEach { $0.shutdown() }
+        WidgetFeed.shared.shutdown()
     }
 
     /// External license changes (renewal, refund, purchase on another Mac).
@@ -798,6 +810,7 @@ final class MenuBarController {
     private func refreshLicense() {
         Task { @MainActor in
             licenseState = await store.currentState()
+            licenceChecked = true
             ConversionTracker.update(licenseState: licenseState)
             enforceLicense()
             await store.loadProducts()
@@ -985,7 +998,163 @@ final class MenuBarController {
         rebuildScheduleMenu()
         rebuildAppsMenu()
         tools.forEach { $0.menuWillOpen() }
+        WidgetFeed.shared.checkPlacement()
         refresh()
+    }
+
+    // MARK: - The Switches widget
+
+    /// Hands `WidgetSwitchBoard` every switch the widget can show: what it
+    /// is now, and how to throw it. A press on the widget is a click by the
+    /// user, so it follows the menu's rules, dialogs included (the offer for
+    /// a Pro switch without Pro, the no-headroom explanation) — but the
+    /// widget gets its answer first.
+    private func installWidgetSwitches() {
+        typealias Entry = WidgetSwitchBoard.Entry
+        typealias Item = SwitchesWidgetData.Item
+        func tool<T>(_ type: T.Type) -> T? { tools.lazy.compactMap { $0 as? T }.first }
+        let offer: () -> Void = { ProGate.shared.requestUpgrade() }
+        // Locked only once the licence has been looked at: until then
+        // ProGate says no to everyone, and a lock that goes away a second
+        // after launch would be a lie to a paying user.
+        let locked: () -> Bool = { [unowned self] in licenceChecked && !ProGate.shared.isAllowed }
+        var entries: [Entry] = []
+
+        entries.append(Entry(id: .boost, item: { [unowned self] in
+            var note: String?
+            if !brightness.isEnabled, brightness.wantsPersistedBoost,
+               brightness.pausedForBattery || brightness.pausedForApp {
+                note = "Paused"
+            }
+            return Item(id: WidgetSwitch.boost.rawValue, isOn: brightness.isEnabled,
+                        locked: licenseState == .expired && !brightness.isEnabled, note: note)
+        }, set: { [unowned self] on in await setBoostFromWidget(on) }))
+
+        if let keepAwake = tool(KeepAwakeTool.self) {
+            entries.append(Entry(id: .keepAwake, item: {
+                let until = keepAwake.endDate.map { "until \(WidgetClock.moment($0, from: Date()))" }
+                return Item(id: WidgetSwitch.keepAwake.rawValue, isOn: keepAwake.isActive, note: until)
+            }, set: { on in
+                keepAwake.setActive(on)
+                return nil
+            }))
+        }
+
+        let dimRange = 1.0 - Double(GammaController.minimumDim)
+        entries.append(Entry(id: .extraDim, item: { [unowned self] in
+            let level = Double(brightness.extraDim)
+            let on = ExtraDimSwitch.isOn(level)
+            return Item(id: WidgetSwitch.extraDim.rawValue, isOn: on,
+                        note: on ? SliderMenuItemView.percent((1.0 - level) / dimRange) : nil)
+        }, set: { [unowned self] on in
+            let level = Double(brightness.extraDim)
+            let key = "com.maxcandela.extraDim.switchLevel"
+            if on, !ExtraDimSwitch.isOn(level) {
+                let remembered = UserDefaults.standard.object(forKey: key) as? Double
+                brightness.setExtraDim(CGFloat(ExtraDimSwitch.levelWhenOn(remembered: remembered)))
+            } else if !on, ExtraDimSwitch.isOn(level) {
+                UserDefaults.standard.set(level, forKey: key)
+                brightness.setExtraDim(1.0)
+            }
+            dimSlider.show((1.0 - Double(brightness.extraDim)) / dimRange)
+            return nil
+        }))
+
+        if let desktop = tool(DesktopTool.self) {
+            entries.append(Entry(id: .desktopIcons, item: {
+                Item(id: WidgetSwitch.desktopIcons.rawValue, isOn: desktop.hidesIcons)
+            }, set: { on in
+                desktop.setHidesIcons(on)
+                return nil
+            }))
+        }
+
+        if let dimmer = tool(WindowDimmerTool.self) {
+            entries.append(Entry(id: .dimWindows, item: {
+                Item(id: WidgetSwitch.dimWindows.rawValue, isOn: dimmer.isRunning, locked: locked())
+            }, set: { [unowned self] on in
+                if on, !(await proIsAllowed()) { return offer }
+                dimmer.setRunning(on)
+                return nil
+            }))
+        }
+
+        if let dock = tool(ExtraDockTool.self) {
+            entries.append(Entry(id: .extraDock, item: {
+                Item(id: WidgetSwitch.extraDock.rawValue, isOn: dock.isShown, locked: locked())
+            }, set: { [unowned self] on in
+                if on, !(await proIsAllowed()) { return offer }
+                dock.setShown(on)
+                return on ? { dock.showHelpIfFirstUse() } : nil
+            }))
+        }
+
+        // The licence coming or going locks and unlocks tiles, and stops the
+        // Pro tools. Registered after theirs, so they have already acted.
+        ProGate.shared.observe { _ in WidgetSwitchBoard.shared.noteChange() }
+
+        // The other widgets' buttons. Each of these writes its widget's file
+        // before it comes back; the board answers next.
+        let timer = tool(TimerTool.self)
+        let focus = tool(FocusTool.self)
+        let usage = tool(AIUsageTool.self)
+        WidgetSwitchBoard.shared.install(entries) { action in
+            switch action {
+            case .startTimer(let minutes): timer?.start(minutes: minutes)
+            case .cancelTimer: timer?.cancelTimer()
+            case .startFocus(let cycle): focus?.start(cycle: cycle)
+            case .pauseFocus: focus?.setPaused(true)
+            case .resumeFocus: focus?.setPaused(false)
+            case .skipFocus: focus?.skipPhase()
+            case .stopFocus: focus?.stopSession()
+            case .refreshUsage: await usage?.refreshForWidget()
+            case .setSwitch: break
+            }
+            return nil
+        }
+    }
+
+    /// Pro, for a press that can arrive before the launch licence check has
+    /// finished: the widget starts the app and asks the moment it is up, and
+    /// ProGate says no to everyone until then.
+    @MainActor
+    private func proIsAllowed() async -> Bool {
+        if ProGate.shared.isAllowed { return true }
+        licenseState = await store.currentState()
+        licenceChecked = true
+        enforceLicense()
+        return ProGate.shared.isAllowed
+    }
+
+    /// The boost from the widget: the links' router (`BoostAutomation`), so
+    /// presses and links stay in the order they came, and then what a click
+    /// in the menu would have shown.
+    @MainActor
+    private func setBoostFromWidget(_ on: Bool) async -> (() -> Void)? {
+        let wasOn = brightness.isEnabled
+        switch await BoostAutomation.run(on ? .on : .off) {
+        case .needsPro:
+            return { [weak self] in self?.showPaywallAlert() }
+        case .noHeadroom:
+            return { [weak self] in self?.showNoHeadroomAlert() }
+        case .on:
+            guard !wasOn else { return nil }
+            return { [weak self] in
+                guard let self else { return }
+                showM5NoticeIfNeeded()
+                ReviewPrompt.boostWasSwitchedOn(license: licenseState)
+            }
+        case .off:
+            return nil
+        }
+    }
+
+    /// A click on one of our widgets (`maxcandela://widget/…`): open the
+    /// menu, which is where every tool a widget shows lives. Next run-loop
+    /// turn, so the link's own delivery has finished before the menu's
+    /// tracking loop takes the main thread.
+    func openMenuFromWidget() {
+        DispatchQueue.main.async { [weak self] in self?.showMenu() }
     }
 
     // MARK: - Search Tools

@@ -122,13 +122,21 @@ final class WindowDimmerTool: MenuTool {
 
     @objc private func toggle() {
         if isRunning {
+            setRunning(false)
+        } else {
+            ProGate.shared.run { setRunning(true) }
+        }
+    }
+
+    /// The menu row's two halves, also for the Switches widget. Switching on
+    /// without Pro does nothing: the caller shows the offer.
+    func setRunning(_ on: Bool) {
+        if !on {
             wanted = false
             stop()
-        } else {
-            ProGate.shared.run {
-                wanted = true
-                startIfWanted()
-            }
+        } else if ProGate.shared.isAllowed {
+            wanted = true
+            startIfWanted()
         }
         updateMenu()
     }
@@ -145,6 +153,7 @@ final class WindowDimmerTool: MenuTool {
     private func startIfWanted() {
         guard wanted, !isRunning, !isShutDown, ProGate.shared.isAllowed else { return }
         isRunning = true
+        WidgetSwitchBoard.shared.noteChange()
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didActivateApplicationNotification,
                      NSWorkspace.activeSpaceDidChangeNotification,
@@ -174,6 +183,7 @@ final class WindowDimmerTool: MenuTool {
         lastPlan = nil
         isRunning = false
         updateMenu()
+        WidgetSwitchBoard.shared.noteChange()
     }
 
     private func somethingChanged() {

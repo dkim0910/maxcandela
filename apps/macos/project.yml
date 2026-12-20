@@ -19,8 +19,8 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "2.1.10" 
-    CURRENT_PROJECT_VERSION: "30" 
+    MARKETING_VERSION: "2.1.11" 
+    CURRENT_PROJECT_VERSION: "31" 
     DEVELOPMENT_TEAM: YU66583SCF          # your Apple Developer team
     SWIFT_VERSION: "5.9"
 
@@ -34,6 +34,9 @@ targets:
     dependencies:
       - package: RevenueCat
         product: RevenueCat
+      # The widget extension; Xcode builds it first and copies it into the
+      # app's PlugIns folder.
+      - target: MaxCandelaWidgets
     settings:
       base:
         PRODUCT_NAME: MaxCandela
@@ -50,8 +53,18 @@ targets:
       # repo-root .env (gitignored) into the built app's Info.plist, before
       # code signing. Missing .env / missing value ⇒ that integration stays
       # off. Keeps the secret out of the repo, same as the CLI bundler.
+      #
+      # The built Info.plist is declared as an input so that Xcode runs this
+      # AFTER it has written that file. Without it the order is Xcode's to
+      # choose: on 2026-12-20, in a build that followed a version change
+      # (Info.plist edited, so written again), the script ran first, the
+      # plist was written over it, and the app came out with an empty
+      # GAApiSecret, i.e. with analytics silently off. Every archive up to
+      # 2.1.10 (30) has the secret; none was built that way.
       - name: Inject analytics keys from .env
         basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
         script: |
           ENV_FILE="$SRCROOT/../../.env"
           [ -f "$ENV_FILE" ] || { echo "no .env — skipping analytics keys"; exit 0; }
@@ -65,3 +78,30 @@ targets:
           }
           inject GAApiSecret "${GA_API_SECRET:-}"
           inject RCPublicAPIKey "${RC_PUBLIC_API_KEY:-}"
+
+  # The desktop / Notification Center widgets (AI Usage, Timer & Focus, World
+  # Clock, System). An app extension, which SwiftPM cannot build: this target
+  # exists only here, and `swift build` / `swift test` never see
+  # WidgetExtension/. What the widgets share with the app is compiled into
+  # both: Sources/MaxCandela/WidgetShared (also covered by the unit tests)
+  # and SystemStats.swift. Nothing else of the app may be listed here.
+  MaxCandelaWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: WidgetExtension
+      - path: Sources/MaxCandela/WidgetShared
+      - path: Sources/MaxCandela/Tools/SystemStats.swift
+    settings:
+      base:
+        PRODUCT_NAME: MaxCandelaWidgets
+        # Must begin with the app's bundle ID.
+        PRODUCT_BUNDLE_IDENTIFIER: com.maxcandela.MaxCandela.Widgets
+        # Version and build come from MARKETING_VERSION and
+        # CURRENT_PROJECT_VERSION above, so they follow the app's.
+        INFOPLIST_FILE: Resources/Widgets-Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Resources/MaxCandelaWidgets.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SKIP_INSTALL: YES

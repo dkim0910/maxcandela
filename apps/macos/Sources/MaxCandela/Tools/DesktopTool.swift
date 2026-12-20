@@ -169,9 +169,16 @@ final class DesktopTool: MenuTool {
 
     // MARK: - Menu
 
-    @objc private func toggleCurtain() {
-        curtainOn.toggle()
+    @objc private func toggleCurtain() { setHidesIcons(!curtainOn) }
+
+    /// Hide Desktop Icons, for the menu row and the Switches widget.
+    var hidesIcons: Bool { curtainOn }
+
+    func setHidesIcons(_ on: Bool) {
+        guard curtainOn != on else { return }
+        curtainOn = on
         refresh()
+        WidgetSwitchBoard.shared.noteChange()
     }
 
     @objc private func toggleNotch() {

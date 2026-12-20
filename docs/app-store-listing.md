@@ -1,4 +1,31 @@
-# App Store listing — 2.1.10 (build 30)
+# App Store listing — 2.1.11 (build 31)
+
+**2026-12-20: only "What's New" below is written for 2.1.11 (31)**, the
+build that adds the six desktop widgets and Claude plan limits to 2.1.10
+(30), which Daniel pulled from review that day. It is written for someone
+updating from 2.1.6, the version in the store: AI Usage, the Extra Dock and
+Search Tools never reached users, so they are still "new" here.
+**Not yet brought up to 2.1.11:** the description (no word about widgets
+or plan limits; it has four characters to spare), the App Review notes
+(the app group entitlement shared by the app and its widgets, a widget
+button starting the app without a window, what Turn On writes in the
+.claude folder; two characters to spare), the promotional text, and the
+six translations. Version field: `V2.1.11+31`. What follows this
+paragraph is the 2.1.10 record, kept as written.
+
+**Pasted into V2.1.11+31 on 2026-12-20 and saved, not submitted:** What's
+New only, at Daniel's request ("add it for me"); read back after a reload
+(2,892 characters, same checksum as this file). The record was already
+named V2.1.11+31 and stood at "Prepare for Submission" with **no build
+attached** ("Add Build"). Its description, promotional text and App Review
+notes are still the 2.1.10 texts.
+
+**Daniel attached build 2.1.11 (31) and submitted it later that day**
+("Waiting for Review", seen in App Store Connect), with those 2.1.10
+texts. The page says some information can still be edited while a version
+waits for review; the App Review notes are the field to bring up to date
+(the app group entitlement, the widgets, what Turn On writes).
+
 
 Paste-ready text for App Store Connect, for **2.1.10** — the update that
 adds **AI Usage** (free) and **Extra Dock** (Pro). **Attach build 2.1.10
@@ -138,37 +165,41 @@ Privacy Policy: https://maxcandela.com/privacy/
 ## What's New in This Version (4000 max)
 
 ```
-NEW: AI USAGE (FREE)
-See what you have used, spent or have left at your AI services without opening their dashboards: OpenAI, Anthropic (Claude), the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi. Open AI Usage, choose Link an Account, and paste a key from that service, or sign in with Google for Gemini. Claude Code users can also see the tokens Claude Code used on this Mac in the last hour, five hours and seven days, read from its own log files. Show in Menu Bar puts a figure next to the menu bar icon.
+NEW: WIDGETS
+Six MaxCandela widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela.
 
-Your keys stay in your Mac's Keychain and go only to the service they belong to. Nothing is sent to us. Unlink removes a key from your Mac and tells you where to delete it at the service.
+• Switches — turn the brightness boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off with one click. Also as a small widget with icons only.
+• Timer & Focus — start a timer or a focus session from the widget, pause, skip or stop it, and watch it count down.
+• AI Usage — your Claude plan's limits as rings, and what your other linked accounts have used or have left.
+• System — CPU, memory, free disk space and battery.
+• World Clock — the time in the cities you chose.
+
+The widgets are free. A switch for a Pro tool needs Pro, as in the menu. Click anywhere else on a widget to open MaxCandela's menu.
+
+NEW: AI USAGE (FREE)
+See what you have used, spent or have left at your AI services without opening their dashboards: OpenAI, Anthropic (Claude), the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi. Open AI Usage, choose Link an Account, and paste a key from that service, or sign in with Google for Gemini. Show in Menu Bar puts a figure next to the menu bar icon.
+
+Claude Code users can link its folder to see the tokens it used on this Mac in the last hour, five hours and seven days. On a Claude Pro, Max or Ultra plan, Claude Code > Show Plan Limits adds how much of your 5-hour and weekly limits is used and when each resets. Those are Claude's own figures: Turn On adds a small script to Claude Code's status line in your .claude folder, and Turn Off Plan Limits removes it.
+
+Your keys stay in your Mac's Keychain and go only to the service they belong to. Nothing is sent to us.
 
 NEW: EXTRA DOCK (PRO)
-A second Dock for the apps, folders, files and websites you choose. Put it anywhere on your screen, or let it hide at a screen edge until you point there. The apps you have open follow a divider, as on the Dock. Turn it on with Extra Dock > Show Extra Dock.
+A second Dock for the apps, folders, files and websites you choose. Put it anywhere on your screen, or let it hide at a screen edge until you point there. Turn it on with Extra Dock > Show Extra Dock.
 
-• Add: drop an app, folder, file or browser link on it, or right-click it and choose Add App, Add Folder or File or Add Website. To keep an open app, right-click it and choose Keep in Dock.
-• Remove: right-click an icon and choose Remove from Dock. Nothing on your Mac is deleted.
-• Move: drag icons along the dock to reorder them. To move the dock, point at it and drag the handle that appears at its end.
-• Hide: right-click it and choose Hide Extra Dock, or turn on Control-Option-Command-D. Bring it back with Extra Dock > Show Extra Dock.
-• Forgot how? Right-click the dock and choose How to Use the Extra Dock.
+• Add: drop an app, folder, file or browser link on it, or right-click it and choose Add App, Add Folder or File or Add Website.
+• Remove or reorder: right-click an icon and choose Remove from Dock, or drag icons along the dock.
+• Move: point at the dock and drag the handle that appears at its end.
+• Hide: right-click it and choose Hide Extra Dock. How to Use the Extra Dock is in the same menu.
 
-Both are in the Tools list. If you group the tools (Options > Menu Layout), AI Usage is under Devices & System and Extra Dock under Windows & Desktop.
+NEW: SEARCH TOOLS
+Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it.
 
-ALSO NEW RECENTLY: SEARCH TOOLS
-Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it. Options can also open it from any app with Control-Option-Command-Space (off by default).
-
+ALSO
 • App Volume shows Google Chrome under its own name instead of one of its helper processes.
 • Bug fixes and behind-the-scenes improvements.
 
-UPDATING FROM AN OLDER VERSION?
-MaxCandela is now a menu bar toolbox: 29 Mac tools under the same sun icon, 15 of them free. The brightness boost is still here.
-
-• Free tools: Keep Awake, Timer, Focus (work and break cycles), Breaks (look-away reminders), clipboard tools with a short history, Scratchpad, Color Picker, Generate (UUIDs, passwords, timestamps and QR codes), World Clock, a Calendar month view, Sound, a System read-out, AI Usage, Desktop (hide desktop icons or the notch) and Extra Dim.
-• Pro tools: Screenshot with a markup editor, Copy Text and Scan QR Code from Screen, a clipboard manager, File Shelf with image conversion and PDF merging, App Volume for per-app volume, Bluetooth quick-connect, Dim Background Windows, Extra Dock, Shortcuts, Next Meeting with your events in the Calendar view, Hide Menu Bar Icons (macOS 26 and earlier), Warmth and the XDR brightness boost.
-• Shortcuts actions: turn the boost on, off or toggle it from the Shortcuts app, Spotlight or Siri, or from Raycast, Alfred and other launchers with maxcandela://boost/on, /off and /toggle links.
-• Options: your own keyboard shortcut, pause the boost on battery, boost only in chosen apps, choose which display to boost, launch at login, and a Menu Layout that groups the tools into five short menus.
-• Pro is free to try for 14 days.
-• If you used MaxCandela before, a click on the icon still toggles the boost; double-click or right-click opens the menu. Change it under Options.
+UPDATING FROM VERSION 1?
+MaxCandela is now a menu bar toolbox: 29 Mac tools under the same sun icon, 15 of them free. The brightness boost is still here, and a click on the icon still toggles it for you; double-click or right-click opens the menu. Change that under Options.
 ```
 
 ## URLs

@@ -460,7 +460,8 @@ Tools/                 → the toolbox: MenuTool (contract), KeepAwakeTool,
                          ColorPickerTool, GeneratorTool (+ QRCode),
                          WorldClockTool, MonthCalendarTool, AudioTool,
                          SystemTool, AIUsageTool (+ AIUsage, AIUsageClient,
-                         GoogleUsage, KeychainStore), DesktopTool; Pro (ProGate):
+                         GoogleUsage, KeychainStore, ClaudeCodeUsage,
+                         ClaudePlanLimits), DesktopTool; Pro (ProGate):
                          MenuBarHiderTool, WindowSnapTool (hidden when
                          sandboxed), ScreenshotTool, ScreenTextTool (twice:
                          text and codes), ShortcutsTool, CalendarTool,
@@ -496,6 +497,26 @@ ConversionTracker     → RevenueCat in "purchases completed by my app" mode:
                          the licence state as subscriber attributes. A ledger
                          for the trial→paid charts, never on the entitlement
                          path. See "Conversion tracking (RevenueCat)".
+WidgetFeed             → the app's side of its desktop widgets: saves what
+                         they show into the app group's container and asks
+                         WidgetKit for a reload when it changed. Inert in any
+                         build without the extension (`swift run`, `dist/`).
+WidgetSwitchBoard      → the app's side of every press on a widget (a
+                         distributed notification): a Switches tile, a
+                         Timer & Focus button, AI Usage's refresh. Does it,
+                         answers in switches.json, and keeps that file in
+                         step with the switches whoever threw them.
+                         MenuBarController.installWidgetSwitches() wires
+                         all of it up.
+WidgetShared/          → compiled into the app AND the widget extension:
+                         WidgetShare (group, file names, links), WidgetModels
+                         (what each widget is handed + its pure logic).
+                         Foundation only. Tools/SystemStats is shared the
+                         same way; Tools/AIUsageWidgetFeed turns a report
+                         into what the AI Usage widget shows.
+WidgetExtension/       → (outside Sources/, Xcode-only target
+                         MaxCandelaWidgets) the four WidgetKit widgets. See
+                         "Widgets".
 ```
 
 Data flow: toggle → `BrightnessController` → per-tick
@@ -520,7 +541,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 370 across 23 suites (one per file in
+swift test                  # unit tests — 416 across 24 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -1043,6 +1064,12 @@ exclude our own windows via the SCK filter (the 120 ms sleep is gone).
   .app, set `CFBundleIdentifier` to `com.maxcandela.MaxCandela.sandboxtest`
   (own container — never the store app's), then
   `codesign --force --deep --sign - --entitlements Resources/MaxCandela.entitlements`.
+  **Since the widgets (2026-12-19) the Xcode build has a widget extension
+  inside** (`Contents/PlugIns`), and `--deep` would stamp it with the app's
+  entitlements. For a copy without widgets, delete `Contents/PlugIns` before
+  signing (the feed is then inert); for one with them, use
+  `scripts/smoke/widget-test-copy.sh`. Not tried: an ad hoc copy that still
+  has the extension.
 
 ### Extra Dock (2026-12-14) — built, smoke-tested on the sandboxed test copy
 
@@ -1190,21 +1217,33 @@ deployed the same evening (merge `f451427`), checked live.
   `/api/v1/key` (+ `/credits` for a management key); DeepSeek
   `/user/balance`; Kimi `api.moonshot.ai` / `.cn` `/v1/users/me/balance`.
 - **Deliberately absent** (no documented API for a key a normal user can
-  make): ChatGPT Plus/Pro, Claude Pro/Max and Gemini-app limits; Groq;
+  make): ChatGPT Plus/Pro and Gemini-app limits; Groq;
   Perplexity; Mistral below Enterprise; Together (admin org key). Possible
   later: xAI (management key + team_id), Fireworks (account_id), GitHub
-  Copilot (self-paid plans only). "About These Figures…" says so. The
-  plan's bars live only at claude.ai/settings/usage (Claude Code's row
-  links there) — Claude in Chrome refuses claude.ai Settings pages, so
-  check that link by hand.
+  Copilot (self-paid plans only). "About These Figures…" says so. Claude
+  Pro/Max limits were on this list until 2026-12-19: they have no API, but
+  Claude Code hands them to a status line ("Claude plan limits" below). Claude
+  Code's row still links to claude.ai/settings/usage — Claude in Chrome
+  refuses claude.ai Settings pages, so check that link by hand.
+- **OpenCode was looked at and dropped (2026-12-19).** Daniel asked why
+  OpenCode shows usage and we can't: it sends the requests itself, counts
+  the tokens each reply reports, and prices them from models.dev's public
+  list — its dollars are an estimate, and it has no plan percentage either
+  (its binary contains no `five_hour` / `seven_day` / `oauth/usage`).
+  Reading its database (`~/.local/share/opencode/opencode.db`,
+  `session_message.data` → `$.cost`, `$.tokens.*`; matched `opencode stats`
+  to the cent) would help only people who use OpenCode. Not built; don't
+  re-propose it as the answer to "show my Claude usage".
 - **Claude Code on This Mac (2026-12-14, Daniel: "usage this week this
   hour")** — the one non-API source. `ClaudeCodeUsage.swift` reads Claude
   Code's own JSON-lines logs (`projects/**/*.jsonl` under the `.claude`
-  folder the user picks in an open panel; read-only security-scoped
-  bookmark under the existing user-selected-files entitlement — **no new
+  folder the user picks in an open panel; security-scoped bookmark under
+  the existing user-selected-files entitlement — read-only until
+  2026-12-19, read-write since, for plan limits — **no new
   entitlement**). Rows: last hour / last 5 hours / last 7 days (input incl.
-  cache reads · output) and replies in 7 days; tokens, never a % of the
-  plan, whose limits Anthropic doesn't publish. **Undocumented format**,
+  cache reads · output) and replies in 7 days; the logs give tokens, never
+  a % of the plan (that comes from the status line: next bullet).
+  **Undocumented format**,
   learnt from the logs on the dev Mac: one reply = several lines with one
   `message.id` (dedupe across files, largest figure per field), timestamps
   out of order within a file. Incremental: each file is read once, then
@@ -1218,6 +1257,111 @@ deployed the same evening (merge `f451427`), checked live.
   2026-12-14 on a sandboxed test copy:** the open panel opens inside
   `.claude`, Choose links it, the row filled in ("52M last hour · 6.1B in
   7 days"), and the bookmark survived a relaunch with no prompt.
+- **Claude plan limits (2026-12-19, Daniel: "yes lets do this")** —
+  `ClaudePlanLimits.swift`. The 5-hour and weekly percentages of a Claude
+  Pro / Max / Ultra plan, which are Anthropic's own figures. Source: the
+  JSON Claude Code hands its **status line** command
+  (`rate_limits.five_hour` / `seven_day`: `used_percentage` 0–100 and
+  `resets_at` in Unix seconds; `spend_limit` behind a Claude apps gateway)
+  — code.claude.com/docs/en/statusline, read 2026-12-19. Present only for
+  subscribers, and only after a session's first API response.
+  - **One click: the app installs it (Daniel, 2026-12-19: "Let's do one
+    click", knowing the App Review risk).** It was first built as a command
+    the user pasted into Terminal, because an App Store app that sets up a
+    script for another app to run outside the sandbox invites a rejection.
+    Daniel chose the click and the risk; don't switch back to the paste
+    unasked. Claude Code ▸ Show Plan Limits… explains, and its **Turn On**
+    button calls `ClaudePlanLimits.turnOn(in:)`: it saves
+    `maxcandela-limits.sh` in the linked folder, adds `statusLine`
+    (`sh '<folder>/maxcandela-limits.sh'`, single-quoted) to
+    `settings.json`, and saves an empty `maxcandela-limits.json` so the row
+    says "waiting for Claude Code's next reply" straight away. Same rules
+    as the paste: a status line already there is never replaced (the user
+    is shown the line to add to theirs, with a Copy Line button), a
+    settings.json that isn't a plain JSON object is never touched (the
+    entry to add by hand is shown), and settings.json is written through,
+    so a symlinked one stays a link. **settings.json is edited as text**
+    (`JSONObjectText`): only the `statusLine` member is added or taken out,
+    every other byte (key order, spacing, escapes) stays as written, and
+    the result is parsed back and checked before it is written
+    (`SettingsUnchanged` otherwise). JSONSerialization would reorder the
+    user's keys. MaxCandela never runs the script; Claude Code does.
+  - **Write access.** New Claude Code links save a **read-write**
+    security-scoped bookmark (`ShelfBookmark.make(for:readOnly: false)`;
+    the entitlement was already `files.user-selected.read-write`, so **no
+    new entitlement**). A link saved read-only (2.1.9 / 2.1.10 builds), or
+    a picked `projects` folder whose parent the sandbox won't open, fails
+    with a permission error; the app then shows the open panel once more
+    ("Allow", only a folder with `projects` inside is taken) and keeps that
+    read-write link (`ClaudeCodeLogReader.relink`). If writing still fails
+    (e.g. a settings.json linked in from outside the folder), the failure
+    dialog offers the old Terminal commands (`setupCommand` /
+    `removalCommand`), which is all they are used for now.
+  - **The script merges, it does not overwrite.** Every open session runs
+    it with the figures *that session* last received, and Claude Code
+    re-runs idle sessions (a window's reset time passing, a prompt cache
+    expiring, `refreshInterval`), so a plain overwrite would put hours-old
+    percentages over fresh ones. Per window: a later `resets_at` (by more
+    than 60 s) is a new window and wins; within one window the higher
+    figure wins; a session's own newer report always replaces its earlier
+    one. Needs `/usr/bin/jq`, which macOS 15+ includes (our minimum is
+    15.6). ASCII only and no "!" anywhere — it is pasted into an
+    interactive zsh or bash, which would try history expansion — and it is
+    wrapped in `/bin/sh <<'…'`. fish has no here-documents and can't take it.
+  - **Menu:** the limit rows sit above the token rows ("5-hour limit — 24%
+    used · resets in 2 h"), the row reads "Claude Code — 5-hour 24% ·
+    weekly 41%", the pinned figure is "24%" ("wk 41%" when no 5-hour
+    window is running). A window whose reset time has passed says only
+    "reset 40 min ago": what was used since isn't known until Claude Code
+    replies again. `AIUsageReport.hasPlanLimits` turns the row from "Show
+    Plan Limits…" into "Turn Off Plan Limits…" (`turnOff(in:)`: our status
+    line out of settings.json, script and figures deleted; someone else's
+    status line is left alone and they are told to remove their added
+    line), and Unlink gains "Unlink and Turn Off Plan Limits" (turned off
+    first, while the link still opens the folder), because the status line
+    outlives the link.
+  - **Verified 2026-12-19 (one click):** 383 tests, `swift build`, and an
+    Xcode Debug build. The new tests run `turnOn` / `turnOff` in a
+    throwaway folder whose path holds a quote and a `$`, then run the
+    status line command written into settings.json through /bin/sh with
+    sample input; check the file byte for byte before and after (Turn Off
+    gives back the original exactly); and cover another status line,
+    comments in settings.json, none or a blank one, `"statusLine": null`,
+    a symlinked settings.json and a folder that can't be written (a
+    permission error, nothing changed).
+    **`MaxCandela.xcodeproj` was stale:** it predated
+    `ClaudePlanLimits.swift`, and the Xcode build failed until
+    `xcodegen generate` was run — run it before archiving 2.1.11.
+  - **Verified 2026-12-19 (paste, now the fallback):** the setup
+    command, script and removal command run through /bin/sh and zsh in a
+    throwaway folder (skipped where /usr/bin/jq is missing). Both commands
+    typed and bracket-pasted into interactive zsh and bash 3.2 on a pty —
+    pace the input when repeating this: 3 KB written at once overflows the
+    terminal's input buffer and looks like a broken command. On a renamed
+    debug copy with a stand-in folder: the rows, "Claude Code 24%" beside
+    the icon, and the setup, removal and unlink dialogs (opened, read,
+    cancelled).
+  - **Not verified:** **the click in the sandboxed build** — whether the
+    read-write bookmark survives a relaunch and lets Turn On write into
+    `.claude`, and the re-ask panel for a read-only link. A sandboxed test
+    copy (`com.maxcandela.MaxCandela.planlimitstest`, its own container, so
+    it can't touch the real `.claude` through an older test copy's link)
+    and a stand-in folder were ready, but the Mac's screen was locked, so
+    no menu or open panel could be driven. Also: figures from Claude Code
+    itself — no status line has been installed on the dev Mac, because
+    that changes Daniel's own Claude Code settings; whether an open Claude
+    Code session picks up the new status line without a restart; whether
+    `resets_at` is stable within a window (the 60 s tolerance is a guess);
+    the dialogs' look since the change.
+  - **Before it ships:** it is in no uploaded build (2.1.10 (30) predates
+    it), so it needs 2.1.11 (31). `/privacy` (the Claude Code sentence),
+    `/support`, the home page's AI Usage line and both listing drafts say
+    "Claude Code's tokens" and nothing about plan limits; `/privacy` must
+    now also say that MaxCandela writes in the .claude folder when the user
+    turns plan limits on. App Review notes: say what Turn On writes (a
+    status line entry in Claude Code's settings.json and a small script
+    Claude Code runs, only after the user clicks Turn On, in the folder the
+    user picked) and that Turn Off removes it.
 - **Keychain reads never prompt** (2026-12-14, Daniel: it should ask only
   when he links). An item's access list names the build that saved it, so
   any other build (test copies, debug builds) got macOS's Keychain prompt
@@ -1347,6 +1491,343 @@ deployed the same evening (merge `f451427`), checked live.
     out.
   - Tests: 370 in all. Still **not run against a real account**.
 
+### Widgets (2026-12-19) — built, tested, placed from the test copy and seen (2026-12-20)
+
+**A fifth widget, Switches, was added 2026-12-20** (Daniel: "a widjet with
+some toggle … caffinate turn on off brighness turn on off kind of stuff"):
+see "The Switches widget" at the end of this section. Where the text below
+says four widgets, or that no widget has buttons, it describes the first
+four as first built. **Since later that day Timer & Focus, System and AI
+Usage have buttons too** ("Buttons on the other widgets", after the
+Switches text).
+
+Daniel: "lets now add widgets … show me when done". He named "the new claude
+widgets"; those are Home Screen widgets that live in the Claude app on a
+phone and can't be put into a Mac app, so he was asked and chose **Mac
+widgets** (desktop / Notification Center, WidgetKit) for **all four**: AI
+Usage, System, World Clock, Timer and Focus. All four tools are free, so the
+widgets have no licence check.
+
+- **Four widgets, one extension** (`WidgetExtension/`, bundle ID
+  `com.maxcandela.MaxCandela.Widgets`). AI Usage (small / medium / large:
+  rings for a Claude plan's 5-hour and weekly limits, figures for the other
+  accounts), Timer & Focus (small / medium), World Clock (small / medium,
+  first four cities), System (small / medium: CPU, memory, disk, battery).
+  The kinds (`WidgetShare.Kind`) are how macOS remembers a placed widget:
+  never rename one.
+- **How figures reach them.** A widget is its own sandboxed process; it can
+  open neither the app's memory nor its container. The app (`WidgetFeed`)
+  writes one small JSON file per widget into
+  `<group container>/Library/Application Support/Widgets/`, only when the
+  content changed, and then asks WidgetKit for a reload. The System widget
+  is fed nothing: it reads the Mac itself (`SystemStats`), and its CPU is the
+  average since the widget last looked.
+- **One new entitlement: the app group**
+  `YU66583SCF.com.maxcandela.MaxCandela`, on the app and the extension.
+  Team-prefixed on purpose: Apple's entitlement page (read 2026-12-19) says
+  that form needs no registration and that macOS opens the container only
+  for code signed by that team. Written out, not `$(TeamIdentifierPrefix)`,
+  because the entitlements files also go straight to `codesign`.
+  `testTheGroupIsTheOneBothEntitlementsFilesName` fails if code and files
+  disagree. **This breaks the toolbox's "no new entitlement" habit**; Daniel
+  picked the option that said so.
+- **Reloads are rationed** (Apple: 40 to 70 a day for a widget that is
+  looked at often), so nothing that moves by itself costs one:
+  - Timer & Focus: the countdown's digits and its bar are kept moving by
+    the system (`Text(timerInterval:)`, `MovingBar`); the timeline holds a
+    picture only where the picture changes — a timer ending, "Time's up"
+    for five minutes, the next two focus phase ends — three to five in all
+    (see "A timeline is a handful of pictures" below). The app writes only
+    what the widget can't work out: start, cancel,
+    pause, resume, skip, stop, and a phase that started late because the Mac
+    slept (`WidgetFeed.isNews`, 3 s tolerance).
+  - World Clock: one picture per minute for two hours, then asked again.
+  - AI Usage: a picture at each limit's reset; asked again every 30 min; the
+    app's own reload requests are held to one per 15 min per widget unless
+    the user just linked or unlinked something. **While an AI Usage widget
+    is placed** (`WidgetFeed.placed`, from `getCurrentConfigurations`),
+    AIUsageTool keeps *every linked* account fresh on the pinned cadence,
+    not only the pinned ones.
+  - System: every 15 min.
+- **Times are clock times** ("resets 4:30 PM", "as of 2:32 PM"), never "in
+  2 h": a picture stays up for minutes and a relative time would go stale.
+- **At quit the countdowns are cleared** (they live in the app); after a
+  crash the next launch clears them. AI figures stay, with their age.
+- **Defaults Daniel didn't spell out, his to reverse:** a click on any
+  widget opens MaxCandela's menu (`maxcandela://widget/<name>` →
+  `MenuBarController.openMenuFromWidget`); the AI figures the menu shows are
+  now also kept in a file in the group container (on the Mac only); no
+  buttons in the widgets (starting a timer from one would be the next step).
+- **A timeline is a handful of pictures — do not add one per minute
+  (2026-12-20, Daniel: "5 seconds lag from start and cancel fix it").**
+  Read from chronod's log of his clicks: the press itself (extension → app
+  → answer) took 0.08–0.17 s; the wait was the timeline that follows it.
+  Each picture in a timeline takes the extension 50–120 ms (SwiftUI
+  archiving the view: render, accessibility, encoding — a `sample` showed
+  nothing of ours), the system makes them for every placed size before it
+  shows the first, and the extension works through requests one at a time,
+  so a second click waits behind the pictures of the first. As first built
+  the bars had a picture per minute: 63 for an hour's timer (5.3 s with a
+  small and a medium placed), ~180 for a 90-minute focus session. Now
+  `pictureDates` is `changeDates` with two focus phases ahead, and the same
+  presses show in 0.2 s (cancel, pause, stop) to 0.7 s (start, resume),
+  measured on the placed widgets. **Left as it is:** World Clock still
+  makes 120 pictures (1.4 s a size, once every two hours); a click on any
+  of our widgets that lands in that moment waits for it.
+- **`MovingBar`** (WidgetChrome.swift) is the bar the system moves, so it
+  needs no pictures: `ProgressView(timerInterval:)`, **used as a mask**.
+  Shown as it is, it is useless on the desktop: while another window is in
+  front, widgets are drawn without colour, and its track and fill come out
+  the same — a full bar from start to end (seen). Tinted white, darkened
+  and contrast-stretched (its own track is grey, not clear),
+  `luminanceToAlpha()` makes it the opacity of our own fill over our own
+  track. Seen on the placed widgets: 10% at 0:54 of a minute, 62% at 0:23,
+  no reload in between; an untouched bar reads as empty. Off screen the
+  control comes out as SwiftUI's "can't draw this" sign, so the renderer
+  sets `WidgetDrawing.offScreen` and gets the still `Bar`. Not seen: the
+  bar while the desktop is in front (full colour).
+- **A widget fills its frame (2026-12-20, Daniel on the first placed ones:
+  "so much dead space make the text bigger").** The first layouts were
+  caption-size text over a `Spacer`. The rule is at the top of
+  `WidgetChrome.swift`: type and rings are sized for the frame, and room
+  left over is shared between the rows, never left in one block.
+  - Sizes on the 16″ MacBook Pro, from chronod's log: small 164×164, medium
+    344×164, large 344×344, corners 27.88 (a desktop widget's window is 16 pt
+    larger). `render-widgets.swift` draws at exactly these.
+  - `Ring` takes the room it is given and sizes its line and its figure from
+    its diameter; `Spread` shares a column's height between its rows.
+  - **`Gap`, not `Spacer`, between text in a column**, and `.rigid()` on
+    text beside something that can give way (a ring, a large figure). With
+    plain spacers the large AI Usage widget drew its rows at three quarters
+    of their size between wide gaps: text with `minimumScaleFactor` shrank
+    before the spacers gave anything up.
+  - What each widget does with a lot of room: the large AI Usage list takes
+    the largest of five settings that fits (`ViewThatFits`: large type with
+    rows, ordinary type, fewer rows, none, small type); one account alone in
+    the large size gets rings up to 132 pt and its rows; a single countdown
+    in the medium size has the time left at the left and when it ends at
+    the right; one city in the medium size has its weekday and date at the
+    right; World Clock's type grows as cities get fewer.
+  - A desktop widget is drawn **without colour** while another window is in
+    front (the system's doing): the amber / orange / red of a ring is a
+    shade of grey there. Nothing may depend on the colour alone.
+- **The rows the AI Usage widget is handed are not the menu's**
+  (`Account.rows(of:)` in `AIUsageWidgetFeed.swift`): a Claude plan's
+  "… limit — 24% used · resets in 2 h" rows are dropped (the widget draws
+  the limits from the figures, with a clock time), and a trailing
+  ", resets / renews / unloads in 12 min" is cut from any other row, because
+  it is wrong a few minutes after it was written. `detailRows` also leaves
+  out the row that only repeats the large figure. Both tested, against the
+  real Claude Code report.
+- **Test copies get their own group** (DEBUG only,
+  `WidgetShare.group(forBundleID:)`): a renamed copy
+  (`com.maxcandela.MaxCandela.<x>`) uses `YU66583SCF.com.maxcandela.MaxCandela.<x>`,
+  so sample figures never land where the real app's widgets read.
+  `scripts/smoke/widget-test-copy.sh [--launch|--remove]` builds one
+  ("MaxCandela Test"), signed with this Mac's Apple Development identity —
+  an ad hoc signature has no team and the group stays shut. Nothing is
+  registered with Apple. **The script also stops the copy's widget
+  extension process** (since 2026-12-20): the system keeps that process,
+  and after a rebuild it went on answering with the code it was started
+  from — three rebuilds later the placed widgets still showed the first
+  build's pictures, redrawn on request and all. If placed widgets don't
+  show a change, look at the start time of `MaxCandelaWidgets` in `ps`
+  before doubting the code. `scripts/smoke/render-widgets.sh` draws every
+  widget in every size and state from the real view code into two pictures,
+  without placing anything.
+- **Verified 2026-12-19** (screen locked the whole time, so through the
+  Accessibility API and files): 406 tests (407 since 2026-12-20); `swift build`; Xcode Debug and
+  Release builds with the extension embedded (Info.plist, version, both
+  entitlements read back; no DEBUG strings in the Release extension). On the
+  signed test copy: `pluginkit` lists the extension; the three files appear
+  in the copy's own group and the store group's folder was never created; a
+  timer started, a focus session started, paused, resumed, skipped and
+  stopped, and a city added and removed each changed the file as intended;
+  a timer left by a killed copy was cleared by the next launch; the link a
+  widget click sends opened the menu; the gamma table stayed at 1.0000.
+  Layouts were read in the renderer's pictures, light and dark.
+- **Seen 2026-12-20, after Daniel placed five from the test copy** (AI
+  Usage large and medium, System medium and small, World Clock small; read
+  from their windows with `screencapture -l <window id>`, which works while
+  the desktop is covered): the gallery lists all four; the sandboxed
+  extension reads the group's files, the battery and the disk (no sandbox
+  refusal in the log); the World Clock moved from 2:03 to 2:04 by itself;
+  after a rebuild every placed widget was drawn again by the new build
+  without being asked (chronod: "Reload requested … for reason:
+  extensionChanged", not counted against the budget), and the app's own
+  reload request for AI Usage was accepted. `MAXCANDELA_WIDGET_SAMPLE`
+  figures are renewed every 30 min, or the sample's 5-hour limit runs out
+  two hours into a look.
+- **Still not verified:** a click on a placed widget (only the link it
+  sends was tried); a Timer & Focus widget placed while a countdown runs,
+  and so whether the app's reload requests are honoured for a change the
+  user makes; more than a few minutes of the per-minute pictures (Apple's
+  text asks for entries about five minutes apart); a second display;
+  anything with App Store signing. chronod's "Ignoring restricted or
+  unknown extension <app>" is routine for an app with no widget placed (it
+  is logged for Tailscale and Apple's Notes on this Mac too). `--remove` of
+  the test copy script has not been run.
+- **The Switches widget (2026-12-20) — built, tested from the shell on the
+  test copy; NOT yet pressed as a placed widget.** Tiles that turn tools on
+  and off where they sit: Boost (Pro), Keep Awake, Extra Dim, Hide Icons
+  (Desktop's curtain), Dim Windows (Pro), Extra Dock (Pro). Small shows the
+  first four, medium all six. Which six, their order and the look were
+  Claude's choice ("kind of stuff"), Daniel's to change. Mic mute was left
+  out on purpose: it changes outside the app, and a tile that lies is worse
+  than no tile.
+  - **Switches (Icons Only)** (Daniel, same day: "make a version with only
+    icons (a small version)"): a second entry in the gallery,
+    `SwitchIconsWidget`, small size only, all six switches as icons two
+    across and three down. Its own kind (`switch-icons`), because a kind is
+    what the gallery lists; **the same file** (`Kind.source` /
+    `fileName` → switches.json), the same provider and the same press.
+    `WidgetFeed.setSwitches` asks for both kinds to be drawn again. A
+    filled symbol and the lit tile say "on"; a tile carries its switch's
+    name for VoiceOver. Read in the renderer's pictures, and chronod lists
+    the kind for the test copy; not pressed as a placed widget either.
+  - **How a press travels.** A widget's button runs in the *extension's*
+    process (Apple, "Adding interactivity to widgets and Live Activities",
+    read 2026-12-20), and everything a switch turns on lives in the app. So
+    `WidgetPressIntent.perform()` (WidgetPress.swift) posts a
+    **distributed notification** (`<app bundle ID>.widget.press`, the
+    command as its object: "keepAwake|on|<id>"; no userInfo, which a
+    sandboxed process may not send). `WidgetSwitchBoard` writes
+    `received: <id>` into `switches.json` at once, does what was asked,
+    then writes `answered: <id>`; `perform()` returns once it reads that
+    (60 ms polls, 7 s). **Both fields keep the last 12 ids, not one**
+    (`SwitchesWidgetData.noting`): three quick clicks overwrote each
+    other's, two of them waited out the whole 9.5 s, and the system holds
+    a widget's picture back for as long as a press on it is unanswered. The system redraws the widget when `perform()`
+    returns, so whatever the press changed must be on file by then. Not
+    *heard* within 1.2 s means the app isn't running: the extension starts
+    it (`NSWorkspace.openApplication`, `activates = false`), waits for a
+    new `session` in the file, and asks again (8 s). `received` is what
+    tells "not running" from "running, but slow" (the boost asking the App
+    Store, AI Usage fetching).
+  - **Not `openAppWhenRun`**, the documented way to run an intent in the
+    app: it brings the app forward on every press. Don't switch to it to
+    "simplify".
+  - **The observer must be the selector form with
+    `.deliverImmediately`**: AppKit holds distributed notifications back
+    for an app that isn't active, and a menu-bar app never is.
+  - **A press follows the menu's rules, dialogs included**, but the answer
+    is written first (`Entry.set` returns what to show afterwards): the
+    offer for a Pro switch without Pro, the no-headroom explanation, the
+    Extra Dock's first-use help. Off is never gated. The boost goes through
+    `BoostAutomation.run`, so presses and links keep their order.
+  - **A press can beat the launch licence check** (the widget starts the
+    app and asks at once), and `ProGate` refuses everyone until it has
+    run: the first version showed the offer to a paying user. Pro switches
+    now `await proIsAllowed()`, and a tile is `locked` only once
+    `licenceChecked`.
+  - **Anything else that throws a switch** (menu, shortcut, link, licence,
+    a timer running out) reaches the widget through
+    `WidgetSwitchBoard.noteChange()`: called from `refresh()` and the
+    tools, it compares with what the widget shows and writes once, 0.6 s
+    later, so the 5 Hz menu ticker and a slider drag cost nothing. The
+    file is written for every answer; a reload is asked for only when a
+    tile changed (`SwitchesWidgetData.shown`).
+  - Extra Dim as a switch goes between off and the level it last had
+    (`ExtraDimSwitch`, first time 50%); the menu's slider is moved to match
+    (`SliderMenuItemView.show`). Keep Awake from the widget is "until
+    switched off"; a countdown started in the menu shows as "until 4:30 PM".
+  - Any process on the Mac can post that notification, as any can open a
+    `maxcandela://` link: `WidgetCommand(text:)` takes an exact command or
+    nothing, and the licence rules apply as for a click.
+  - **Verified 2026-12-20 on the signed, sandboxed test copy, with presses
+    sent from the shell** (`scripts/smoke/widget-press.swift`; the screen
+    was not driven): each of the six on and off, checked outside the app —
+    Keep Awake's assertion in `pmset`, the boost at 1.8779 and back to
+    1.0000, Extra Dim at 0.7928 (50%) and back, the curtain, dimmer and
+    dock windows appearing and going. A press **posted from inside a
+    sandbox** (an ad hoc sandboxed tool) arrives. A clean quit writes
+    "not running, all off" and drops the assertion. With the app not
+    running, the sandboxed tool started it without bringing it forward
+    (Chrome stayed in front) and the Extra Dock was up **2.8 s** after the
+    press. The boost switched by a `maxcandela://` link showed up in the
+    file within 2 s. chronod lists the `switches` kind for the test copy.
+    413 tests; the tiles were read in the renderer's pictures, light and
+    dark.
+  - **Not verified:** a press on a *placed* Switches widget — so: whether
+    the widget extension's own sandbox lets it post and start the app (the
+    stand-in was an app-sandboxed tool, not an extension); whether the
+    tile lights at once and settles right; whether the system waits the
+    2.8 s of a cold start or cuts `perform()` short (the tile would then
+    correct itself with the app's next reload request). Also not seen: the
+    menu's Extra Dim slider after a widget press (the status menu is only
+    in the Accessibility tree while open), a locked tile's offer, the
+    no-headroom alert from a press.
+- **Buttons on the other widgets (2026-12-20) — built, pressed from the
+  shell on the test copy; NOT yet pressed as placed widgets.** Daniel, on
+  hearing that Timer & Focus could only show a countdown started in the
+  menu: "then whats the purpos of the widjet fix that and check others so
+  its usefull". He confirmed the proposal before it was built.
+  - **Timer & Focus** has buttons in every state. Nothing running: start
+    buttons (small: 5, 15, 25 min and Focus 25 / 5; medium: the menu's six
+    timer lengths on the left, its three focus rhythms on the right —
+    `WidgetPresets`, checked against `TimerTool.presets` and
+    `FocusPreset.all`). Timer running: Cancel. Focus running: Pause /
+    Resume, Skip, Stop. Just ended: "Time's up" over the start buttons. In
+    the medium size the timer has the left half and focus the right, each
+    on its own; the old one-countdown-across layout is gone. The tools'
+    entry points: `TimerTool.start(minutes:)` / `cancelTimer()`,
+    `FocusTool.start(cycle:)` / `setPaused(_:)` / `skipPhase()` /
+    `stopSession()`. Pause and resume are separate commands, not a flip, so
+    a press that arrives twice does one thing.
+  - **System** has a refresh button in its corner. A press always gets a
+    widget a new picture, outside the reload budget, so this is how to get
+    a glance between the quarter-hourly looks: `RefreshSystemIntent`
+    measures the CPU over one second, the picture that follows shows it
+    ("CPU now", `SystemWidgetMath.liveFor` = 20 s), and the next routine
+    look is an average again. All inside the extension; the app need not
+    run.
+  - **AI Usage** has the same button: the app reads every linked account
+    again (`AIUsageTool.refreshForWidget`, back after 5 s at most; an
+    answer that comes later still reaches the widget at once for a
+    minute, `widgetAsked`). With `MAXCANDELA_WIDGET_SAMPLE` the sample is
+    renewed instead, so the press visibly does something on a test copy.
+  - Each of these writes its widget's file **before** the board answers
+    (`perform` in `WidgetSwitchBoard.install`): the answer is what lets
+    the widget be drawn again. A click that is not on a button still opens
+    the menu. `CornerButton` is drawn over the widget's top right corner;
+    the header keeps clear of it (`WidgetHeader(reserve:)`).
+  - **Verified from the shell on the test copy:** timer start and cancel;
+    focus start, pause (twice: once), resume, skip to break, stop, each
+    read back from timer.json with the press answered; a 999-minute start
+    refused; AI Usage's refresh rewrote the sample; with the app not
+    running, a Timer press from the sandboxed stand-in started it and the
+    timer was counting **2.4 s** after the press. 416 tests; every state
+    read in the renderer's `buttons-dark.png`.
+  - **Seen on the placed widgets** (window captures, 5:13 that morning):
+    Timer & Focus small with its four start buttons; the refresh button
+    on AI Usage (large, medium) and System (small, medium).
+  - **Clicked by Daniel on placed Timer & Focus widgets (small and
+    medium), 5:22:** start and cancel work. So a widget extension's own
+    sandbox may post the notification, and the app answers (chronod:
+    "Finished handling interaction. Elapsed: 0.07–0.17"). His report was
+    the lag, fixed the same morning: see "A timeline is a handful of
+    pictures". His nine clicks after the fix (5:45, log): from the click
+    to the new picture, a start took 0.56–0.79 s and a cancel 0.30–0.43 s
+    ("ok looks good").
+  - **Not verified:** a Switches tile, System's refresh (it runs only in
+    the extension) and AI Usage's refresh clicked on a placed widget; a
+    click with the app not running; AI Usage's refresh against a real
+    account. **The Accessibility API
+    can't stand in for the click:** Notification Center lists a widget's
+    button (AXButton "Refresh") with no actions, and AXPress on it returns
+    success and runs nothing. Only a real click tests a placed widget.
+- **Before it ships:** in no uploaded build. The source is 2.1.11 (31)
+  since 2026-12-20 (`xcodegen generate` has been run; do it again on a
+  fresh clone). The archive's automatic
+  signing will create an App ID and profile for
+  `com.maxcandela.MaxCandela.Widgets`: Daniel's step. App Review notes: the
+  app group (shared only between the app and its own widgets) and the
+  widgets. `/privacy`: say that figures shown in a widget are kept in a file
+  on the Mac for it. `/support`, the home page, both listing drafts and the
+  store screenshots say nothing about widgets yet. `scripts/bundle-macos.sh`
+  builds no extension, so a `dist/` app has no widgets (an ad hoc program
+  that merely claims the group still launches — checked with a bare tool).
+
 ### Smoke test of the 2.1.9 source (2026-12-14)
 
 Run on the sandboxed test copy (Xcode Debug build of the current tree,
@@ -1440,6 +1921,8 @@ running instance first (`pkill -x MaxCandela`) to avoid two menu-bar icons.
 | `MAXCANDELA_FORCE_NO_HEADROOM=1 swift run MaxCandela` | Pretend no display has EDR headroom → preview the "no boost available" alert (what App Review saw on a MacBook Air) |
 | `MAXCANDELA_OPEN_MENU=1 swift run MaxCandela` | Opens the menu by itself 2 s after launch, so its layout can be captured without a click |
 | `MAXCANDELA_GOOGLE_CLIENT_ID=….apps.googleusercontent.com swift run MaxCandela` | Offer Gemini under AI Usage ▸ Link an Account in a debug run (a bare binary has no Info.plist to read `GoogleOAuthClientID` from) |
+| `MAXCANDELA_WIDGET_DIR=/some/folder swift run MaxCandela` | Write the widgets' files (timer.json, world-clock.json, ai-usage.json, switches.json) into that folder, so what the app hands its widgets can be read without an Xcode build. Such a run also takes Switches presses, under a name of its own: `scripts/smoke/widget-press.swift` with `com.maxcandela.MaxCandela.dev.widget.press` (run 2026-12-20 under its first name, `….widget.switch`; the test copy's name does not reach it) |
+| `MAXCANDELA_WIDGET_SAMPLE=1` | The AI Usage widget gets the gallery's sample accounts; the tool's own figures are kept out of it (`scripts/smoke/widget-test-copy.sh --launch` sets it) |
 | `MAXCANDELA_RC_API_KEY=appl_… swift run MaxCandela` | Turn RevenueCat on in a debug run. Off otherwise — dev launches must not count as customers, and a bare binary has no Info.plist to read the key from. SDK output goes to the unified log, not stderr: `log show --last 5m --predicate 'subsystem CONTAINS "revenuecat"'` |
 
 **The offer-code sheet is NOT ours to position** (measured 2026-07-28, installed
@@ -1523,13 +2006,30 @@ open MaxCandela.xcodeproj      # then Product → Archive → Distribute
 ```
 
 The project reuses the same `Sources/MaxCandela` code, `Resources/Info.plist`,
-`Resources/MaxCandela.entitlements` (six keys: sandbox, network client,
+`Resources/MaxCandela.entitlements` (seven keys: sandbox, network client,
 calendars, Bluetooth, user-selected files read-write,
-audio input), and an app-icon asset
+audio input, and since the widgets the app group), and an app-icon asset
 catalog at `Resources/Assets.xcassets` (generated from `make-icon.swift`'s
 PNGs). A post-build script injects `GA_API_SECRET` and `RC_PUBLIC_API_KEY`
-from the repo-root `.env` before signing (same as the CLI bundler). `Bundle.module` (icon load) is guarded
+from the repo-root `.env` before signing (same as the CLI bundler).
+**The script lists the built Info.plist as an input
+(`$(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)`) — keep that line.** Without it
+Xcode may run the script before it writes the plist: on 2026-12-20 the
+first build after the version change did (log: script, then
+`ProcessInfoPlistFile`), and the app came out with an empty `GAApiSecret`,
+which means analytics silently off. Every archive up to 2.1.10 (30) has
+the secret (22 characters; checked that day), so nothing shipped without
+it. With the line in, the same case (Info.plist touched, the test copy
+rebuilt) wrote the plist first and kept the secret, as did two archives.
+After any archive, check it:
+`/usr/libexec/PlistBuddy -c 'Print :GAApiSecret' <archive>/Products/Applications/MaxCandela.app/Contents/Info.plist | wc -c`
+(23 with the newline). `Bundle.module` (icon load) is guarded
 by `#if SWIFT_PACKAGE` so it compiles under both SwiftPM and Xcode.
+Since 2026-12-19 `project.yml` has a second target, `MaxCandelaWidgets`
+(`type: app-extension`, embedded in the app's `PlugIns`; its own
+`Resources/Widgets-Info.plist` and `Resources/MaxCandelaWidgets.entitlements`:
+sandbox + app group). SwiftPM can't build an app extension, so the widgets
+exist only in Xcode builds.
 
 The CLI path (`scripts/bundle-macos.sh --pkg`) still exists as an alternative.
 
@@ -1598,6 +2098,68 @@ does disabling instantly restore it) is required before claiming it works.
 
 ## Current status / TODO
 
+- [ ] **Desktop widgets (2026-12-19) — in 2.1.11 (31), submitted for review
+      2026-12-20 (see that entry); the "not committed, in no build" below
+      is the state they were written in.**
+      AI Usage, Timer & Focus, World Clock and System as WidgetKit widgets;
+      one new entitlement (app group). Placed from the test copy and seen
+      2026-12-20; the layouts were redone that day to fill their frames.
+      Details and the seen / not verified lists under "Widgets". Next:
+      Daniel's verdict on the new layouts, the open checks (a click, a
+      placed Timer widget); then site, `/privacy`, listing, review notes,
+      and a 2.1.11 (31). **Switches, a fifth widget with tiles that turn
+      tools on and off, was added 2026-12-20**, and an icons-only version
+      of it as a sixth: both work from the shell on the test copy, neither
+      has been pressed as a placed widget ("The Switches widget"). The
+      same day Timer & Focus got start / cancel / pause / skip / stop
+      buttons, and System and AI Usage a refresh button ("Buttons on the
+      other widgets"): Daniel clicked Timer & Focus on placed widgets
+      (works; the 5 s lag he reported is fixed), the rest were pressed
+      from the shell only.
+      Review notes must then also say that a widget's tile switches tools
+      in the app and starts the app, without a window, when it isn't
+      running. When done with the test copy:
+      `scripts/smoke/widget-test-copy.sh --remove`.
+- [ ] **Claude plan limits in AI Usage (2026-12-19) — in 2.1.11 (31),
+      submitted for review 2026-12-20; still never clicked in a sandboxed
+      build.** The 5-hour and weekly percentages of a Claude plan, read
+      from Claude Code's status line, turned on with one click (Daniel's
+      call the same day); details, what was and wasn't verified, and the
+      before-it-ships list are under "AI Usage" ▸ "Claude plan limits".
+      Open: click Turn On in a sandboxed copy (screen unlocked); install the
+      status line on a real Claude Code and compare the menu with `/usage`;
+      then the site, `/privacy` and listing text, the App Review notes, and
+      a 2.1.11 (31).
+- [ ] **Comparison pages rewritten to sell MaxCandela (2026-12-19) —
+      committed and pushed to `main` 2026-12-20 (Daniel: "ok now deploy");
+      Request Indexing on the three pages is still to do.** Daniel, about `/betterdisplay-alternative/`:
+      "a bad comparation … we need my website to be better not promoting the
+      competers". All three pages had a "Choose <competitor> if…" list, a
+      link to the competitor's site and a "Try both" ending; the BrightIntosh
+      page opened with "the cheapest way to get the boost". Now each has an
+      h1 that states the gain (the `<title>` carries "<X> alternative for XDR
+      brightness — MaxCandela"), a "Why pick MaxCandela over X" list, a table
+      whose MaxCandela column reads first (`.ours` in `globals.css`), the App
+      Store badge top and bottom, and **no URL of a competitor anywhere on
+      the site**, visible or hidden (`comparisonSchema` now takes the other
+      app's name only; its `mentions.url` is gone — Daniel, same day: "delete
+      all the url that moves users out"). The links that still leave the
+      site are the App Store, Apple's pages cited as sources in the guides,
+      one Digital Trends citation on `/how-it-works/`, and the Apple / Google
+      / RevenueCat links on `/privacy`, `/terms` and `/support`. **The rule, repeated in each
+      file's header comment:** a fact about the other app appears only where
+      it is compared with ours, and it still has to be true. So the prices
+      we lose on stay in the tables (BrightIntosh $1.99; Vivid €10 on its own
+      site, which is why that page says "less *in the Mac App Store*"), and
+      one section per page, "Does MaxCandela replace X?", says what
+      MaxCandela does not do plus the PROLED / M5 Pro·Max caveat. Every
+      competitor fact was re-read from its source that day (only change:
+      BrightIntosh 6.0.14). The pages also still said "26 tools"; they now
+      say 28 other / 29, as the home page does. `/how-it-works/`'s "Which
+      apps" table: last column is "What you get", Setapp and "sold direct"
+      for Vivid dropped. tsc, lint and `npm run build` pass; seen in Chrome
+      at desktop width and at 390 px (iframe). After it deploys: Request
+      Indexing on the three pages.
 - [x] **Rating request widened to tool users (2026-12-13; was the growth
       TODO of 2026-12-04).** `ReviewPrompt` kept its boost route and gained a
       tool route: any row chosen in the status menu (`NSMenu.didSendAction
@@ -1943,16 +2505,68 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [ ] **2.1.10 (30)** — current source version, archived
+- [ ] **2.1.11 (31)** — source version since 2026-12-20 (Daniel, after
+      trying the widgets: "ok looks good check all then update the
+      version"). `project.yml` and `Info.plist`; the widget extension takes
+      both numbers from the build settings. Over 2.1.10 (30) it has the six
+      desktop widgets and Claude plan limits. **Archived 2026-12-20**
+      (`build/MaxCandela-2.1.11-31.xcarchive`) at Daniel's request.
+      **Daniel uploaded it from the Organizer and submitted it the same
+      day:** App Store Connect shows V2.1.11+31 "Waiting for Review" and
+      build 31 "Ready to Submit" in the build list (seen 2026-12-20). The
+      tree it was built from was committed and merged to `main` that day
+      ("ok now deploy"). **It went in with 2.1.10's description and App
+      Review notes** — no word on the widgets, the app group or what Turn
+      On writes in .claude; the page says some information can still be
+      edited while a version waits for review. Read
+      back from the archive: app, widget and archive record all 2.1.11
+      (31); universal; team YU66583SCF, both signatures valid, Apple
+      Development as every archive before it (the export re-signs); the
+      app's seven entitlements and the widget's two, no get-task-allow;
+      GA secret (22 characters), RevenueCat key and Google client ID in;
+      no DEBUG strings; six widget kinds; plist written before the key
+      script. The archive made no provisioning calls (none in the log, no
+      embedded profile, same as 2.1.10's): the App ID and profile for
+      `com.maxcandela.MaxCandela.Widgets` were created by Daniel's upload
+      from the Organizer. Checked that day: `swift build`
+      (debug and release), 416 tests, the web's tsc, lint and build; Xcode
+      Debug, Release and universal Release builds; two local ad hoc
+      archives (universal, app and widget both 2.1.11 (31), no DEBUG
+      strings, the app's seven entitlements and the widget's two, GA secret
+      in); every widget button pressed from the shell on the test copy
+      rebuilt at 2.1.11 (31), each effect read outside the app; the seven
+      placed widgets captured and read. **That check found the post-build
+      script running before Info.plist was written** (see "App Store
+      build"): fixed in `project.yml`. Not run: the Release build itself
+      (it would write into the store group's container). Before it is
+      submitted: `/privacy` (widget figures kept in a file on the Mac;
+      MaxCandela writes in the .claude folder when plan limits are turned
+      on), the listing's App Review notes (the app group,
+      the widgets, a press starting the app without a window, what Turn On
+      writes) and description — **What's New for 2.1.11 is written**
+      (`docs/app-store-listing.md`, 2026-12-20, 2,892 characters, for a
+      reader coming from 2.1.6; the six translations still carry the
+      2.1.10 notes) and **saved in App Store Connect's V2.1.11+31 record
+      the same day** (read back after a reload; "Prepare for Submission",
+      no build attached yet, description and review notes still 2.1.10's), `/support`, the home page and store screenshots if widgets
+      are to be shown; then Archive as usual — automatic signing will
+      create an App ID and profile for `com.maxcandela.MaxCandela.Widgets`.
+      2.1.10 (30) was pulled from review by Daniel the same day, so
+      nothing is in the way.
+- [ ] **2.1.10 (30)** — archived
       (`build/MaxCandela-2.1.10-30.xcarchive`) and uploaded to App Store
-      Connect 2026-12-18 19:51 KST ("Upload succeeded", processing; not seen
-      in App Store Connect afterwards, the browser session had expired), **not
-      attached to a version yet**: 2.1.9 (29) is still the build in review. It has the 17 app
+      Connect 2026-12-18 19:51 KST. **Submitted for review that evening**
+      as V2.1.10+30, in place of build 2.1.9 (29) — so says
+      `docs/app-store-listing.md` and commit `2314b38` ("as submitted to
+      the App Store"); this file said "not attached yet" until 2026-12-20.
+      Not live on 2026-12-20: the store still serves 2.1.6 (iTunes lookup).
+      **Daniel pulled it from review on 2026-12-20** ("i canceled 30 so
+      lets arcive the new ine"): 2.1.11 (31) takes its place, and build 30
+      stays in App Store Connect unused.
+      It has the 17 app
       fixes of 2026-12-18 (AI Usage crashes on a damaged log timestamp or a
       non-finite number; clipboard history and shelf overwritten when Pro
-      lapses; Extra Dock placement). To ship it: remove V2.1.9+29 from review,
-      attach build 2.1.10 (30), rename the version V2.1.10+30, paste the three
-      texts again, submit (Daniel wants to look before it is submitted).
+      lapses; Extra Dock placement).
       **A wrongly numbered 2.1.9 (30) with the same code is also in App Store
       Connect, uploaded 2026-12-18 morning: never attach it** (Daniel: the
       version follows the build, 30 is 2.1.10). Checked on a
@@ -2053,15 +2667,15 @@ does disabling instantly restore it) is required before claiming it works.
       reports (checked 2026-09-03) and what the store lists as ready.
       Bump the *build* number for every upload; Apple only
       requires increasing values, so the skipped 1.1.0–1.1.4 are harmless.
-      Version numbering state, as of 2026-12-18 (several different things,
+      Version numbering state, as of 2026-12-20 (several different things,
       easy to confuse — check them all before assuming a fix is missing):
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.10 (30) | 2026-12-18 — archived and uploaded 19:51 KST (upload accepted; processing not confirmed), not attached to a version yet; a wrongly numbered 2.1.9 (30) with the same code is also there, unused; build 2.1.9 (29) is the one in review and lacks the 2026-12-18 fixes; 2.1.8 (28) predates the link guides and Extra Dock |
-  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.9+29 "Waiting for Review" (submitted 2026-12-14) with build 2.1.9 (29) (the 2.1.7 record, pulled from review 2026-12-14); builds 27 and 28 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
-  | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-13 |
-  | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release |
+  | This repo | 2.1.11 (31) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
+  | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
 
       **A fix you can't see is usually a build older than the fix** — confirm
       with `defaults read /Applications/MaxCandela.app/Contents/Info
@@ -2368,6 +2982,20 @@ None of these are code; all were verified live on 2026-08-27.
 Keep this list current as work lands.
 
 ## Gotchas
+
+- **`xcodebuild` registers what it builds with Launch Services**, and since
+  the widgets that means a widget provider: a plain Debug or Release build
+  anywhere on disk shows up in `pluginkit -m -p com.apple.widgetkit-extension`
+  as `com.maxcandela.MaxCandela.Widgets`, i.e. as the store app's widgets,
+  from a build that can't open the group. After a build that isn't going to
+  be archived: `pluginkit -r <…>.appex`, `lsregister -u <…>.app`, delete the
+  product (`scripts/smoke/widget-test-copy.sh` does). Found 2026-12-19.
+
+- **A date saved as seconds since 1970 and read back is not bit-for-bit the
+  same** unless it is a whole second, so `==` on a decoded `Date` fails now
+  and then. The widget feed compares encoded bytes and the focus check has a
+  tolerance; tests that compare what was read with what was written use
+  whole seconds (`wholeNow` in `WidgetTests`).
 
 - **The App Store Connect version field is Daniel's to name: "V<version>+<build>"**
   ("V2.1.9+29"), shown to customers verbatim ("V 2.1.6+26"). That is on

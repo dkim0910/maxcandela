@@ -12,10 +12,12 @@ import AppKit
 /// entitlement; no new one.
 ///
 /// Only documented usage APIs are used. Subscription plans (ChatGPT Plus,
-/// Claude Pro/Max, the Gemini app) publish none, and the menu says so rather
-/// than scraping a private endpoint. Claude Code is the one local source:
-/// its own logs, in a folder the user picks (security-scoped bookmark under
-/// the existing user-selected-files entitlement).
+/// the Gemini app) publish none, and the menu says so rather than scraping
+/// a private endpoint. Claude Code is the one local source: its own logs,
+/// in a folder the user picks (security-scoped bookmark under the existing
+/// user-selected-files entitlement) — and a Claude Pro / Max plan's limits,
+/// which Claude Code's documented status line saves into that same folder
+/// once the user has turned them on (ClaudePlanLimits).
 final class AIUsageTool: MenuTool {
     let menuItem = NSMenuItem(title: "AI Usage", action: nil, keyEquivalent: "")
     var onStatusChange: (() -> Void)?
@@ -31,6 +33,8 @@ final class AIUsageTool: MenuTool {
     private var lastError: [AIProvider: AIUsageError] = [:]
     private var updatedAt: [AIProvider: Date] = [:]
     private var inFlight: Set<AIProvider> = []
+    /// When the widget's refresh button was last pressed.
+    private var widgetAsked: Date?
     private var refreshTimer: Timer?
 
     private static let linkedKey = "com.maxcandela.aiusage.linked"
@@ -61,7 +65,12 @@ final class AIUsageTool: MenuTool {
         menuItem.symbol("gauge.with.needle")
         client.googleFetcher = { [google] now in try await google.fetch(now: now) }
         rebuild()
+        // A placed AI Usage widget is a pin that isn't in the menu bar.
+        WidgetFeed.shared.onPlacementChange = { [weak self] in self?.restartTimer() }
         restartTimer()
+        // With accounts linked the widget keeps what it showed last until
+        // the first read comes in; with none, it should say so.
+        if linked.isEmpty { publishToWidget() }
     }
 
     func menuWillOpen() {
@@ -165,32 +174,58 @@ final class AIUsageTool: MenuTool {
         }
         rebuild()
         updateStatus()
+        publishToWidget()
     }
 
-    /// While something is pinned, re-reads it on its own clock
-    /// (`pinnedEvery`), so the menu-bar figure stays current without the menu
-    /// being opened.
+    // MARK: Widget
+
+    /// The AI Usage widget: the linked accounts, as their rows read now.
+    private func publishToWidget(urgent: Bool = false) {
+        let feed = WidgetFeed.shared
+        guard feed.isActive else { return }
+        // Asked for by a press on the widget a moment ago: not held back
+        // with the routine updates.
+        let urgent = urgent || widgetAsked.map { Date().timeIntervalSince($0) < 60 } ?? false
+        let saved = feed.savedAIUsage?.accounts ?? []
+        let accounts = linked.map { provider in
+            AIUsageWidgetData.Account(provider: provider, report: lastGood[provider], error: lastError[provider],
+                                      updatedAt: updatedAt[provider],
+                                      saved: saved.first { $0.id == provider.rawValue })
+        }
+        feed.setAIUsage(AIUsageWidgetData(accounts: accounts), urgent: urgent)
+    }
+
+    /// What is re-read without the menu being opened: the pinned accounts,
+    /// and every linked one while an AI Usage widget is placed.
+    private var keptFresh: [AIProvider] {
+        WidgetFeed.shared.placed.contains(.aiUsage) ? linked : pinned
+    }
+
+    /// While something is pinned or the widget is placed, re-reads it on its
+    /// own clock (`pinnedEvery`), so the figure stays current without the
+    /// menu being opened.
     private func restartTimer() {
         refreshTimer?.invalidate()
         refreshTimer = nil
-        guard !pinned.isEmpty else {
+        let fresh = keptFresh
+        guard !fresh.isEmpty else {
             updateStatus()
             return
         }
-        let every = pinned.map(Self.pinnedEvery).min() ?? 15 * 60
+        let every = fresh.map(Self.pinnedEvery).min() ?? 15 * 60
         let timer = Timer(timeInterval: every, repeats: true) { [weak self] _ in
             self?.refreshPinned()
         }
         timer.tolerance = every / 6
         RunLoop.main.add(timer, forMode: .common)
         refreshTimer = timer
-        refresh(force: false, only: pinned)
+        refresh(force: false, only: fresh)
         updateStatus()
     }
 
     private func refreshPinned() {
         let now = Date()
-        let due = pinned.filter { provider in
+        let due = keptFresh.filter { provider in
             guard let at = updatedAt[provider] else { return true }
             return now.timeIntervalSince(at) >= Self.pinnedEvery(provider) - 30
         }
@@ -300,6 +335,14 @@ final class AIUsageTool: MenuTool {
         } else if let at = updatedAt[provider] {
             menu.addItem(disabled("Updated \(AIFormat.ago(at, from: Date()))"))
         }
+        if provider == .claudeCode {
+            // Named for what it does next: set the status line up, or take
+            // it out again once the limits are showing.
+            let title = lastGood[provider]?.hasPlanLimits == true ? "Turn Off Plan Limits…" : "Show Plan Limits…"
+            let limits = NSMenuItem(title: title, action: #selector(showPlanLimits), keyEquivalent: "")
+            limits.target = self
+            menu.addItem(limits.symbol("percent"))
+        }
         if provider.usagePage != nil {
             let open = NSMenuItem(title: "Open Usage Page", action: #selector(openUsagePage(_:)), keyEquivalent: "")
             open.target = self
@@ -327,6 +370,24 @@ final class AIUsageTool: MenuTool {
 
     @objc private func refreshNow() { refresh(force: true) }
 
+    /// The AI Usage widget's refresh button: every linked account, now.
+    /// Back when all have answered or after `limit` seconds, whichever is
+    /// first, with the widget's file written either way; an answer that
+    /// comes later still reaches the widget at once (`widgetAsked`).
+    @MainActor
+    func refreshForWidget(limit: TimeInterval = 5) async {
+        #if DEBUG
+        if WidgetFeed.shared.renewSample() { return }
+        #endif
+        widgetAsked = Date()
+        refresh(force: true)
+        let deadline = Date().addingTimeInterval(limit)
+        while !inFlight.isEmpty, Date() < deadline {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        publishToWidget(urgent: true)
+    }
+
     @objc private func togglePin(_ sender: NSMenuItem) {
         guard let provider = provider(of: sender) else { return }
         var current = pinned
@@ -349,18 +410,31 @@ final class AIUsageTool: MenuTool {
     /// provider until deleted there), then removes everything stored here.
     @objc private func unlink(_ sender: NSMenuItem) {
         guard let provider = provider(of: sender) else { return }
+        // Claude Code's status line is the user's own setting and keeps
+        // running after an unlink, so the dialog says so and offers the way out.
+        let hasPlanLimits = provider == .claudeCode && lastGood[provider]?.hasPlanLimits == true
         let alert = NSAlert()
         alert.messageText = "Unlink \(provider.title)?"
-        alert.informativeText = provider.unlinkExplanation
+        alert.informativeText = provider.unlinkExplanation + (hasPlanLimits ? "\n\n" + ClaudePlanLimits.unlinkNote : "")
         alert.addButton(withTitle: "Unlink")
         alert.addButton(withTitle: "Cancel")
-        if provider.revokePage != nil { alert.addButton(withTitle: "Unlink and Open Key Page") }
+        if provider.revokePage != nil {
+            alert.addButton(withTitle: "Unlink and Open Key Page")
+        } else if hasPlanLimits {
+            alert.addButton(withTitle: "Unlink and Turn Off Plan Limits")
+        }
         NSApp.activate(ignoringOtherApps: true)
         let answer = alert.runModal()
         guard answer == .alertFirstButtonReturn || answer == .alertThirdButtonReturn else { return }
 
+        // The status line comes out first, while the link still opens the folder.
+        if answer == .alertThirdButtonReturn, provider.revokePage == nil, hasPlanLimits {
+            changePlanLimits(on: false)
+        }
         let keyRemoved = forget(provider)
-        if answer == .alertThirdButtonReturn, let page = provider.revokePage { NSWorkspace.shared.open(page) }
+        if answer == .alertThirdButtonReturn, let page = provider.revokePage {
+            NSWorkspace.shared.open(page)
+        }
         guard !keyRemoved else { return }
         let account = provider == .google ? GoogleUsage.keychainAccount : provider.keychainAccount
         let leftover = NSAlert()
@@ -390,6 +464,7 @@ final class AIUsageTool: MenuTool {
         pinned = pinned.filter { $0 != provider }
         rebuild()
         restartTimer()
+        publishToWidget(urgent: true)
         return keyRemoved
     }
 
@@ -493,6 +568,9 @@ final class AIUsageTool: MenuTool {
         }
         rebuild()
         updateStatus()
+        publishToWidget(urgent: true)
+        // A new account joins the ones the placed widget keeps fresh.
+        if WidgetFeed.shared.placed.contains(.aiUsage) { restartTimer() }
     }
 
     private func explain(_ title: String, _ text: String) {
@@ -509,17 +587,155 @@ final class AIUsageTool: MenuTool {
 
         OpenAI, OpenRouter, DeepSeek, Kimi and Ollama report as their APIs do. Claude API cost covers finished UTC days; its tokens arrive within about 30 minutes. Gemini figures come from Google Cloud Monitoring and count requests and tokens, not money.
 
-        Claude Code is counted from its own logs in the .claude folder on this Mac, which MaxCandela only reads: tokens, not money, and not claude.ai chats or other Macs.
+        Claude Code is counted from its own logs in the .claude folder on this Mac: tokens, not money, and not claude.ai chats or other Macs.
 
-        Not available: ChatGPT Plus or Pro, Claude Pro or Max and Gemini app limits — none of them has a public API. Groq and Perplexity publish no usage API either.
+        A Claude Pro, Max or Ultra plan's 5-hour and weekly limits can be shown as well: choose Claude Code ▸ Show Plan Limits… and click Turn On. Claude Code hands those figures to its status line, and MaxCandela makes that a small script that saves them in the .claude folder. They cover your whole plan, and they update while Claude Code is in use.
+
+        Not available: ChatGPT Plus or Pro and Gemini app limits — neither has a public API. Groq and Perplexity publish no usage API either.
         """)
+    }
+
+    // MARK: Claude plan limits
+
+    /// Says what turning plan limits on (or, once they show, off) changes in
+    /// Claude Code; its first button does it (Daniel, 2026-12-19: one click,
+    /// not a command pasted into Terminal).
+    @objc private func showPlanLimits() {
+        let isSetUp = lastGood[.claudeCode]?.hasPlanLimits == true
+        let alert = NSAlert()
+        alert.messageText = isSetUp ? "Turn Off Claude Plan Limits?" : "Show Your Claude Plan Limits"
+        alert.informativeText = isSetUp ? ClaudePlanLimits.turnOffGuide : ClaudePlanLimits.turnOnGuide
+        alert.addButton(withTitle: isSetUp ? "Turn Off" : "Turn On")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        changePlanLimits(on: !isSetUp)
+    }
+
+    private enum PlanLimitsChange {
+        case on(ClaudePlanLimits.TurnOn)
+        case off(ClaudePlanLimits.TurnOff)
+    }
+
+    /// Turns plan limits on or off in the linked folder. A link that allows
+    /// only reading (saved before this could be done from the app, or a
+    /// picked `projects` folder, whose parent the sandbox won't open) is
+    /// asked for once more, with write access, and kept that way. False when
+    /// nothing changed; the user has been told why.
+    @discardableResult
+    private func changePlanLimits(on: Bool) -> Bool {
+        let reader = client.claudeCode
+        let change: (URL) throws -> PlanLimitsChange = { folder in
+            on ? .on(try ClaudePlanLimits.turnOn(in: folder)) : .off(try ClaudePlanLimits.turnOff(in: folder))
+        }
+        let outcome: PlanLimitsChange
+        do {
+            outcome = try reader.withConfigFolder(change)
+        } catch where ClaudePlanLimits.isPermissionError(error) {
+            guard let folder = askForWriteAccess() else { return false }
+            do {
+                outcome = try change(folder)
+            } catch {
+                planLimitsFailed(on: on, error)
+                return false
+            }
+            if let fresh = ShelfBookmark.make(for: folder, readOnly: false) { reader.relink(to: fresh, folder: folder) }
+        } catch {
+            planLimitsFailed(on: on, error)
+            return false
+        }
+
+        switch outcome {
+        case .on(.done), .off(.done):
+            break
+        case .on(.theirs(let line)):
+            offerToCopy("You already have a status line",
+                        "MaxCandela left it alone and saved its script. To show your plan limits, add this line to your status line script, after it has read its input into $input:\n\n\(line)",
+                        copy: line, button: "Copy Line")
+        case .on(.settingsNotPlainJSON(let entry)):
+            offerToCopy("Claude Code's settings weren't changed",
+                        "settings.json in your .claude folder isn't plain JSON (it may hold comments), so MaxCandela left it alone. Its script is saved: add this to settings.json yourself to show your plan limits:\n\n\(entry)",
+                        copy: entry, button: "Copy")
+        case .off(.theirsLeft):
+            explain("Your own status line was left alone",
+                    "MaxCandela deleted its script and the saved figures. If you added a line for MaxCandela to your status line script, remove it there.")
+        }
+        refresh(force: true, only: [.claudeCode])
+        rebuild()
+        return true
+    }
+
+    /// The open panel again, this time to let MaxCandela write in `.claude`.
+    /// Only a folder with Claude Code's `projects` folder in it is taken.
+    private func askForWriteAccess() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.showsHiddenFiles = true
+        panel.directoryURL = (try? client.claudeCode.withConfigFolder { $0 }) ?? ClaudeCodeLogReader.defaultFolder
+        panel.prompt = "Allow"
+        panel.message = ClaudePlanLimits.writeAccessMessage
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let folder = panel.url else { return nil }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: folder.appendingPathComponent("projects").path, isDirectory: &isDirectory),
+              isDirectory.boolValue else {
+            explain("That isn't Claude Code's folder",
+                    "Choose the .claude folder in your home folder, the one with Claude Code's projects folder inside. Nothing was changed.")
+            return nil
+        }
+        return folder
+    }
+
+    /// When the app can't make the change, the Terminal commands still can
+    /// (a settings.json linked in from outside the folder, say).
+    private func planLimitsFailed(on: Bool, _ error: Error) {
+        let reason: String
+        if error is ClaudePlanLimits.SettingsUnchanged {
+            reason = "Claude Code's settings.json couldn't be changed safely, so it was left alone."
+        } else if ClaudePlanLimits.isPermissionError(error) {
+            reason = "macOS didn't let MaxCandela write there."
+        } else if let error = error as? AIUsageError {
+            reason = error.message(for: .claudeCode) + "."
+        } else {
+            reason = error.localizedDescription
+        }
+        let alert = NSAlert()
+        alert.messageText = on ? "Plan limits weren't turned on" : "Plan limits weren't turned off"
+        alert.informativeText = reason + "\n\nYou can do it from Terminal instead: click Copy and Open Terminal, paste (⌘V) and press Return."
+        alert.addButton(withTitle: "Copy and Open Terminal")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        copyForTerminal(on ? ClaudePlanLimits.setupCommand : ClaudePlanLimits.removalCommand, openTerminal: true)
+    }
+
+    private func offerToCopy(_ title: String, _ text: String, copy: String, button: String) {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.addButton(withTitle: button)
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(copy, forType: .string)
+    }
+
+    private func copyForTerminal(_ command: String, openTerminal: Bool) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(command, forType: .string)
+        guard openTerminal else { return }
+        NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app"),
+                                           configuration: NSWorkspace.OpenConfiguration())
     }
 
     // MARK: Claude Code
 
     /// Explains, then asks for the folder in an open panel — the sandbox's way
-    /// of letting the user hand over one folder, read-only. Saves nothing until
-    /// a read of it has worked.
+    /// of letting the user hand over one folder. Only plan limits ever write
+    /// there (`changePlanLimits`). Saves nothing until a read of it has worked.
     private func linkClaudeCode() {
         let intro = NSAlert()
         intro.messageText = "Link Claude Code on This Mac"
@@ -536,10 +752,11 @@ final class AIUsageTool: MenuTool {
         panel.showsHiddenFiles = true
         panel.directoryURL = ClaudeCodeLogReader.defaultFolder
         panel.prompt = "Choose"
-        panel.message = "Choose the .claude folder in your home folder. MaxCandela only reads it."
+        panel.message = "Choose the .claude folder in your home folder. MaxCandela reads it, and writes there only if you turn on plan limits."
         NSApp.activate(ignoringOtherApps: true)
         guard panel.runModal() == .OK, let folder = panel.url else { return }
-        guard let bookmark = ShelfBookmark.make(for: folder) else {
+        // Read-write, so turning plan limits on later takes one click.
+        guard let bookmark = ShelfBookmark.make(for: folder, readOnly: false) else {
             explain("Claude Code wasn't linked", "macOS didn't let MaxCandela keep access to that folder. Nothing was saved.")
             return
         }

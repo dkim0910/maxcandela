@@ -346,7 +346,7 @@ export default function HowItWorksPage() {
       <h2 id="apps">Which apps make a Mac brighter than max?</h2>
       <p>
         Four Mac apps use the XDR reserve for everyday content. They differ in
-        how you set the brightness, what they cost and what else they do.
+        what they cost, how you can try them and what you get for the money.
       </p>
       <div className="table-scroll">
         <table>
@@ -355,23 +355,26 @@ export default function HowItWorksPage() {
               <th scope="col">App</th>
               <th scope="col">Price</th>
               <th scope="col">Free trial</th>
-              <th scope="col">How you set it</th>
+              <th scope="col">What you get</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr className="ours">
               <th scope="row">MaxCandela (ours)</th>
               <td>$9.99 once or $0.99 a month, Mac App Store</td>
-              <td>14 days of everything</td>
-              <td>A switch: on is as bright as macOS allows right now, with its own heat guard</td>
+              <td>14 days of everything; 15 tools stay free afterwards</td>
+              <td>
+                One switch to as bright as macOS allows right now, with its own
+                heat guard, plus 28 other menu-bar tools
+              </td>
             </tr>
             <tr>
               <th scope="row">
                 <Link href="/vivid-alternative/">Vivid</Link>
               </th>
-              <td>$14.99 once in the Mac App Store (US); also sold direct and in Setapp</td>
-              <td>Half the screen, free with no time limit</td>
-              <td>Your brightness keys, with twice the range</td>
+              <td>$14.99 once in the Mac App Store (US)</td>
+              <td>Half the screen only, with no time limit</td>
+              <td>A brightness app: the brightness keys get an extended range</td>
             </tr>
             <tr>
               <th scope="row">
@@ -379,7 +382,7 @@ export default function HowItWorksPage() {
               </th>
               <td>$1.99 once in the Mac App Store (US)</td>
               <td>3 days</td>
-              <td>A slider for how much extra brightness</td>
+              <td>A brightness app: a slider for how much extra brightness</td>
             </tr>
             <tr>
               <th scope="row">
@@ -387,13 +390,13 @@ export default function HowItWorksPage() {
               </th>
               <td>$21.99 Pro licence, sold direct</td>
               <td>14 days</td>
-              <td>A slider past 100%, inside a full display toolkit</td>
+              <td>A display-management toolkit; the brightness boost is one part of its Pro licence</td>
             </tr>
           </tbody>
         </table>
       </div>
       <p>
-        Competitor details as of December 2026; each name links to a full
+        Competitor details as of December 2026; each name links to our full
         comparison with its sources.
       </p>
 

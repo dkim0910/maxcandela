@@ -36,6 +36,14 @@ final class WorldClockTool: MenuTool {
         menuItem.submenu = submenu
         menuItem.symbol("globe")
         rebuild()
+        publishToWidget()
+    }
+
+    /// The World Clock widget shows the same cities, in the menu's order.
+    private func publishToWidget() {
+        let names = chosen
+        WidgetFeed.shared.setCities(Self.cities.filter { names.contains($0.name) }
+            .map { WorldClockWidgetData.City(name: $0.name, zone: $0.zone) })
     }
 
     func menuWillOpen() { rebuild() }
@@ -46,27 +54,11 @@ final class WorldClockTool: MenuTool {
     /// that actually causes missed meetings.
     static func row(city: String, zone: TimeZone, now: Date,
                     local: TimeZone = .current, locale: Locale = .current) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.timeZone = zone
-        formatter.timeStyle = .short
-        formatter.dateStyle = .none
-        var text = "\(city) — \(formatter.string(from: now))"
-
-        var there = Calendar(identifier: .gregorian)
-        there.timeZone = zone
-        var here = Calendar(identifier: .gregorian)
-        here.timeZone = local
-        let thereDay = there.dateComponents([.year, .month, .day], from: now)
-        let hereDay = here.dateComponents([.year, .month, .day], from: now)
-        // Compare the two wall-calendar dates as if they were in one zone.
-        var utc = Calendar(identifier: .gregorian)
-        utc.timeZone = TimeZone(identifier: "UTC")!
-        if let a = utc.date(from: thereDay), let b = utc.date(from: hereDay) {
-            let days = utc.dateComponents([.day], from: b, to: a).day ?? 0
-            if days > 0 { text += ", tomorrow" }
-            if days < 0 { text += ", yesterday" }
-        }
+        // The arithmetic is WorldClockMath's, which the widget shares.
+        var text = "\(city) — \(WorldClockMath.time(in: zone, at: now, locale: locale))"
+        let days = WorldClockMath.dayOffset(of: zone, at: now, local: local)
+        if days > 0 { text += ", tomorrow" }
+        if days < 0 { text += ", yesterday" }
         return text
     }
 
@@ -118,6 +110,7 @@ final class WorldClockTool: MenuTool {
             names.append(sender.title)
         }
         chosen = names
+        publishToWidget()
     }
 
     @objc private func copyRow(_ sender: NSMenuItem) {

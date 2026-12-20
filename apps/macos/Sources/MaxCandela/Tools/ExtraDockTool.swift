@@ -98,7 +98,12 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
 
     private var shown: Bool {
         get { defaults.bool(forKey: Self.shownKey) }
-        set { defaults.set(newValue, forKey: Self.shownKey) }
+        set {
+            defaults.set(newValue, forKey: Self.shownKey)
+            // Every way the dock goes up or down ends here: the menu, its
+            // own right-click menu, the shortcut, a first pin, the widget.
+            WidgetSwitchBoard.shared.noteChange()
+        }
     }
 
     private var showOpenApps: Bool {
@@ -360,10 +365,12 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
 
     @objc private func toggleShown() {
         ProGate.shared.run {
-            shown.toggle()
-            if shown { present(reveal: true) } else { dismiss() }
-            updateMenu()
-            if shown { showHelpOnce() }
+            if shown {
+                hideDock()
+            } else {
+                setShown(true)
+                showHelpIfFirstUse()
+            }
         }
     }
 
@@ -372,6 +379,24 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
         shown = false
         dismiss()
         updateMenu()
+    }
+
+    /// Up (on the screen or waiting at its edge), as the menu row says it.
+    var isShown: Bool { shown && ProGate.shared.isAllowed }
+
+    /// The menu row's two halves, also for the Switches widget, without the
+    /// first-use help (`showHelpIfFirstUse`). Putting it up without Pro does
+    /// nothing: the caller shows the offer.
+    func setShown(_ on: Bool) {
+        guard on else { return hideDock() }
+        guard ProGate.shared.isAllowed, !shown else { return }
+        shown = true
+        present(reveal: true)
+        updateMenu()
+    }
+
+    func showHelpIfFirstUse() {
+        if shown { showHelpOnce() }
     }
 
     // MARK: - How to use it
