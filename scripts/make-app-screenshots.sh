@@ -32,12 +32,15 @@ sleep 1
 #  - APP_SANDBOX_CONTAINER_ID makes the debug build take the App Store
 #    build's tool list (Window Snapping is hidden when sandboxed).
 #  - MAXCANDELA_MENU_LAYOUT=flat: the default layout, every tool listed.
+#  - MAXCANDELA_FORCE_WIDGETS=1: a bare debug run has no widget extension,
+#    and without one the menu leaves out "Add Desktop Widgets…", which the
+#    App Store build shows (WidgetHelp).
 shoot() {
   local shot="$1"; shift
   local frame; frame="$(mktemp -t maxcandela-shot)"
   rm -f "$frame"
   env APP_SANDBOX_CONTAINER_ID=screenshots MAXCANDELA_MENU_LAYOUT=flat \
-      MAXCANDELA_FORCE_TRIAL=licensed "$@" \
+      MAXCANDELA_FORCE_WIDGETS=1 MAXCANDELA_FORCE_TRIAL=licensed "$@" \
       MAXCANDELA_SHOT="$shot" MAXCANDELA_SHOT_OUT="$frame" "$BIN" >/dev/null 2>&1 &
   local pid=$!
   for _ in $(seq 1 60); do [ -s "$frame" ] && break; sleep 0.1; done

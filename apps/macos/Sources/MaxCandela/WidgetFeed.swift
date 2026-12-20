@@ -104,6 +104,9 @@ final class WidgetFeed {
     var onPlacementChange: (() -> Void)?
 
     var isActive: Bool { folder != nil }
+    /// Whether this build carries the widget extension, i.e. whether there
+    /// are widgets for the user to add (`WidgetHelp`).
+    var hasWidgets: Bool { hasExtension }
 
     /// The distributed notification a press on a widget arrives as
     /// (`WidgetSwitchBoard` listens); nil when there is no widget.

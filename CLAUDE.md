@@ -488,6 +488,10 @@ StoreManager           → StoreKit 2: product IDs, 14-day trial clock,
                          purchase, restore, Transaction.updates listener
 Analytics              → anonymous GA4 via the Measurement Protocol; off in DEBUG
 WelcomeViewController  → the first-run popover anchored to the ☀️
+WidgetHelp             → how to add the widgets: the "Add Desktop Widgets…"
+                         row under Search Tools (its dialog), and one
+                         sentence in the welcome. Only in a build that has
+                         the extension. Not in build 31 — see the TODO list.
 BoostAutomation       → Shortcuts actions + maxcandela://boost/on|off|toggle
                          route through MenuBarController.setBoostFromAutomation:
                          the click's rules, no dialogs. BoostIntents holds the
@@ -542,7 +546,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 416 across 24 suites (one per file in
+swift test                  # unit tests — 418 across 24 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -1854,7 +1858,8 @@ widgets have no licence check.
   (saved in App Store Connect) and the home page (`#widgets`,
   deployed the same day) have had widgets since 2026-12-20, and an eighth
   store screenshot shows them (in App Store Connect since that day).
-  `/support` and the six translated listings say nothing about widgets yet. `scripts/bundle-macos.sh`
+  `/support` has a "How do I add the widgets?" entry since 2026-12-20
+  (deployed); the six translated listings say nothing about widgets yet. `scripts/bundle-macos.sh`
   builds no extension, so a `dist/` app has no widgets (an ad hoc program
   that merely claims the group still launches — checked with a bare tool).
 
@@ -1953,6 +1958,7 @@ running instance first (`pkill -x MaxCandela`) to avoid two menu-bar icons.
 | `MAXCANDELA_GOOGLE_CLIENT_ID=….apps.googleusercontent.com swift run MaxCandela` | Offer Gemini under AI Usage ▸ Link an Account in a debug run (a bare binary has no Info.plist to read `GoogleOAuthClientID` from) |
 | `MAXCANDELA_WIDGET_DIR=/some/folder swift run MaxCandela` | Write the widgets' files (timer.json, world-clock.json, ai-usage.json, switches.json) into that folder, so what the app hands its widgets can be read without an Xcode build. Such a run also takes Switches presses, under a name of its own: `scripts/smoke/widget-press.swift` with `com.maxcandela.MaxCandela.dev.widget.press` (run 2026-12-20 under its first name, `….widget.switch`; the test copy's name does not reach it) |
 | `MAXCANDELA_WIDGET_SAMPLE=1` | The AI Usage widget gets the gallery's sample accounts; the tool's own figures are kept out of it (`scripts/smoke/widget-test-copy.sh --launch` sets it) |
+| `MAXCANDELA_FORCE_WIDGETS=1 swift run MaxCandela` | Say the build has widgets: shows "Add Desktop Widgets…" under Search Tools and the welcome's widgets sentence. A bare run has no widget extension, so without it both are absent. `scripts/make-app-screenshots.sh` sets it, so the menu captures match the App Store build |
 | `MAXCANDELA_RC_API_KEY=appl_… swift run MaxCandela` | Turn RevenueCat on in a debug run. Off otherwise — dev launches must not count as customers, and a bare binary has no Info.plist to read the key from. SDK output goes to the unified log, not stderr: `log show --last 5m --predicate 'subsystem CONTAINS "revenuecat"'` |
 
 **The offer-code sheet is NOT ours to position** (measured 2026-07-28, installed
@@ -2128,6 +2134,31 @@ does disabling instantly restore it) is required before claiming it works.
 
 ## Current status / TODO
 
+- [ ] **The app says its widgets exist (2026-12-20) — in the source, NOT
+      in build 31; goes out with the next build, 2.1.12 (32).** Daniel
+      asked whether the tutorial was still good; it was accurate, but
+      nothing in the app mentioned widgets, and a widget is added from the
+      desktop, so the menu never shows them ("fix all"). Now, in a build
+      that has the extension (`WidgetHelp.isAvailable`): a row **"Add
+      Desktop Widgets…"** right under Search Tools in both layouts, which
+      opens a dialog with the widgets and Apple's steps (Control-click the
+      wallpaper ▸ Edit Widgets; Notification Center; Remove Widget — Mac
+      User Guide, read that day), and one sentence in the first-run welcome
+      pointing at the row. People who update never see the welcome again
+      and there is no what's-new notice, so the row is what reaches them.
+      **Seen on the debug build** (`MAXCANDELA_FORCE_WIDGETS=1`, windows
+      captured by id): both welcome versions, the row under Search Tools,
+      the dialog. 418 tests; an Xcode Debug build compiles. Not run: a
+      signed build with the real extension.
+      **Before 2.1.12 is archived:** bump the version (the source still
+      says 2.1.11 (31), and is now ahead of that build); re-make every menu
+      capture, because the flat menu is one row taller (1,018 → 1,040 pt
+      sandboxed): `make-app-screenshots.sh` (it sets the flag), then
+      `optimize-web-images.sh`, `MenuMock`'s height and `.menu-shot`'s
+      margin (−455 → −477 px), and og.png. Until then the store shots and
+      the site show build 31's menu, which is right for what is in review.
+      The support page's widgets entry does not mention the row, for the
+      same reason.
 - [ ] **Desktop widgets (2026-12-19) — in 2.1.11 (31), submitted for review
       2026-12-20 (see that entry); the "not committed, in no build" below
       is the state they were written in.**
@@ -2714,7 +2745,7 @@ does disabling instantly restore it) is required before claiming it works.
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.11 (31) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
+  | This repo | 2.1.11 (31), **ahead of that build** since the afternoon of 2026-12-20 (the "Add Desktop Widgets…" row and the welcome's widgets sentence): the next archive is 2.1.12 (32) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
   | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 and resubmitted that afternoon with an eighth screenshot (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
