@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import MaxCandela
 
@@ -415,5 +416,23 @@ final class BoostLogicTests: XCTestCase {
         XCTAssertFalse(BoostOutcome.noHeadroom.succeeded)
         XCTAssertFalse(BoostOutcome.needsPro.succeeded)
         XCTAssertFalse(BoostOutcome.needsPro.message.isEmpty)
+    }
+
+    /// The trigger patch must be drawn slower than any display refreshes. At
+    /// the display's own rate its drawables never came free, and the render
+    /// loop held the main thread: "off" from a widget ran up to 12 s late.
+    func testTriggerPatchIsDrawnSlowerThanTheDisplay() {
+        XCTAssertLessThan(MetalRenderer.frameRate.maximum, 60)
+        XCTAssertGreaterThan(MetalRenderer.frameRate.minimum, 0)
+    }
+
+    /// Only a real click may toggle. Anything else — an Accessibility press
+    /// has no mouse event — opens the menu.
+    func testOnlyMouseClicksCountAsClicksOnTheIcon() {
+        XCTAssertTrue(MenuBarController.isMouseClick(.leftMouseUp))
+        XCTAssertTrue(MenuBarController.isMouseClick(.rightMouseUp))
+        for type: NSEvent.EventType in [.keyDown, .keyUp, .appKitDefined, .systemDefined, .applicationDefined] {
+            XCTAssertFalse(MenuBarController.isMouseClick(type))
+        }
     }
 }
