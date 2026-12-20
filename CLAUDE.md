@@ -1358,7 +1358,8 @@ deployed the same evening (merge `f451427`), checked live.
     `/support`, the home page's AI Usage line and both listing drafts say
     "Claude Code's tokens" and nothing about plan limits; `/privacy` must
     now also say that MaxCandela writes in the .claude folder when the user
-    turns plan limits on. App Review notes: say what Turn On writes (a
+    turns plan limits on (it does since 2026-12-20, and the App Review
+    notes in the 2.1.11 record say what Turn On writes). App Review notes: say what Turn On writes (a
     status line entry in Claude Code's settings.json and a small script
     Claude Code runs, only after the user clicks Turn On, in the folder the
     user picked) and that Turn Off removes it.
@@ -1823,7 +1824,7 @@ widgets have no licence check.
   `com.maxcandela.MaxCandela.Widgets`: Daniel's step. App Review notes: the
   app group (shared only between the app and its own widgets) and the
   widgets. `/privacy`: say that figures shown in a widget are kept in a file
-  on the Mac for it. `/support`, the home page, both listing drafts and the
+  on the Mac for it. (Both done 2026-12-20: see the 2.1.11 entry.) `/support`, the home page, both listing drafts and the
   store screenshots say nothing about widgets yet. `scripts/bundle-macos.sh`
   builds no extension, so a `dist/` app has no widgets (an ad hoc program
   that merely claims the group still launches — checked with a bare tool).
@@ -2516,9 +2517,17 @@ does disabling instantly restore it) is required before claiming it works.
       build 31 "Ready to Submit" in the build list (seen 2026-12-20). The
       tree it was built from was committed and merged to `main` that day
       ("ok now deploy"). **It went in with 2.1.10's description and App
-      Review notes** — no word on the widgets, the app group or what Turn
-      On writes in .claude; the page says some information can still be
-      edited while a version waits for review. Read
+      Review notes.** The notes were replaced the same day, while it waited
+      for review (the field stays editable; Daniel: "ok do 1 and 2"): they
+      now cover the widgets, the app group, a widget button starting the app
+      without a window, and what Turn On writes in .claude with its Terminal
+      fallback (`docs/app-store-listing.md`, 3,998 characters, read back
+      after a reload). The description in the record is still 2.1.10's.
+      **`/privacy` was brought up to date and deployed that day** (plan
+      limits writing in the .claude folder; widget figures kept in files on
+      the Mac; dated December 20, 2026). **`/support` still says AI Usage
+      and the Extra Dock "arrive in MaxCandela 2.1.10"** (twice): 2.1.10
+      never shipped, so that should read 2.1.11. Read
       back from the archive: app, widget and archive record all 2.1.11
       (31); universal; team YU66583SCF, both signatures valid, Apple
       Development as every archive before it (the export re-signs); the
@@ -2538,12 +2547,9 @@ does disabling instantly restore it) is required before claiming it works.
       placed widgets captured and read. **That check found the post-build
       script running before Info.plist was written** (see "App Store
       build"): fixed in `project.yml`. Not run: the Release build itself
-      (it would write into the store group's container). Before it is
-      submitted: `/privacy` (widget figures kept in a file on the Mac;
-      MaxCandela writes in the .claude folder when plan limits are turned
-      on), the listing's App Review notes (the app group,
-      the widgets, a press starting the app without a window, what Turn On
-      writes) and description — **What's New for 2.1.11 is written**
+      (it would write into the store group's container). Done since
+      (see above): `/privacy` and the App Review notes. Still 2.1.10's:
+      the description — **What's New for 2.1.11 is written**
       (`docs/app-store-listing.md`, 2026-12-20, 2,892 characters, for a
       reader coming from 2.1.6; the six translations still carry the
       2.1.10 notes) and **saved in App Store Connect's V2.1.11+31 record

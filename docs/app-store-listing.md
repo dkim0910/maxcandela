@@ -22,9 +22,16 @@ notes are still the 2.1.10 texts.
 
 **Daniel attached build 2.1.11 (31) and submitted it later that day**
 ("Waiting for Review", seen in App Store Connect), with those 2.1.10
-texts. The page says some information can still be edited while a version
-waits for review; the App Review notes are the field to bring up to date
-(the app group entitlement, the widgets, what Turn On writes).
+texts.
+
+**App Review notes for 2.1.11 written and saved in that record the same
+day, while it waited for review** (Daniel: "ok do 1 and 2"; the field stays
+editable there). They are the block under "App Review notes" below: 3,998
+characters, read back after a reload. New in them: the widgets, the app
+group entitlement, a widget button starting the app without a window, and
+what Turn On writes in the .claude folder (plus the Terminal fallback). To
+make room, the parts that passed review with 2.1.6 were shortened. The
+description and promotional text in the record are still 2.1.10's.
 
 
 Paste-ready text for App Store Connect, for **2.1.10** — the update that
@@ -232,42 +239,35 @@ Apple's limits for these two fields are short — check them in the form.
 ## App Review notes
 
 ```
-MaxCandela is a menu bar toolbox with no window and no Dock icon: click the sun icon in the menu bar to open the menu. (On a Mac that used an earlier version, a single click toggles the brightness boost; double-click or right-click opens the menu.)
-
-MENU LAYOUT AND QUIT
-The default flat menu is taller than a MacBook screen, so macOS scrolls it; Options > Menu Layout > Grouped by Category fits it on screen. Quit MaxCandela is always the last row.
+MaxCandela is a menu bar toolbox with no window and no Dock icon: click the sun icon in the menu bar to open the menu. (On a Mac that ran version 1, one click toggles the boost; double-click or right-click opens the menu.) The default menu is taller than a MacBook screen, so macOS scrolls it; Options > Menu Layout > Grouped by Category fits it. Quit MaxCandela is always the last row.
 
 NO SPECIAL HARDWARE NEEDED
-The XDR brightness boost needs a MacBook Pro 14"/16" with a Liquid Retina XDR display or a Pro Display XDR; elsewhere that row explains no boost is available. Screen recordings can't show the boost. Every other tool works on any Mac, except Hide Menu Bar Icons, which is not shown on macOS 27.
+The XDR brightness boost needs a MacBook Pro 14"/16" with a Liquid Retina XDR display or a Pro Display XDR; elsewhere that row says no boost is available. Every other tool works on any Mac (Hide Menu Bar Icons is not shown on macOS 27).
 
-FREE: Keep Awake, Timer, Focus, Breaks, Clipboard, Scratchpad, Color Picker, Generate, World Clock, Calendar, Sound, System, AI Usage, Desktop, Extra Dim. No purchase or permission.
+FREE: every tool under Tools, Extra Dim and all widgets. No purchase or permission.
+PRO ("Display" and "Pro Tools"): unlocked by the 14-day trial or either in-app purchase; afterwards "… — Pro" rows open the purchase dialog. Quit and Purchases > Restore Purchases are always available.
 
-PRO ("Display" and "Pro Tools"): unlocked by the 14-day trial or either in-app purchase; afterwards shown as "… — Pro" rows that open the purchase dialog. Quit and Purchases > Restore Purchases are always available.
+NEW: WIDGETS AND AN APP GROUP
+Six widgets (Control-click the desktop > Edit Widgets > MaxCandela): Switches, Switches (Icons Only), Timer & Focus, AI Usage, System, World Clock.
+• New entitlement: application-groups (YU66583SCF.com.maxcandela.MaxCandela), on the app and its widget extension only. The app saves what the widgets show (countdowns, cities, switch states, AI Usage figures) as small files in that container; the extension reads them.
+• Widget buttons are App Intents. The extension posts a distributed notification to the app, which acts under the menu's rules: a Pro switch needs the trial or a purchase, off is never restricted. If the app is not running, the extension opens it with NSWorkspace, not activated: it appears in the menu bar only, with no window.
 
-NO ACCESSIBILITY
-No tool uses the Accessibility API; the app never asks for it.
+NEW: AI USAGE (free: Tools > AI Usage)
+Usage, spend or balance from the user's own accounts at OpenAI, Anthropic, Google (Gemini API), Ollama, OpenRouter, DeepSeek and Kimi, via documented APIs. The user's key is kept in the Keychain and sent only to that service. No demo account: to test, link a provider with any text as the key; it is rejected and nothing is saved. Gemini uses Google sign-in (ASWebAuthenticationSession, read-only Cloud Monitoring); Google's verification is pending, so Google shows an "unverified app" notice.
+
+CLAUDE PLAN LIMITS (AI Usage > Claude Code)
+For users of Anthropic's Claude Code. The user links its folder (~/.claude) in an open panel; a folder without Claude Code's logs is not linked. Show Plan Limits… explains it. Only if the user clicks Turn On does the app write in that folder: a shell script (maxcandela-limits.sh), a statusLine entry in Claude Code's settings.json (an existing one is never replaced; the rest of the file is untouched) and maxcandela-limits.json. Claude Code, not MaxCandela, runs the script as its documented status line; it saves the plan's limit figures to that file and sends nothing. Turn Off Plan Limits… removes all three. If the write fails, a dialog offers the same steps as a Terminal command to copy; the app runs nothing itself.
 
 PERMISSIONS AND ENTITLEMENTS
-Requested only on first use of the tool, never at launch. Nothing they give access to is transmitted.
-• Screen Recording — Screenshot (Pro Tools > Screenshot > Capture Region…), Copy Text from Screen, Scan QR Code from Screen. Only what the user picks is captured; text and codes are read on-device with Vision.
-• Calendar (personal-information.calendars) — Pro Tools > Next Meeting > Allow Calendar Access…. The Calendar month view only uses access already granted.
-• Bluetooth (device.bluetooth) — Pro Tools > Bluetooth > Allow Bluetooth Access…. Connects or disconnects paired devices; reads the GATT Battery Level where offered.
-• System Audio Recording (device.audio-input) — Pro Tools > App Volume: play sound in an app, move its slider off 100%. A Core Audio process tap replays it at that level, live, never recorded. The microphone is never opened.
-• files.user-selected.read-write — File Shelf and Extra Dock bookmark files the user drops or picks, read-only. AI Usage's Claude Code row reads the log folder the user picks. Convert and Screenshot's Save… write only where the user picks in a save panel or folder picker. No pre-set save location, no Downloads entitlement.
-• Dim Background Windows reads only window bounds and owner PIDs. No pixels, no permission.
-
-AI USAGE (new, free: Tools > AI Usage)
-Usage, spend or balance from the user's own accounts at OpenAI, Anthropic, Google (Gemini API), Ollama, OpenRouter, DeepSeek and Kimi, via documented APIs. The user pastes their own key; it is kept in the Keychain and sent only to that service. No demo account: the accounts are the user's own. To test, link a key-based provider with any text: it says the key was rejected and saves nothing. Gemini uses Google sign-in (ASWebAuthenticationSession, read-only Cloud Monitoring); Google's verification of our app is pending, so Google shows an "unverified app" notice. No new entitlement.
-
-CLIPBOARD
-History is off by default (Tools > Clipboard > Keep Clipboard History), in memory only unless the Pro option "Remember After Quit" saves it in the app's container. Password-manager items are skipped.
+Asked for on first use, never at launch. Nothing they give access to is transmitted. No Accessibility API, no private APIs.
+• Screen Recording: Screenshot, Copy Text from Screen, Scan QR Code from Screen. Only what the user picks is captured; text and codes are read on-device.
+• Calendar: Next Meeting. Bluetooth: connects paired devices, reads their battery level.
+• System Audio Recording (device.audio-input): App Volume. A Core Audio process tap replays an app's sound at the chosen level, never recorded. The microphone is never opened.
+• files.user-selected.read-write: File Shelf and Extra Dock keep read-only bookmarks of files the user drops or picks. Convert and Screenshot's Save… write only where the user picks.
 
 OTHER
-• Desktop draws click-through windows at desktop level. No screen capture.
-• Extra Dock (new; Pro Tools > Extra Dock): apps open via NSWorkspace, websites in the default browser; auto-hide reads only the pointer position. No permission.
-• Breaks counts screen time from lock and sleep notifications, not input.
-• Shortcuts runs the user's shortcuts via shortcuts://. App Intents and maxcandela://boost/on|off|toggle follow the menu's rules: boost on needs the trial or a purchase; off is never restricted.
-• No private APIs. No data collected beyond the anonymous analytics in the privacy label.
+• Extra Dock (new; Pro Tools > Extra Dock) opens apps via NSWorkspace and websites in the browser; auto-hide reads only the pointer position.
+• No data collected beyond the anonymous analytics in the privacy label.
 ```
 
 ## Before submitting — not done
