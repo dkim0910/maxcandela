@@ -49,12 +49,24 @@ final class MetalRenderer {
 
     // MARK: - Render loop
 
+    /// How often the patch is redrawn: well below any display's refresh rate,
+    /// and that is the point. At the full 120 Hz the loop makes frames as fast
+    /// as the display takes them, so once all three drawables are in use they
+    /// stay in use: `nextDrawable()` then waits a whole frame, every frame,
+    /// on the main thread. Measured 2026-12-20: 490 of every 500 ms, with the
+    /// main queue starved for up to 12 s — "off" from a widget or a link
+    /// waited that long to run. Slower than the display, the drawables always
+    /// come free. The patch is one flat colour; 30 Hz is also the rate of the
+    /// fade it accompanies.
+    static let frameRate = CAFrameRateRange(minimum: 10, maximum: 30, preferred: 30)
+
     /// Drive the render loop from the hosting view's display link (the modern
     /// replacement for CVDisplayLink, which Apple deprecated in macOS 15). The
     /// link is tied to the view's screen and paced to its refresh rate.
     func start(view: NSView) {
         guard displayLink == nil else { return }
         let link = view.displayLink(target: self, selector: #selector(step))
+        link.preferredFrameRateRange = Self.frameRate
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

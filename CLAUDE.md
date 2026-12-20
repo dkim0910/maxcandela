@@ -436,7 +436,8 @@ DisplayManager         → enumerates NSScreens, reports EDR capability per scre
 EDROverlayWindow       → ~4×4 px borderless click-through corner window per
                          screen; hosts the CAMetalLayer EDR trigger patch
 MetalRenderer          → owns MTLDevice/queue; drives the CAMetalLayer render
-                         loop (CADisplayLink via NSView.displayLink); clears
+                         loop (CADisplayLink via NSView.displayLink, capped
+                         at 30 Hz on purpose — see Gotchas); clears
                          drawable to EDR white ×boost
 Preferences            → UserDefaults-backed enabled flag + boost level, Extra
                          Dim, Warmth and its schedule, the shortcut, excluded
@@ -546,7 +547,7 @@ swift build -c release      # release
 xcodegen generate && open MaxCandela.xcodeproj
                             # open in Xcode (Archive / App Store upload live there —
                             #   the .xcodeproj is gitignored, so generate it first)
-swift test                  # unit tests — 418 across 24 suites (one per file in
+swift test                  # unit tests — 420 across 24 suites (one per file in
                             #   Tests/MaxCandelaTests/). Pure logic only: no test can
                             #   observe the backlight, see "Verifying a
                             #   brightness change actually works".
@@ -941,7 +942,8 @@ recommendation from it. What landed, in that order:
    could be overtaken by a later `off` (off, on, off, on ran as off, off, on,
    on), so `BoostAutomation` now runs commands strictly in arrival order.
    Two batches before the fix also took 5–6 s to run; after it, ~60 ms. The
-   cause of the delay was not pinned down. **Shortcuts app itself not run**:
+   cause of the delay was found 2026-12-20: the render loop starving the
+   main queue (see the 30 Hz gotcha). **Shortcuts app itself not run**:
    the unsigned debug build cannot reach `linkd` (`NSCocoaErrorDomain 4097`
    in the log), so test the actions in a signed build. The scheme could only
    be driven with `open -a <build> <url>`: LaunchServices would not route
@@ -2134,6 +2136,29 @@ does disabling instantly restore it) is required before claiming it works.
 
 ## Current status / TODO
 
+- [ ] **2.1.12 (32)** — source version since 2026-12-20 (Daniel: "so fix
+      all and bive me the new build we can just change it"), to replace
+      2.1.11 (31) while that waits for review. Over 31: the "Add Desktop
+      Widgets…" row and welcome sentence, the two smoke-test fixes below,
+      and the small World Clock widget's "yesterday" (it was cut to
+      "yester…"). Archive: `build/MaxCandela-2.1.12-32.xcarchive`. All menu
+      pictures were re-made that day: store shots 1 to 6, the hero capture
+      (278×1069, `.menu-shot` margin −506 px; the older 1,018 pt capture was
+      cut off at Legal by macOS's scroll arrow) and og.png. The site says the
+      new tools "arrive in 2.1.12" in the source; **not deployed yet**. What
+      changes in App Store Connect is at the top of
+      `docs/app-store-listing.md`.
+- [ ] **Two bugs from the smoke test of 2026-12-20, fixed in the source,
+      NOT in build 31; go out with 2.1.12 (32).** (1) The boost's "off" from
+      a widget or a `maxcandela://` link ran 0.6 to 12 s late in about a
+      third of tries: the render loop starved the main queue (see the 30 Hz
+      gotcha). Any main-queue work was held up while the boost was on, so
+      older builds with this loop have it too. After the fix: 0 late of 11
+      links and 16 widget presses; lift and headroom constant over a 35 s
+      hold. (2) Pressing the ☀️ through Accessibility did nothing
+      (`NSApp.currentEvent` is nil then); it now opens the menu, in toggle
+      mode too. Measured on the sandboxed debug copy. Not run: VoiceOver
+      itself, a Release build, the boost judged by eye at 30 Hz.
 - [ ] **The app says its widgets exist (2026-12-20) — in the source, NOT
       in build 31; goes out with the next build, 2.1.12 (32).** Daniel
       asked whether the tutorial was still good; it was accurate, but
@@ -2745,7 +2770,7 @@ does disabling instantly restore it) is required before claiming it works.
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.11 (31), **ahead of that build** since the afternoon of 2026-12-20 (the "Add Desktop Widgets…" row and the welcome's widgets sentence): the next archive is 2.1.12 (32) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
+  | This repo | 2.1.12 (32) | set 2026-12-20, archived that day; 2.1.11 (31) was archived, uploaded and submitted earlier the same day |
   | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 and resubmitted that afternoon with an eighth screenshot (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
@@ -3087,6 +3112,14 @@ Keep this list current as work lands.
   Getting this wrong silently tests stale values *and* writes test values into
   the user's real install (found the hard way 2026-11-22).
 
+- **The EDR trigger is drawn at 30 Hz, never at the display's own rate**
+  (`MetalRenderer.frameRate`). At 120 Hz the drawables could all stay in use,
+  and `nextDrawable()` then waited a whole frame on the main thread every
+  frame: 490 of every 500 ms, measured 2026-12-20. Timers and Apple Events
+  still ran, so the app looked alive, but `DispatchQueue.main` and every
+  main-actor `Task` waited up to 12 s. A heartbeat from a background queue
+  (`DispatchQueue.main.async` against `CFRunLoopPerformBlock`) is what showed
+  it; `sample` misled, because it attached after the stall.
 - EDR headroom is **dynamic**. Code that samples it once and caches will clamp
   wrong. Observe it.
 - EDR requires a float pixel format (`.rgba16Float`) *and* an extended-linear

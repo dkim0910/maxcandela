@@ -839,7 +839,14 @@ final class MenuBarController {
     // MARK: - Actions
 
     @objc private func statusButtonClicked() {
-        guard let event = NSApp.currentEvent else { return }
+        // Pressed without the mouse: Accessibility (VoiceOver, Switch Control)
+        // runs the action with no mouse event behind it. Always the menu, in
+        // toggle mode too — such a press can't be a double- or right-click,
+        // so a toggle would leave no way to the menu, and to Quit.
+        guard let event = NSApp.currentEvent, Self.isMouseClick(event.type) else {
+            showMenu()
+            return
+        }
 
         // Right-click / Control-click: always the menu.
         if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
@@ -876,6 +883,12 @@ final class MenuBarController {
 
         suppressPendingToggle = false
         toggleBoost()
+    }
+
+    /// The two the button sends its action on. Also what makes `clickCount`
+    /// safe to read: AppKit raises on an event that isn't a mouse event.
+    static func isMouseClick(_ type: NSEvent.EventType) -> Bool {
+        type == .leftMouseUp || type == .rightMouseUp
     }
 
     /// Undo a toggle applied moments ago by the first click of a double-click.

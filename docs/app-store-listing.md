@@ -1,4 +1,15 @@
-# App Store listing — 2.1.11 (build 31)
+# App Store listing — 2.1.12 (build 32)
+
+**2026-12-20: 2.1.12 (32) replaces 2.1.11 (31)**, which is waiting for
+review; nothing about 32 has been entered in App Store Connect yet. Over 31
+it has the "Add Desktop Widgets…" row, the welcome's widgets sentence, and
+fixes for the late boost "off", the icon's Accessibility press and the small
+World Clock widget's "yesterday". To swap it in: take the version out of
+review, rename it `V2.1.12+32`, attach build 32, paste **What's New** from
+below (the only text that changed: one sentence under Widgets, two lines
+under Also), replace **screenshots 1 to 6** (re-made the same day: the menu
+has a new row; 7 and 8 are unchanged) and submit again. What follows is the
+2.1.11 record, kept as written.
 
 **2026-12-20: only "What's New" below is written for 2.1.11 (31)**, the
 build that adds the six desktop widgets and Claude plan limits to 2.1.10
@@ -201,7 +212,7 @@ Privacy Policy: https://maxcandela.com/privacy/
 
 ```
 NEW: WIDGETS
-Six MaxCandela widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela.
+Six MaxCandela widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela. Add Desktop Widgets, near the top of the menu, shows the steps.
 
 • Switches — turn the brightness boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off with one click. Also as a small widget with icons only.
 • Timer & Focus — start a timer or a focus session from the widget, pause, skip or stop it, and watch it count down.
@@ -230,6 +241,8 @@ NEW: SEARCH TOOLS
 Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it.
 
 ALSO
+• Turning the boost off from a maxcandela:// link or a Shortcut no longer takes several seconds now and then.
+• VoiceOver and other assistive tools can open the menu by pressing the menu bar icon.
 • App Volume shows Google Chrome under its own name instead of one of its helper processes.
 • Bug fixes and behind-the-scenes improvements.
 
