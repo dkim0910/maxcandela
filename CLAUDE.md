@@ -567,7 +567,7 @@ npm run build               # static export → apps/web/out/  (NOT while dev ru
 # a new version string once the previous one has shipped, not just a new build).
 # In App Store Connect name the version "V<version>+<build>" ("V2.1.9+29") —
 # Daniel's naming, on purpose; the store shows it verbatim.
-# The version moves WITH the build: 2.1.9 is 29, 2.1.10 is 30, 2.1.11 is 31.
+# The version moves WITH the build: 2.1.11 is 31, 2.1.12 is 32, so next is 2.1.13 (33).
 # Never a new build under the old version (2026-12-18: a "2.1.9 (30)" was
 # uploaded by mistake and had to be redone as 2.1.10 (30)).
 xcodegen generate           # only if project.yml changed (the .xcodeproj is gitignored)
@@ -1361,7 +1361,7 @@ deployed the same evening (merge `f451427`), checked live.
     permission error, nothing changed).
     **`MaxCandela.xcodeproj` was stale:** it predated
     `ClaudePlanLimits.swift`, and the Xcode build failed until
-    `xcodegen generate` was run — run it before archiving 2.1.11.
+    `xcodegen generate` was run — run it before every archive.
   - **Verified 2026-12-19 (paste, now the fallback):** the setup
     command, script and removal command run through /bin/sh and zsh in a
     throwaway folder (skipped where /usr/bin/jq is missing). Both commands
@@ -1383,16 +1383,8 @@ deployed the same evening (merge `f451427`), checked live.
     Code session picks up the new status line without a restart; whether
     `resets_at` is stable within a window (the 60 s tolerance is a guess);
     the dialogs' look since the change.
-  - **Before it ships:** it is in no uploaded build (2.1.10 (30) predates
-    it), so it needs 2.1.11 (31). `/privacy` (the Claude Code sentence),
-    `/support`, the home page's AI Usage line and both listing drafts say
-    "Claude Code's tokens" and nothing about plan limits; `/privacy` must
-    now also say that MaxCandela writes in the .claude folder when the user
-    turns plan limits on (it does since 2026-12-20, and the App Review
-    notes in the 2.1.11 record say what Turn On writes). App Review notes: say what Turn On writes (a
-    status line entry in Claude Code's settings.json and a small script
-    Claude Code runs, only after the user clicks Turn On, in the folder the
-    user picked) and that Turn Off removes it.
+  - **Ships in 2.1.12 (32)**, in review since 2026-12-20. `/privacy`, the App
+    Review notes and both listing files say what Turn On writes or shows.
 - **Keychain reads never prompt** (2026-12-14, Daniel: it should ask only
   when he links). An item's access list names the build that saved it, so
   any other build (test copies, debug builds) got macOS's Keychain prompt
@@ -1522,7 +1514,7 @@ deployed the same evening (merge `f451427`), checked live.
     out.
   - Tests: 370 in all. Still **not run against a real account**.
 
-### Widgets (2026-12-19) — built, tested, placed from the test copy and seen (2026-12-20)
+### Widgets (2026-12-19) — in 2.1.12 (32); placed from the test copy and seen (2026-12-20)
 
 **A fifth widget, Switches, was added 2026-12-20** (Daniel: "a widjet with
 some toggle … caffinate turn on off brighness turn on off kind of stuff"):
@@ -1856,21 +1848,13 @@ widgets have no licence check.
     can't stand in for the click:** Notification Center lists a widget's
     button (AXButton "Refresh") with no actions, and AXPress on it returns
     success and runs nothing. Only a real click tests a placed widget.
-- **Before it ships:** in no uploaded build. The source is 2.1.11 (31)
-  since 2026-12-20 (`xcodegen generate` has been run; do it again on a
-  fresh clone). The archive's automatic
-  signing will create an App ID and profile for
-  `com.maxcandela.MaxCandela.Widgets`: Daniel's step. App Review notes: the
-  app group (shared only between the app and its own widgets) and the
-  widgets. `/privacy`: say that figures shown in a widget are kept in a file
-  on the Mac for it. (Both done 2026-12-20: see the 2.1.11 entry.) The English description
-  (saved in App Store Connect) and the home page (`#widgets`,
-  deployed the same day) have had widgets since 2026-12-20, and an eighth
-  store screenshot shows them (in App Store Connect since that day).
-  `/support` has a "How do I add the widgets?" entry since 2026-12-20
-  (deployed); the six translated listings say nothing about widgets yet. `scripts/bundle-macos.sh`
-  builds no extension, so a `dist/` app has no widgets (an ad hoc program
-  that merely claims the group still launches — checked with a bare tool).
+- **Ships in 2.1.12 (32)**, in review since 2026-12-20. The App ID and profile
+  for `com.maxcandela.MaxCandela.Widgets` were created by Daniel's first upload.
+  `/privacy`, `/support`, the home page (`#widgets`), the App Review notes, the
+  eighth store screenshot and all seven listing texts cover the widgets.
+  `scripts/bundle-macos.sh` builds no extension, so a `dist/` app has no widgets
+  (an ad hoc program that merely claims the group still launches — checked with
+  a bare tool).
 
 ### Smoke test of the 2.1.9 source (2026-12-14)
 
@@ -2165,8 +2149,7 @@ does disabling instantly restore it) is required before claiming it works.
       name "MaxCandela Pro" (was "Full display brightness"). The old texts
       still show "Approved" beside the new ones (see also
       `docs/app-store-listing.md`).
-- [ ] **Two bugs from the smoke test of 2026-12-20, fixed in the source,
-      NOT in build 31; go out with 2.1.12 (32).** (1) The boost's "off" from
+- [x] **Two bugs from the smoke test of 2026-12-20, fixed in 2.1.12 (32).** (1) The boost's "off" from
       a widget or a `maxcandela://` link ran 0.6 to 12 s late in about a
       third of tries: the render loop starved the main queue (see the 30 Hz
       gotcha). Any main-queue work was held up while the boost was on, so
@@ -2176,41 +2159,20 @@ does disabling instantly restore it) is required before claiming it works.
       (`NSApp.currentEvent` is nil then); it now opens the menu, in toggle
       mode too. Measured on the sandboxed debug copy. Not run: VoiceOver
       itself, a Release build, the boost judged by eye at 30 Hz.
-- [ ] **The app says its widgets exist (2026-12-20) — in the source, NOT
-      in build 31; goes out with the next build, 2.1.12 (32).** Daniel
-      asked whether the tutorial was still good; it was accurate, but
-      nothing in the app mentioned widgets, and a widget is added from the
-      desktop, so the menu never shows them ("fix all"). Now, in a build
-      that has the extension (`WidgetHelp.isAvailable`): a row **"Add
-      Desktop Widgets…"** right under Search Tools in both layouts, which
-      opens a dialog with the widgets and Apple's steps (Control-click the
-      wallpaper ▸ Edit Widgets; Notification Center; Remove Widget — Mac
-      User Guide, read that day), and one sentence in the first-run welcome
-      pointing at the row. People who update never see the welcome again
-      and there is no what's-new notice, so the row is what reaches them.
-      **Seen on the debug build** (`MAXCANDELA_FORCE_WIDGETS=1`, windows
-      captured by id): both welcome versions, the row under Search Tools,
-      the dialog. 418 tests; an Xcode Debug build compiles. Not run: a
-      signed build with the real extension.
-      **Before 2.1.12 is archived:** bump the version (the source still
-      says 2.1.11 (31), and is now ahead of that build); re-make every menu
-      capture, because the flat menu is one row taller (1,018 → 1,040 pt
-      sandboxed): `make-app-screenshots.sh` (it sets the flag), then
-      `optimize-web-images.sh`, `MenuMock`'s height and `.menu-shot`'s
-      margin (−455 → −477 px), and og.png. Until then the store shots and
-      the site show build 31's menu, which is right for what is in review.
-      The support page's widgets entry does not mention the row, for the
-      same reason.
-- [ ] **Desktop widgets (2026-12-19) — in 2.1.11 (31), submitted for review
-      2026-12-20 (see that entry); the "not committed, in no build" below
-      is the state they were written in.**
+- [x] **The app says its widgets exist (2026-12-20) — in 2.1.12 (32).** In a
+      build that has the extension (`WidgetHelp.isAvailable`): the row **"Add
+      Desktop Widgets…"** under Search Tools in both layouts, whose dialog
+      gives Apple's steps, and one sentence in the first-run welcome pointing
+      at it. People who update never see the welcome again and there is no
+      what's-new notice, so the row is what reaches them. Seen on the debug
+      build (`MAXCANDELA_FORCE_WIDGETS=1`); not run in a signed build with the
+      real extension.
+- [ ] **Desktop widgets (2026-12-19) — in 2.1.12 (32), in review. Open: the
+      clicks nobody has made on a placed widget, listed under "Widgets".**
       AI Usage, Timer & Focus, World Clock and System as WidgetKit widgets;
       one new entitlement (app group). Placed from the test copy and seen
       2026-12-20; the layouts were redone that day to fill their frames.
-      Details and the seen / not verified lists under "Widgets". Next:
-      Daniel's verdict on the new layouts, the open checks (a click, a
-      placed Timer widget); then site, `/privacy`, listing, review notes,
-      and a 2.1.11 (31). **Switches, a fifth widget with tiles that turn
+      Details and the seen / not verified lists under "Widgets". **Switches, a fifth widget with tiles that turn
       tools on and off, was added 2026-12-20**, and an icons-only version
       of it as a sixth: both work from the shell on the test copy, neither
       has been pressed as a placed widget ("The Switches widget"). The
@@ -2218,20 +2180,14 @@ does disabling instantly restore it) is required before claiming it works.
       buttons, and System and AI Usage a refresh button ("Buttons on the
       other widgets"): Daniel clicked Timer & Focus on placed widgets
       (works; the 5 s lag he reported is fixed), the rest were pressed
-      from the shell only.
-      Review notes must then also say that a widget's tile switches tools
-      in the app and starts the app, without a window, when it isn't
-      running. The test copy was removed 2026-12-20 (see "Widgets").
-- [ ] **Claude plan limits in AI Usage (2026-12-19) — in 2.1.11 (31),
-      submitted for review 2026-12-20; still never clicked in a sandboxed
-      build.** The 5-hour and weekly percentages of a Claude plan, read
+      from the shell only. The test copy was removed 2026-12-20 (see "Widgets").
+- [ ] **Claude plan limits in AI Usage (2026-12-19) — in 2.1.12 (32), in
+      review; still never clicked in a sandboxed build.** The 5-hour and weekly percentages of a Claude plan, read
       from Claude Code's status line, turned on with one click (Daniel's
       call the same day); details, what was and wasn't verified, and the
-      before-it-ships list are under "AI Usage" ▸ "Claude plan limits".
+      release state are under "AI Usage" ▸ "Claude plan limits".
       Open: click Turn On in a sandboxed copy (screen unlocked); install the
-      status line on a real Claude Code and compare the menu with `/usage`;
-      then the site, `/privacy` and listing text, the App Review notes, and
-      a 2.1.11 (31).
+      status line on a real Claude Code and compare the menu with `/usage`.
 - [ ] **Comparison pages rewritten to sell MaxCandela (2026-12-19) —
       committed and pushed to `main` 2026-12-20 (Daniel: "ok now deploy");
       Request Indexing on the three pages is still to do.** Daniel, about `/betterdisplay-alternative/`:
@@ -2283,7 +2239,7 @@ does disabling instantly restore it) is required before claiming it works.
       certified consent message (AdSense → Privacy & messaging) for the
       EEA/UK — the site's own consent bar is not a certified CMP.
 - [ ] **RevenueCat rejected the store receipt — fixed in 2.1.7, which never
-      shipped; the fix reaches users in 2.1.9 — verify after that release.** The live 2.1.6 logged "There was an unknown backend error.
+      shipped; the fix reaches users in 2.1.12 — verify after that release.** The live 2.1.6 logged "There was an unknown backend error.
       Rejecting receipt. (7934)" 39 times in a day on the dev Mac (a
       Lifetime purchase), and RevenueCat holds no purchase for any of its 12
       customers. **Cause:** 7934 is `oldReplayedReceipt` (named in SDK
@@ -2296,7 +2252,7 @@ does disabling instantly restore it) is required before claiming it works.
       credentials", and the RevenueCat app's bundle ID matches. Also fixed
       the same day, dashboard-side: the "Error fetching offerings" every 30
       min was an empty Offerings list; a `default` offering now holds the
-      Lifetime and Monthly packages. **After 2.1.9 is installed from the
+      Lifetime and Monthly packages. **After 2.1.12 is installed from the
       store:** `log show --last 1h --predicate 'process == "MaxCandela" AND
       eventMessage CONTAINS "7934"'` should go quiet, and the dev Mac's
       customer (`46E8…`) should show the Lifetime purchase. Optional, more
@@ -2304,18 +2260,30 @@ does disabling instantly restore it) is required before claiming it works.
       under the app's settings in RevenueCat, paste it into App Store
       Connect → App Information → Production Server URL, then switch on
       "Track new purchases from server-to-server notifications").
-- [ ] **Launch on Product Hunt (2026-12-13, Daniel: add to TODO).** "27 Mac
-      tools, 14 free, one menu-bar icon" — the Product Hunt tools are
-      connected, so Claude can draft the tagline, description, first comment
-      and gallery (the six store screenshots) and suggest a launch day.
-      Daniel submits. Best after 2.1.7 is live and the Pro tools that are
-      still unrun have passed.
+- [ ] **Product Hunt: scheduled for December 24, 2026, 12:01 AM Pacific
+      (5:01 PM in Korea).** Launch 1367492, texts and pictures for 29 tools, a
+      video on the "Nelera Team" YouTube channel
+      (https://youtu.be/ueojIGxznZg) and five Lifetime codes in the first
+      comment. The copy describes 2.1.12: **if Apple has not approved it by
+      the evening of December 23 (Korea), move the launch** to January 6 and
+      swap the codes, which expire January 1, 2027. Never ask for upvotes.
+- [ ] **January 2027: post MaxCandela on Reddit, Hacker News and GeekNews**
+      (Daniel, 2026-12-21: "add 5 in todo"), about a week apart, from Daniel's
+      own accounts and only once 2.1.12 is live:
+      r/macapps (about January 5; read the subreddit's rules first), Show HN
+      (about January 12), then GeekNews Show GN (in Korean; it does not allow
+      posts made by an AI agent). Claude can draft the texts. Never ask for
+      upvotes.
 - [ ] **Reviewer copies are offer codes now (2026-12-04).** Apple ended promo
       codes for In-App Purchases on 2026-03-26 (developer.apple.com/news/?id=gf6mgrs6);
       offer codes cover every purchase type. App Store Connect → In-App
       Purchases → MaxCandela Pro Lifetime → Offer Codes → one-time-use codes
       (expiry at most 6 months), redeemed by their URL or in the App Store.
-      Redeem one before sending any.
+      **500 made** (offer "MaxCandela_Lifetime_Promo", expires January 1,
+      2027); Daniel redeemed one as a test. That offer covers only the US,
+      Japan and South Korea, and an offer cannot be edited once made; the empty
+      "ProductHunt_Launch" offer covers all 175 countries but has no codes yet.
+      Never put a code in this repo: it is public.
 - [x] Project scaffold: SwiftPM manifest, docs, source skeleton, tests.
 - [x] Monorepo layout: `apps/macos` + `apps/web` + `scripts/`.
 - [x] Menu-bar icon opens the menu (toggle, status, purchases, Legal, Quit).
@@ -2607,125 +2575,27 @@ does disabling instantly restore it) is required before claiming it works.
       SwiftPM dev targets 14; falls back to `apps.apple.com/redeem`, which is
       also the *only* route for non-consumable IAP promo codes — the sheet takes
       subscription offer codes). `/support` + home FAQ document it.
-- [ ] **2.1.11 (31)** — source version since 2026-12-20 (Daniel, after
-      trying the widgets: "ok looks good check all then update the
-      version"). `project.yml` and `Info.plist`; the widget extension takes
-      both numbers from the build settings. Over 2.1.10 (30) it has the six
-      desktop widgets and Claude plan limits. **Archived 2026-12-20**
-      (`build/MaxCandela-2.1.11-31.xcarchive`) at Daniel's request.
-      **Daniel uploaded it from the Organizer and submitted it the same
-      day:** App Store Connect shows V2.1.11+31 "Waiting for Review" and
-      build 31 "Ready to Submit" in the build list (seen 2026-12-20). The
-      tree it was built from was committed and merged to `main` that day
-      ("ok now deploy"). **It went in with 2.1.10's description and App
-      Review notes.** The notes were replaced the same day, while it waited
-      for review (the field stays editable; Daniel: "ok do 1 and 2"): they
-      now cover the widgets, the app group, a widget button starting the app
-      without a window, and what Turn On writes in .claude with its Terminal
-      fallback (`docs/app-store-listing.md`, 3,998 characters, read back
-      after a reload). **The description was replaced the same way later that
-      day** (Daniel: "The description in App Store Connect is still the
-      2.1.10 text … fix it"): 3,998 characters with a WIDGETS section and
-      the Claude plan limits, read back after a reload. The promotional
-      text is unchanged. **About 1:25 PM that day the version was taken out
-      of review, an eighth screenshot (the widgets) added, and submitted
-      again** (Daniel: "ok add it in apple"; Claude clicked Remove, Add for
-      Review and Submit for Review): "Waiting for Review" once more, build
-      2.1.11 (31) attached, every text field as before. See "App Store
-      screenshots".
-      **`/privacy` was brought up to date and deployed that day** (plan
-      limits writing in the .claude folder; widget figures kept in files on
-      the Mac; dated December 20, 2026). `/support` said AI Usage and the Extra Dock "arrive in MaxCandela
-      2.1.10" (twice); 2.1.10 never shipped, so both read 2.1.11 since the
-      same day (deployed). Read
-      back from the archive: app, widget and archive record all 2.1.11
-      (31); universal; team YU66583SCF, both signatures valid, Apple
-      Development as every archive before it (the export re-signs); the
-      app's seven entitlements and the widget's two, no get-task-allow;
-      GA secret (22 characters), RevenueCat key and Google client ID in;
-      no DEBUG strings; six widget kinds; plist written before the key
-      script. The archive made no provisioning calls (none in the log, no
-      embedded profile, same as 2.1.10's): the App ID and profile for
-      `com.maxcandela.MaxCandela.Widgets` were created by Daniel's upload
-      from the Organizer. Checked that day: `swift build`
-      (debug and release), 416 tests, the web's tsc, lint and build; Xcode
-      Debug, Release and universal Release builds; two local ad hoc
-      archives (universal, app and widget both 2.1.11 (31), no DEBUG
-      strings, the app's seven entitlements and the widget's two, GA secret
-      in); every widget button pressed from the shell on the test copy
-      rebuilt at 2.1.11 (31), each effect read outside the app; the seven
-      placed widgets captured and read. **That check found the post-build
-      script running before Info.plist was written** (see "App Store
-      build"): fixed in `project.yml`. Not run: the Release build itself
-      (it would write into the store group's container). Done since
-      (see above): `/privacy`, the App Review notes and the description. **What's New for 2.1.11 is written**
-      (`docs/app-store-listing.md`, 2026-12-20, 2,892 characters, for a
-      reader coming from 2.1.6; the six translations still carry the
-      2.1.10 notes) and **saved in App Store Connect's V2.1.11+31 record
-      the same day** (read back after a reload; "Prepare for Submission",
-      no build attached yet, description and review notes still 2.1.10's), `/support`, the home page and store screenshots if widgets
-      are to be shown; then Archive as usual — automatic signing will
-      create an App ID and profile for `com.maxcandela.MaxCandela.Widgets`.
-      2.1.10 (30) was pulled from review by Daniel the same day, so
-      nothing is in the way.
-- [ ] **2.1.10 (30)** — archived
-      (`build/MaxCandela-2.1.10-30.xcarchive`) and uploaded to App Store
-      Connect 2026-12-18 19:51 KST. **Submitted for review that evening**
-      as V2.1.10+30, in place of build 2.1.9 (29) — so says
-      `docs/app-store-listing.md` and commit `2314b38` ("as submitted to
-      the App Store"); this file said "not attached yet" until 2026-12-20.
-      Not live on 2026-12-20: the store still serves 2.1.6 (iTunes lookup).
-      **Daniel pulled it from review on 2026-12-20** ("i canceled 30 so
-      lets arcive the new ine"): 2.1.11 (31) takes its place, and build 30
-      stays in App Store Connect unused.
-      It has the 17 app
-      fixes of 2026-12-18 (AI Usage crashes on a damaged log timestamp or a
-      non-finite number; clipboard history and shelf overwritten when Pro
-      lapses; Extra Dock placement).
-      **A wrongly numbered 2.1.9 (30) with the same code is also in App Store
-      Connect, uploaded 2026-12-18 morning: never attach it** (Daniel: the
-      version follows the build, 30 is 2.1.10). Checked on a
-      debug copy: every menu opens, the Extra Dock keeps its place over three
-      restarts; AI Usage with real accounts was not.
-- [ ] **2.1.9 (29)** — in review: AI Usage (free) and Extra
-      Dock (Pro). **It was 2.1.8 until 2026-12-14**: 2.1.8 (28) was
-      archived and **uploaded 2026-12-14** with AI Usage only
-      (`apps/macos/build/MaxCandela-2.1.8.xcarchive`); Claude's key link,
-      the per-provider link guides and Extra Dock came after it. Apple
-      refuses a second 2.1.8 (28), so Daniel moved the release to
-      **2.1.9 (29)** (archive `build/MaxCandela-2.1.9-29.xcarchive`). Build
-      28 stays in App Store Connect unused; a 2.1.8 (29) archive made the
-      same evening was never uploaded and was discarded. **In App Store
-      Connect (2026-12-14 evening):** Daniel pulled 2.1.7 from review
-      ("Developer Rejected"); Claude then turned that version record into
-      **V2.1.9+29** (Prepare for Submission), attached build 2.1.9 (29)
-      and replaced the screenshots with the seven new ones, then pasted the
-      promotional text, description, What's New and App Review notes from
-      `docs/app-store-listing.md` and saved them (checked by hash after a
-      reload; keywords unchanged). The review notes there had been the
-      1.0.x-era text, ending in a stray draft remark ("That last paragraph
-      matters…"). **Daniel submitted it the same evening — Waiting for
-      Review.** 2.1.7 never shipped, so its fixes (Search Tools, the
-      RevenueCat 7934 fix, the App Volume naming) reach users in 2.1.9.
-      Listing text is in `docs/app-store-listing.md`;
-      its "Before submitting" list has what is still open (no real-key
-      check yet). The site and og.png were moved to 29/15 before approval
-      (Daniel, 2026-12-14, after submitting 2.1.9: "ok deploy"); the menu capture is 278×1018, `.menu-shot` margin −455 px. The seven store screenshots were re-made on
-      2026-12-14. Name the version `V2.1.9+29` (Daniel's naming).
-- [ ] **2.1.7 (27)** — set 2026-12-13: Search
-      Tools, the widened rating prompt, the App Volume naming fix, the
-      welcome popover's new text (it offered Window Snapping, which no App
-      Store build shows; it now points at Search Tools). Pro tools run and
-      screenshots re-shot 2026-12-14 (see "Smoke test of 2.1.6"). In App Store
-      Connect it was named "V2.1.7+27".
-      **Submitted 2026-12-14 — Waiting for Review**; it went in as
-      "V2.1.7+27" and Claude changed the field to `2.1.7` the same day —
-      against Daniel's naming, which he confirmed later that day (see the
-      gotcha). It does **not** contain AI Usage
-      (archived before it existed). Listing:
-      `docs/app-store-listing.md` (What's New written), plus the six
-      localizations in `docs/app-store-listing-localized.md`, which can go in
-      with this version once a fluent reader has checked them.
+- [x] **2.1.11 (31)** — never shipped, replaced by 2.1.12 (32) on 2026-12-20.
+      It added the six desktop widgets and Claude plan limits. Archived
+      (`build/MaxCandela-2.1.11-31.xcarchive`), uploaded and submitted that
+      morning; Daniel took it out of review the same afternoon. Its archive
+      check found the post-build script running before Info.plist was written
+      (see "App Store build"), fixed in `project.yml`. Screenshots are locked
+      while a version waits for review; text fields are not.
+- [x] **2.1.10 (30)** — never shipped. The 17 app fixes of 2026-12-18 (AI Usage
+      crashes on a damaged log timestamp or a non-finite number; clipboard
+      history and shelf overwritten when Pro lapses; Extra Dock placement).
+      Submitted 2026-12-18, pulled by Daniel 2026-12-20. **A wrongly numbered
+      2.1.9 (30) with the same code is also in App Store Connect: never attach
+      it** (the version follows the build, 30 is 2.1.10).
+- [x] **2.1.9 (29)** — never shipped. AI Usage and the Extra Dock. It was 2.1.8
+      until 2026-12-14: 2.1.8 (28) was uploaded with AI Usage only, and Apple
+      refuses a second upload of the same number. Submitted 2026-12-14,
+      replaced by 2.1.10 (30).
+- [x] **2.1.7 (27)** — never shipped. Search Tools, the widened rating prompt,
+      the App Volume naming fix, the RevenueCat 7934 fix and the welcome
+      popover's new text. Submitted 2026-12-14, pulled the same day for 2.1.9.
+      Everything in 27 to 31 reaches users with 2.1.12.
 - [x] **2.1.6 (26)** — **live on the Mac App Store since 2026-12-08**
       (iTunes lookup, 2026-12-13; still 0 ratings). Its version string shows
       as **"V 2.1.6+26"** on the store — typed that way into App Store
@@ -2782,7 +2652,7 @@ does disabling instantly restore it) is required before claiming it works.
       reports (checked 2026-09-03) and what the store lists as ready.
       Bump the *build* number for every upload; Apple only
       requires increasing values, so the skipped 1.1.0–1.1.4 are harmless.
-      Version numbering state, as of 2026-12-20 (several different things,
+      Version numbering state, as of 2026-12-21 (several different things,
       easy to confuse — check them all before assuming a fix is missing):
 
   | Where | Version | Note |
@@ -2790,7 +2660,7 @@ does disabling instantly restore it) is required before claiming it works.
   | This repo | 2.1.12 (32) | set 2026-12-20, archived that day; 2.1.11 (31) was archived, uploaded and submitted earlier the same day |
   | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.12+32 "Waiting for Review" with build 2.1.12 (32), submitted 2026-12-20 3:56 PM (the record that was V2.1.11+31, which Daniel took out of review that afternoon); builds 30 and 31 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
-  | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
+  | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release, 27 tools (iTunes lookup, 2026-12-21) |
 
       **A fix you can't see is usually a build older than the fix** — confirm
       with `defaults read /Applications/MaxCandela.app/Contents/Info

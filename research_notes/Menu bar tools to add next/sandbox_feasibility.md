@@ -21,7 +21,7 @@ Apple's own docs list "use of accessibility APIs in assistive apps" and "termina
 - The `com.apple.systemevents.window.position` scripting-target workaround returned -10004 "privilege violation" on macOS 27.0.1. Quinn: "That's not sufficient for your requirements… Apple has been increasingly locking down this sort of thing in recently years." — [Apple forums 854881](https://developer.apple.com/forums/thread/854881)
 - Developer reports: one sandboxed app gets `AXIsProcessTrusted` == true while `AXUIElementCopyAttributeValue` fails with `.cannotComplete`. — [Apple forums 794253](https://developer.apple.com/forums/thread/794253). Another says App Store Connect refuses a non-sandboxed AX app while older window managers (Magnet, Divvy) remain on the store. — [Apple forums 836644](https://developer.apple.com/forums/thread/836644)
 - A conflicting developer report says `.post()` "just silently does nothing under the sandbox" for synthesised keystrokes, while event-tap *capture* works. This contradicts Quinn's "PostEvent is sandbox-compatible". — [dev.to (quicopy)](https://dev.to/quicopy/shipping-global-keyboard-shortcuts-on-macos-sandbox-the-part-apple-doesnt-document-57no)
-- MaxCandela repo state (read 2026-11-22). `apps/macos/Resources/MaxCandela.entitlements` contains only `app-sandbox`, `network.client`, `personal-information.calendars`. `Tools/WindowSnapTool.swift` calls `AXIsProcessTrustedWithOptions`, `AXUIElementCopyAttributeValue` and `AXUIElementSetAttributeValue` (lines 171–208). — [repo file](/Users/daniel/Codes/maxcandela/apps/macos/Sources/MaxCandela/Tools/WindowSnapTool.swift)
+- MaxCandela repo state (read 2026-11-22). `apps/macos/Resources/MaxCandela.entitlements` contains only `app-sandbox`, `network.client`, `personal-information.calendars`. `Tools/WindowSnapTool.swift` calls `AXIsProcessTrustedWithOptions`, `AXUIElementCopyAttributeValue` and `AXUIElementSetAttributeValue` (lines 171–208). — [repo file](../../apps/macos/Sources/MaxCandela/Tools/WindowSnapTool.swift)
 
 ### Inferences
 - **The developer's premise is wrong in one place.** The brief says the app "already uses Accessibility". Per DTS, AX calls on other apps' windows from a sandboxed app are unsupported and reported to fail, and the dev binary that "has no AX grant" is unsandboxed, so it never exercised this. Window Snapping should be tested in the sandboxed `dist/` or Xcode build before any new tool leans on AX.
@@ -94,7 +94,7 @@ A charge limiter is **not feasible** (SMC writes need root), and since **macOS 2
 - User reports say the limit stopped being respected after 26.5. These are anecdotal. — [Apple Community](https://discussions.apple.com/thread/256286525)
 - AlDente installs a privileged helper because writing SMC keys requires root. Source is a search snippet of an AlDente README mirror; the page was not opened. — [AlDente README mirror](https://github.com/igit-cn/AlDente)
 - A single blog claims third-party charge-limit apps broke on macOS 27 because "being root does not grant entitlements". This is unverified. — [macos-tahoe.com](https://macos-tahoe.com/blog/macos-27-battery-charge-limit-apps-broken-aldente-batt-charging-to-100-fix-2026/)
-- MaxCandela's CLAUDE.md records that the System tool already shows battery % / health / cycles via `AppleSmartBattery`, and that the battery-temperature read is "verified readable under the shipping entitlements". — [repo CLAUDE.md](/Users/daniel/Codes/maxcandela/CLAUDE.md)
+- MaxCandela's CLAUDE.md records that the System tool already shows battery % / health / cycles via `AppleSmartBattery`, and that the battery-temperature read is "verified readable under the shipping entitlements". — [repo CLAUDE.md](../../CLAUDE.md)
 
 ### Inferences
 - Rather than building a limiter, add a one-line read-out or deep link ("Charge limit is set in System Settings → Battery") on 26.4+.
@@ -163,7 +163,7 @@ Quick-connect to paired devices is feasible with `com.apple.security.device.blue
 Fully feasible with no permission beyond optional notifications. Store precedents abound. MaxCandela's Timer tool deliberately avoids notification permission.
 
 ### Cited Findings
-- MaxCandela's existing Timer tool shows a countdown beside the status icon and plays "Glass" with "no notification permission on purpose". — [repo CLAUDE.md](/Users/daniel/Codes/maxcandela/CLAUDE.md)
+- MaxCandela's existing Timer tool shows a countdown beside the status icon and plays "Glass" with "no notification permission on purpose". — [repo CLAUDE.md](../../CLAUDE.md)
 
 ### Inferences
 - Timers, an `NSPanel` or full-screen break overlay, and optional `UNUserNotificationCenter`. Idle detection uses `CGEventSourceSecondsSinceLastEventType`, a public CoreGraphics call. Whether it needs Input Monitoring is unverified; check before relying on it for "pause when away".
@@ -199,7 +199,7 @@ Feasible. MaxCandela already holds the Calendar entitlement and permission for N
 - Dato is a "menu bar calendar and world clock" sold on the MAS. Google Calendar works if added to Calendar.app. — [Dato](https://sindresorhus.com/dato); [Dato, MAS](https://apps.apple.com/us/app/dato/id1470584107)
 - Itsycal is free and open source (MIT) and shows events "as a companion to the Mac Calendar app". — [AlternativeTo: Dato alternatives](https://alternativeto.net/software/dato)
 - `personal-information.calendars` is a documented sandbox entitlement. — [Apple: App Sandbox](https://developer.apple.com/documentation/security/app-sandbox)
-- MaxCandela already ships it plus `NSCalendarsFullAccessUsageDescription`. — [repo entitlements](/Users/daniel/Codes/maxcandela/apps/macos/Resources/MaxCandela.entitlements)
+- MaxCandela already ships it plus `NSCalendarsFullAccessUsageDescription`. — [repo entitlements](../../apps/macos/Resources/MaxCandela.entitlements)
 
 ### Inferences
 - A month grid in an `NSMenuItem.view` or popover, plus `EKEventStore.events(matching:)`. No new permission. Overlaps heavily with the existing World Clock and Next Meeting tools; combining them into a "Calendar" tool is natural.
@@ -446,7 +446,7 @@ All feasible on-device.
 Feasible with no new permission. Generation uses Core Image. Reading from an image or the clipboard uses Vision. Reading from the screen reuses the Screen Recording grant MaxCandela already has for OCR.
 
 ### Cited Findings
-- MaxCandela's Copy Text from Screen already captures a region via `SCScreenshotManager.captureImage` and runs Vision (`VNRecognizeTextRequest`). — [repo CLAUDE.md](/Users/daniel/Codes/maxcandela/CLAUDE.md)
+- MaxCandela's Copy Text from Screen already captures a region via `SCScreenshotManager.captureImage` and runs Vision (`VNRecognizeTextRequest`). — [repo CLAUDE.md](../../CLAUDE.md)
 
 ### Inferences
 - Generate: the `CIQRCodeGenerator` filter → copy PNG to the clipboard. Read: `VNDetectBarcodesRequest` on the same captured region. "Scan QR on screen" is nearly free given the OCR pipeline.
@@ -510,7 +510,7 @@ There is no public API to set Focus. The only supported route is a user-built Sh
 - Community tools rely on UI scripting or private preference structures. The legacy `doNotDisturb` pref works only before Big Sur. — [sindresorhus/do-not-disturb-cli](https://github.com/sindresorhus/do-not-disturb-cli)
 - The OmniGroup developer says the system supplies a Focus Shortcuts action "so the user can programmatically reconfigure their Focus settings using Shortcuts". — [Omni Group forum](https://discourse.omnigroup.com/t/how-should-set-omnifocus-focus-filter-while-in-focus-mode-be-used-in-shortcuts/70708)
 - Writing other apps' preferences is a sandbox-restricted activity. — [Apple: Protecting user data with App Sandbox](https://developer.apple.com/documentation/security/protecting-user-data-with-app-sandbox)
-- MaxCandela's Shortcuts tool runs `shortcuts://run-shortcut?name=`. — [repo CLAUDE.md](/Users/daniel/Codes/maxcandela/CLAUDE.md)
+- MaxCandela's Shortcuts tool runs `shortcuts://run-shortcut?name=`. — [repo CLAUDE.md](../../CLAUDE.md)
 
 ### Inferences
 - Ship a "Focus" row that runs a named Shortcut ("MaxCandela Focus On/Off"), with an onboarding link to install a pre-made shortcut via an iCloud link. Effort **small**. A pure in-app toggle: not feasible.

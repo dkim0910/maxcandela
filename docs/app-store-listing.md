@@ -1,127 +1,27 @@
 # App Store listing — 2.1.12 (build 32)
 
-**2026-12-20: 2.1.12 (32) replaces 2.1.11 (31).** Over 31 it has the "Add
-Desktop Widgets…" row, the welcome's widgets sentence, and fixes for the
-late boost "off", the icon's Accessibility press and the small World Clock
-widget's "yesterday". Daniel took 31 out of review that afternoon and
-renamed the record **V2.1.12+32** ("Prepare for Submission"). Claude then
-replaced What's New with the text below (3,153 characters; the only text
-that changed) and all eight screenshots with the re-made set, in order; both
-read back after a reload, and the description, promotional text and review
-notes match this file. Daniel uploaded build 32 at
-3:32 PM and it is attached. **Submitted at 3:56 PM the same day ("Waiting for
-Review")**, together with new texts for the two purchases, which still
-described a brightness app:
+Paste-ready text for App Store Connect. Each field's text is the fenced block
+under its heading, exactly as it should be pasted.
 
-- Lifetime description: "Unlock every Pro and display tool. Pay once."
-  (was "Unlock full display brightness forever")
-- Monthly description: "Every Pro and display tool. Cancel anytime."
-  (was "Full display brightness. Cancel anytime.")
-- Subscription group display name: "MaxCandela Pro"
-  (was "Full display brightness")
+**Status: submitted 2026-12-20 at 3:56 PM, waiting for review.** The record is
+**V2.1.12+32** with build 2.1.12 (32) attached. Every field below, the eight
+screenshots and the purchase texts were read back in App Store Connect after a
+reload and match this file. The store still serves 2.1.6 (27 tools, 14 free)
+until Apple approves it.
 
-What follows is the 2.1.11 record, kept as written.
-
-**2026-12-20: only "What's New" below is written for 2.1.11 (31)**, the
-build that adds the six desktop widgets and Claude plan limits to 2.1.10
-(30), which Daniel pulled from review that day. It is written for someone
-updating from 2.1.6, the version in the store: AI Usage, the Extra Dock and
-Search Tools never reached users, so they are still "new" here.
-**Not yet brought up to 2.1.11:** the promotional text and the six
-translations (the description and the App Review notes were, later the
-same day: see the paragraphs below). Version field: `V2.1.11+31`. What follows this
-paragraph is the 2.1.10 record, kept as written.
-
-**Pasted into V2.1.11+31 on 2026-12-20 and saved, not submitted:** What's
-New only, at Daniel's request ("add it for me"); read back after a reload
-(2,892 characters, same checksum as this file). The record was already
-named V2.1.11+31 and stood at "Prepare for Submission" with **no build
-attached** ("Add Build"). Its description, promotional text and App Review
-notes are still the 2.1.10 texts.
-
-**Daniel attached build 2.1.11 (31) and submitted it later that day**
-("Waiting for Review", seen in App Store Connect), with those 2.1.10
-texts.
-
-**App Review notes for 2.1.11 written and saved in that record the same
-day, while it waited for review** (Daniel: "ok do 1 and 2"; the field stays
-editable there). They are the block under "App Review notes" below: 3,998
-characters, read back after a reload. New in them: the widgets, the app
-group entitlement, a widget button starting the app without a window, and
-what Turn On writes in the .claude folder (plus the Terminal fallback). To
-make room, the parts that passed review with 2.1.6 were shortened. The
-description and promotional text in the record are still 2.1.10's.
-
-**Description for 2.1.11 written and saved in that record the same day,
-while it waited for review** (Daniel: "The description in App Store Connect
-is still the 2.1.10 text … fix it"). It is the block under "Description"
-below: 3,998 characters, read back after a reload (same checksum as this
-file). New in it: "with widgets for your desktop" in the first sentence, a
-WIDGETS section after the free tools, the Claude plan's 5-hour and weekly
-limits in the AI Usage line, and "the widgets are free to keep" under
-Pricing. To make room, several tool lines and the permissions paragraph
-were shortened; the trial, Which Macs and both purchase lines are as they
-were. The promotional text is unchanged (it says nothing about widgets;
-it can be edited at any time).
-
-**An eighth screenshot, `assets/screenshots/store/8-widgets.png`
-("Widgets on your desktop."), was made that day and added to the record.**
-While a version waits for review its screenshots are locked (no file
-field, the drop zone's button disabled), so the version had to come out of
-review first. Daniel, told that this sends it to the back of the queue:
-"ok add it in apple". Done 2026-12-20, about 1:25 PM: "remove this version
-from review" (status "Developer Rejected"), the screenshot uploaded as the
-last of eight ("8 of 10 App Screenshots", kept after a reload; uploads save
-by themselves), then Add for Review and Submit for Review, with build
-2.1.11 (31) still attached and every text field unchanged (same checksums).
-The record reads **"Waiting for Review"** again; App Store Connect: "It can
-take up to 48 hours to be reviewed."
-
-
-Paste-ready text for App Store Connect, for **2.1.10** — the update that
-adds **AI Usage** (free) and **Extra Dock** (Pro). **Attach build 2.1.10
-(30)** (uploaded 2026-12-18, 19:51 KST): build 2.1.9 (29), in review since
-2026-12-14, lacks the bug fixes of 2026-12-18. **There is also a 2.1.9 (30)
-in App Store Connect: do not attach it.** Claude uploaded it on 2026-12-18
-with the wrong version; Daniel's numbering moves the version with the build
-(2.1.9 is 29, 2.1.10 is 30), and the same code was archived again as
-2.1.10 (30). It was first meant to be 2.1.8: **2.1.8 (28)**,
-uploaded 2026-12-14, has AI Usage but not Extra Dock, and Apple refuses a
-second 2.1.8 (28), so Daniel moved the release to 2.1.9 (29). Do not attach
-build 28. 2.1.7 (27) was submitted 2026-12-14 and
-was still "Waiting for Review" when 2.1.9 was archived; its own notes
-(Search Tools) are repeated in "What's New" below, so this text works
-whether a user comes from 2.1.7 or 2.1.6. Changed from 2.1.7: the counts (29
-tools, 15 free), the free and Pro lists, the privacy paragraph, What's New
-and the review notes.
-
-**Version field in App Store Connect: `V2.1.10+30`** — Daniel's naming,
-"V<version>+<build>" (2026-12-14: "that's what this build should be
-called"). The store shows it verbatim in the version history, as it did
-"V 2.1.6+26". The record is named V2.1.9+29 while build 29 is attached:
-rename that record to V2.1.10+30 when build 2.1.10 (30) goes on it, rather
-than adding a second one.
-
-**Pasted into V2.1.10+30 on 2026-12-18 (late evening KST) and saved, not
-submitted:** the description, What's New and the App Review notes below,
-checked character for character against this file after a reload. They
-replace the 2026-12-14 text, which promised usage and spend at every AI
-service (DeepSeek and Kimi show a balance only; the Gemini API shows requests
-and output tokens, no money) and said every tool but the boost works on any
-Mac (Hide Menu Bar Icons is not offered on macOS 27). The App Review contact
-email was changed the same evening from hello+maxcandela@ to
-maxcandela@nelera.net. **The owner submitted V2.1.10+30 for review that
-evening.**
-
-Guideline 2.3 requires the listing to match the binary.
-Translations for six more locales are in `app-store-listing-localized.md`.
-Character counts are checked by `scripts/check-listing-lengths.py`; every
-claim was checked against the code on 2026-11-22, and the AI Usage and
-"Which Macs" claims again on 2026-12-18. Re-check if the tools change
-before submission.
-
-Each field's text is the fenced block under its heading, exactly as it should
-be pasted.
+- **Version field:** `V<version>+<build>` ("V2.1.12+32"). That is Daniel's
+  naming; the store shows it word for word.
+- **Never attach 2.1.9 (30).** It is the 2.1.10 code uploaded under the wrong
+  version. Builds 27 to 31 are unused too; how each was replaced is under
+  "Current status / TODO" in `CLAUDE.md`.
+- **While a version waits for review**, its text fields can be edited but its
+  screenshots are locked. Changing a screenshot means taking the version out of
+  review, which sends it to the back of the queue.
+- Guideline 2.3 requires the listing to match the binary: re-check the claims
+  below against the code if a tool changes.
+- `python3 scripts/check-listing-lengths.py` checks every field's length.
+  Translations for six more locales are in `app-store-listing-localized.md`;
+  none has been submitted.
 
 ## Name (30 max)
 
@@ -280,13 +180,12 @@ Product IDs must not change — the code looks them up by ID.
 
 | Product ID | Display name | Description |
 |---|---|---|
-| `com.maxcandela.pro.lifetime` | MaxCandela Pro Lifetime | Every Pro tool, the XDR boost and Warmth, forever. |
-| `com.maxcandela.pro.monthly` | MaxCandela Pro Monthly | Pro tools, the XDR boost and Warmth, billed monthly. |
+| `com.maxcandela.pro.lifetime` | MaxCandela Pro Lifetime | Unlock every Pro and display tool. Pay once. |
+| `com.maxcandela.pro.monthly` | MaxCandela Pro Monthly | Every Pro and display tool. Cancel anytime. |
 
-Both descriptions used to describe a brightness unlock only, and then "every
-display tool", which stopped being true when Extra Dim went free; update them, and
-re-shoot the IAP review screenshot (the paywall now lists the Pro tools).
-Apple's limits for these two fields are short — check them in the form.
+Subscription group display name: **MaxCandela Pro**. These three texts went to
+review with 2.1.12 on 2026-12-20; the ones they replace described a brightness
+app ("Unlock full display brightness forever").
 
 ## App Review notes
 
@@ -322,51 +221,27 @@ OTHER
 • No data collected beyond the anonymous analytics in the privacy label.
 ```
 
-## Before submitting — not done
+## Screenshots
 
-- **Screenshots for this release (made for 2.1.9, same for 2.1.10) are done (2026-12-14):** seven in
-  `assets/screenshots/store/`, all re-shot from build-29 code after the
-  smoke test (so the Extra Dock menu shows "Hide Extra Dock" and "How to Use
-  the Extra Dock…"). Shot 1 says "29
-  Mac tools", every menu has the AI Usage and Extra Dock rows, and the new
-  **7-extra-dock.png** shows the Extra Dock menu with the dock under it
-  (Apple's apps, two folders and the site — set in screenshot mode, not this
-  Mac's apps). The full menu is 1,018 pt now and macOS scrolls it even on a
-  16" MacBook Pro, so the composer fades it out below App Volume. In App
-  Store Connect, replace all six and add the seventh (up to ten are allowed;
-  drag it to second place if the dock should show in search results, where
-  only the first three appear).
-- **Counts are 29 / 15 everywhere (done):** the site, its menu image
-  (`MenuMock` 278×1018, `.menu-shot` margin −455 px) and `og.png`
-  (`scripts/make-hero.swift`) since 2026-12-14, deployed that evening ahead
-  of approval on Daniel's OK; `app-store-listing-localized.md` since
-  2026-12-18.
-- **2.1.10 only:** AI Usage has not been run against a real account; only
-  the "key rejected" path and a zero Gemini figure have been seen. Link at
-  least one real key and compare with the provider's own page before
-  submitting.
-- Keywords are unchanged; "ai usage" or "dock" would need another word
-  dropped to stay under 100 ("dock" fits in place of "dim" or "ocr").
+Eight, in `assets/screenshots/store/`, re-made 2026-12-20 for 2.1.12 and
+uploaded in this order: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
+6-generate-and-clocks, 7-extra-dock, 8-widgets. Up to ten are allowed, and only
+the first three appear in search results.
 
-- **Smoke test of the live 2.1.6 store build, 2026-12-13** (CLAUDE.md,
-  "Smoke test of 2.1.6"): every free tool, the boost, Extra Dim, Warmth, the
-  links, the shortcut, Hide Menu Bar Icons and the clipboard manager work
-  sandboxed. The Pro tools behind permissions followed on 2026-12-14 —
-  Screenshot, Copy Text, Scan QR Code, Next Meeting, Bluetooth (listing),
-  App Volume, File Shelf (drop, convert, save sheet) and Dim Background
-  Windows all work. Not run: running a shortcut, connecting a Bluetooth
-  device.
-- The site's menu capture and og.png were re-made 2026-12-14 from the
-  1,018-pt menu, which has the AI Usage and Extra Dock rows (see above).
-- Screenshots: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
-  6-generate-and-clocks, 7-extra-dock, and since 2026-12-20 8-widgets (the
-  six widgets, drawn from the extension's own view code with its sample
-  figures at a fixed time; in App Store Connect since that day: see the top
-  of this file). If the old "Snap windows into place"
-  screenshot is still in App Store Connect, delete it. None shows the
-  brightness effect itself, and none shows the Screenshot tool's editor (a
-  version was made and dropped — Daniel's call).
-- The M5 Pro / M5 Max caveat is in the app as a one-time notice and on the
-  site; it is not in the description.
-- Privacy label: no new data leaves the Mac and there are no new analytics
-  events, so the declared categories do not change.
+- `scripts/make-app-screenshots.sh` makes them from the real menus.
+- No price words in a caption, and "free" counts as one (Guideline 2.3.7
+  rejected 2.1.4 for it).
+- None shows the brightness effect itself, and none shows the Screenshot
+  tool's editor (a version was made and dropped, Daniel's call).
+
+## Still open
+
+- **AI Usage has not been run against a real account.** Only the "key rejected"
+  path and a zero Gemini figure have been seen. Link one real key and compare
+  the figure with the provider's own page.
+- **Never run:** running a shortcut, connecting a Bluetooth device. The smoke
+  tests in `CLAUDE.md` say what was run on which build.
+- **Keywords are unchanged since 2.1.4.** "dock" would fit in place of "dim" or
+  "ocr"; "ai usage" needs another word dropped to stay under 100.
+- The M5 Pro / M5 Max caveat is in the app as a one-time notice and on the site,
+  but not in the description.
