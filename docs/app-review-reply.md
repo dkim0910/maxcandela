@@ -1,10 +1,26 @@
-# App Review reply — 2.1.4 (24) rejection, Guideline 2.4.5(i), 2026-12-01
+# App Review replies
+
+What Apple asked, what was changed and what was answered, newest first. Nothing
+here is open. The reply texts are kept as they were written, so trial lengths,
+entitlements and menu names in them are those of their day.
+
+| Date | Version | Issue | Outcome |
+|---|---|---|---|
+| 2026-12-01 | 2.1.4 (24) | 2.4.5(i): File Shelf saved to ~/Downloads | Fixed in 2.1.6 (26), live 2026-12-08 |
+| 2026-11-27 | 2.1.4 (24) | Questions on Keep Awake and three entitlements | Answered, no new build |
+| 2026-11-25 | 2.1.4 (24) | 2.3.7: "free" in a screenshot caption | Caption changed, resubmitted the same day |
+| 2026-07-20 | 1.0.4 (4) | Five issues: quitting, restoring, purchases, pricing text, EULA | Fixed in 1.0.7 (7) and App Store Connect; on the store since 2026-07-21 |
+
+---
+
+# 2.1.4 (24) rejection, Guideline 2.4.5(i), 2026-12-01
 
 Submission ID `1dbf648f-39b4-4926-acea-a718a6c8b42e`, reviewed on a MacBook Pro
 (14-inch, Nov 2024). One issue: File Shelf saved conversions to a pre-set
-~/Downloads. **Fixed in code — needs a new binary, 2.1.6 (26)** (build 25 is already
-taken in App Store Connect; rename the 2.1.4 version to 2.1.6 there). The 2026-11-27 reply below, which explained the
-Downloads entitlement, is superseded: that entitlement no longer exists.
+~/Downloads. **Fixed in 2.1.6 (26), which passed review and went live on
+2026-12-08.** The 2026-11-27 reply below, which explained the Downloads
+entitlement, is superseded: that entitlement no longer exists. Do not add it
+back, and do not add a default folder either.
 
 What changed (checked against the source 2026-12-02): `FileShelfPanel.chooseDestination`
 shows an `NSSavePanel` (one output) or an `NSOpenPanel` folder picker with the
@@ -13,11 +29,7 @@ prompt "Save Here" (several images) as a sheet on the shelf;
 Menu items are now "JPEG…", "PNG…", "HEIC…", "Merge PDFs…" / "Merge N PDFs in
 Shelf Order…"; the "New files go to Downloads" row is removed.
 
-Also update in App Store Connect before submitting: the description's File
-Shelf line and the App Review notes' entitlement list (both in
-`docs/app-store-listing.md`, already edited).
-
-## Reply text (paste into App Store Connect)
+## Reply text (as written at the time)
 
 ```
 Hello,
@@ -40,7 +52,7 @@ Thank you.
 
 ---
 
-# App Review reply — 2.1.4 (24), information request, 2026-11-27
+# 2.1.4 (24), information request, 2026-11-27
 
 Submission ID `1dbf648f-39b4-4926-acea-a718a6c8b42e`, reviewed on a MacBook Air
 (15-inch, M3). Not a rejection of the code: two questions, answered by reply,
@@ -59,7 +71,7 @@ layout ("Tools" / "Pro Tools" section headings).
 App Store Connect caps a reply at **4,000 characters** (the first draft was
 764 over). This version is 3,332.
 
-## Reply text (paste into App Store Connect)
+## Reply text (as written at the time)
 
 ```
 Hello,
@@ -97,11 +109,11 @@ Thank you, and please let us know if you need anything else.
 
 ---
 
-# App Review reply — 1.0.4 (4) rejection, 2026-07-20
+# 1.0.4 (4) rejection, 2026-07-20
 
-Submission ID `dd1bf338-4793-4df1-ac57-89e8db931fd2`. Five issues: **two were
-fixed in code (below), three are App Store Connect metadata and must be done by
-hand before resubmitting.**
+Submission ID `dd1bf338-4793-4df1-ac57-89e8db931fd2`. Five issues: two were
+fixed in code (below), three in App Store Connect. **All settled: the app has
+been on the store since 2026-07-21.**
 
 Root cause of the two app-side rejections: the review device was a **MacBook Air
 (15-inch, M3)**, which has no EDR headroom. Left-clicking the ☀️ produced only
@@ -110,7 +122,7 @@ right-click the reviewer never tried.
 
 ---
 
-## 1. Code changes (done — shipping as 1.0.7 build 7)
+## 1. Code changes (made in 1.0.7 build 7)
 
 - **Guideline 4 (no way to quit)** and **3.1.1 (no Restore Purchases)**: the
   menu no longer hides behind a right-click. **Double-clicking** the status
@@ -124,36 +136,33 @@ right-click the reviewer never tried.
 - **Get Support** added under Legal, linking maxcandela.com/support.
 - First-run welcome copy updated to teach single-click / double-click.
 
-Version is already set to 1.0.7 (7) in `apps/macos/Resources/Info.plist` +
-`project.yml` — regenerate the Xcode project (`xcodegen generate`) before
-archiving, since the `.xcodeproj` is gitignored.
+## 2. App Store Connect checklist (done; keep it true for every version)
 
-## 2. App Store Connect checklist (must be done by hand)
-
-- [ ] **2.1(b)** — On the version page, section *In-App Purchases and
+- [x] **2.1(b)** — On the version page, section *In-App Purchases and
       Subscriptions* → **+** → attach **both** `com.maxcandela.pro.lifetime`
       and `com.maxcandela.pro.monthly`. Creating them is not the same as
       submitting them. Each needs its own **App Review screenshot** (the paywall
       alert) or it stays in "Missing Metadata".
-- [ ] **2.3.2** — Add to the App Description, near the top:
+- [x] **2.3.2** — Add to the App Description, near the top (the trial has been
+      14 days since 2.1.4; today's wording is in `docs/app-store-listing.md`):
 
       MaxCandela is free to download with a 5-day full-featured trial.
       Continued use requires MaxCandela Pro: a one-time $9.99 purchase
       (MaxCandela Pro Lifetime) or a $0.99/month auto-renewing subscription
       (MaxCandela Pro Monthly). One purchase covers all your Macs.
 
-- [ ] **3.1.2(c)** — Add to the App Description (Apple's standard EULA):
+- [x] **3.1.2(c)** — Add to the App Description (Apple's standard EULA):
 
       Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
       Privacy Policy: https://maxcandela.com/privacy/
 
       The Privacy Policy URL field on the version page must also be filled in.
-- [ ] Paste the reply text below into **App Review Information → Notes** so the
-      next reviewer sees it up front.
+- [x] Tell the next reviewer up front, in **App Review Information → Notes**.
+      Today's notes are in `docs/app-store-listing.md`.
 
 ---
 
-## Reply text (paste into Resolution Center)
+## Reply text (as written at the time)
 
 Thank you for the detailed review. We have addressed all five items.
 
