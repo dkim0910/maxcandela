@@ -230,16 +230,56 @@ final class ToolsTests: XCTestCase {
     }
 
     func testWelcomeDescribesTheClickTheAppActuallyHas() {
-        XCTAssertTrue(WelcomeViewController.bodyText(clickTogglesBoost: true).contains("Double-click"))
-        let toolbox = WelcomeViewController.bodyText(clickTogglesBoost: false)
+        XCTAssertTrue(WelcomeViewController.bodyText(clickTogglesBoost: true, hasWidgets: false).contains("Double-click"))
+        let toolbox = WelcomeViewController.bodyText(clickTogglesBoost: false, hasWidgets: false)
         XCTAssertTrue(toolbox.contains("Click it for your tools"))
         XCTAssertFalse(toolbox.contains("Double-click"))
         // Both versions point at Search Tools, and neither sells a tool the
         // App Store build hides (Window Snapping is sandbox-gated).
-        for text in [toolbox, WelcomeViewController.bodyText(clickTogglesBoost: true)] {
+        for text in [toolbox, WelcomeViewController.bodyText(clickTogglesBoost: true, hasWidgets: false)] {
             XCTAssertTrue(text.contains("Search Tools"))
             XCTAssertFalse(text.lowercased().contains("snap"))
         }
+    }
+
+    func testWelcomeMentionsWidgetsOnlyInABuildThatHasThem() {
+        for click in [true, false] {
+            let with = WelcomeViewController.bodyText(clickTogglesBoost: click, hasWidgets: true)
+            let without = WelcomeViewController.bodyText(clickTogglesBoost: click, hasWidgets: false)
+            XCTAssertTrue(with.contains(WidgetHelp.welcomeLine))
+            XCTAssertFalse(without.lowercased().contains("widget"), "swift run and dist/ have no widgets")
+            // Nothing else changes with it.
+            XCTAssertEqual(with.replacingOccurrences(of: "\n\n" + WidgetHelp.welcomeLine, with: ""), without)
+        }
+        // The sentence points at the menu row by its name (the row ends in
+        // an ellipsis, the sentence doesn't).
+        let row = WidgetHelp.menuTitle.replacingOccurrences(of: "…", with: "")
+        XCTAssertTrue(WidgetHelp.welcomeLine.contains(row))
+    }
+
+    func testWidgetHelpNamesEveryWidgetTheGalleryLists() throws {
+        // The names the widget gallery shows are each widget's
+        // configurationDisplayName in WidgetExtension/ (not compiled into
+        // this target, so read from the source).
+        let folder = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("WidgetExtension")
+        let pattern = try NSRegularExpression(pattern: #"configurationDisplayName\("([^"]+)"\)"#)
+        var names: [String] = []
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        where file.pathExtension == "swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            for match in pattern.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                names.append(String(source[try XCTUnwrap(Range(match.range(at: 1), in: source))]))
+            }
+        }
+        XCTAssertEqual(names.count, WidgetShare.Kind.allCases.count, "one name per kind")
+        for name in names {
+            XCTAssertTrue(WidgetHelp.text.contains(name), "the help leaves out \(name)")
+        }
+        // Apple's own names for the two commands (Mac User Guide).
+        XCTAssertTrue(WidgetHelp.text.contains("Edit Widgets"))
+        XCTAssertTrue(WidgetHelp.text.contains("Remove Widget"))
     }
 
     // MARK: - Clipboard manager (Pro)

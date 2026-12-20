@@ -7,10 +7,12 @@ final class WelcomeViewController: NSViewController {
     private let onDismiss: () -> Void
     private let icon: NSImage?
     private let clickTogglesBoost: Bool
+    private let hasWidgets: Bool
 
-    init(icon: NSImage?, clickTogglesBoost: Bool, onDismiss: @escaping () -> Void) {
+    init(icon: NSImage?, clickTogglesBoost: Bool, hasWidgets: Bool, onDismiss: @escaping () -> Void) {
         self.icon = icon
         self.clickTogglesBoost = clickTogglesBoost
+        self.hasWidgets = hasWidgets
         self.onDismiss = onDismiss
         super.init(nibName: nil, bundle: nil)
     }
@@ -33,7 +35,7 @@ final class WelcomeViewController: NSViewController {
 
         let title = makeLabel("MaxCandela lives up here", size: 15, weight: .semibold)
 
-        let body = makeLabel(Self.bodyText(clickTogglesBoost: clickTogglesBoost),
+        let body = makeLabel(Self.bodyText(clickTogglesBoost: clickTogglesBoost, hasWidgets: hasWidgets),
                              size: 13, weight: .regular)
         body.textColor = .secondaryLabelColor
         body.preferredMaxLayoutWidth = 260
@@ -63,11 +65,14 @@ final class WelcomeViewController: NSViewController {
 
     /// Unit-tested: the popover must describe the click the app actually has,
     /// and only tools the build actually has — it offered window snapping,
-    /// which no App Store build shows, until 2026-12-13.
-    static func bodyText(clickTogglesBoost: Bool) -> String {
+    /// which no App Store build shows, until 2026-12-13. The widgets get
+    /// their sentence only in a build that has them (`WidgetHelp`): they are
+    /// added from the desktop, so nothing in the menu shows they exist.
+    static func bodyText(clickTogglesBoost: Bool, hasWidgets: Bool) -> String {
         let intro = "There’s no window or Dock icon — just this sun in your menu bar.\n\n"
         let search = "Looking for something? Choose Search Tools, the first row under "
             + "Tools, and type its name."
+            + (hasWidgets ? "\n\n" + WidgetHelp.welcomeLine : "")
         if clickTogglesBoost {
             return intro
                 + "Click it to unlock your display’s full brightness, and click "

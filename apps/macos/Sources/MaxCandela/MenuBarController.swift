@@ -44,6 +44,11 @@ final class MenuBarController {
     /// while the menu is open), plus an opt-in global shortcut. See
     /// `MenuSearchPanel`.
     private let searchItem = NSMenuItem(title: "Search Tools…", action: nil, keyEquivalent: "f")
+    /// "Add Desktop Widgets…": second row of the Tools section in either
+    /// layout, in builds that have widgets. It only explains (`WidgetHelp`):
+    /// widgets are added from the system's widget gallery, which an app
+    /// cannot open.
+    private let widgetHelpItem = NSMenuItem(title: WidgetHelp.menuTitle, action: nil, keyEquivalent: "")
     private let searchShortcutItem = NSMenuItem(title: "Shortcut \(MenuSearchPanel.shortcut.display) Opens Search Tools",
                                                 action: nil, keyEquivalent: "")
     private let searchHotKey = GlobalHotKey()
@@ -281,7 +286,9 @@ final class MenuBarController {
             guard let self, let button = self.statusItem.button else { return }
             let popover = NSPopover()
             popover.behavior = .transient
-            popover.contentViewController = WelcomeViewController(icon: Self.brandIcon, clickTogglesBoost: self.clickTogglesBoost) { [weak self] in
+            popover.contentViewController = WelcomeViewController(icon: Self.brandIcon,
+                                                                  clickTogglesBoost: self.clickTogglesBoost,
+                                                                  hasWidgets: WidgetHelp.isAvailable) { [weak self] in
                 self?.welcomePopover?.close()
                 self?.welcomePopover = nil
             }
@@ -505,6 +512,11 @@ final class MenuBarController {
         searchItem.target = self
         searchItem.action = #selector(showSearchFromMenu)
         var items: [NSMenuItem] = [.separator(), .sectionHeader(title: "Tools"), searchItem.symbol("magnifyingglass")]
+        if WidgetHelp.isAvailable {
+            widgetHelpItem.target = self
+            widgetHelpItem.action = #selector(showWidgetHelp)
+            items.append(widgetHelpItem.symbol("widget.small.badge.plus"))
+        }
         lockedItems.removeAll()
         switch menuLayout {
         case .grouped:
@@ -1308,6 +1320,17 @@ final class MenuBarController {
         textView.isSelectable = true // links are only clickable when selectable
         textView.drawsBackground = false
         return textView
+    }
+
+    /// How to add the widgets, from the menu row (and so from Search Tools).
+    @objc private func showWidgetHelp() {
+        let alert = NSAlert()
+        alert.icon = Self.brandIcon
+        alert.messageText = WidgetHelp.title
+        alert.informativeText = WidgetHelp.text
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     private func showNoHeadroomAlert() {
