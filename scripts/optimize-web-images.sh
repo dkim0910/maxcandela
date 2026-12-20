@@ -63,6 +63,20 @@ for f in menu-main-2x menu-main-1x; do
 done
 echo "If the menu's size changed, update width/height in components/MenuMock.tsx."
 
+# The widgets on the home page (#widgets): the drawing the App Store
+# screenshot uses too, assets/screenshots/store/raw/Widgets.png, which
+# make-app-screenshots.sh draws from the widget extension's own view code.
+# Nothing is behind the widgets, so it goes on the page as it is. Lossless,
+# for the same reason as the menu.
+WIDGETS_RAW="$REPO_ROOT/assets/screenshots/store/raw/Widgets.png"
+cwebp -lossless -m 6 -mt "$WIDGETS_RAW" -o "$PUBLIC_DIR/widgets-2x.webp" >/dev/null 2>&1
+widgets_w=$(sips -g pixelWidth "$WIDGETS_RAW" | awk '/pixelWidth/ {print $2}')
+cwebp -lossless -m 6 -mt -resize $((widgets_w / 2)) 0 "$WIDGETS_RAW" -o "$PUBLIC_DIR/widgets-1x.webp" >/dev/null 2>&1
+for f in widgets-2x widgets-1x; do
+  printf '%-30s %6s KB\n' "$f.webp" "$(( $(wc -c <"$PUBLIC_DIR/$f.webp") / 1024 ))"
+done
+echo "If the widgets picture's size changed, update WIDGETS_WIDTH/HEIGHT in app/page.tsx."
+
 echo
 echo "Sources stay in assets/screenshots/ — they are the masters these .webp"
 echo "files are re-encoded from, and they are outside public/ so they are not"
