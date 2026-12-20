@@ -63,4 +63,14 @@ done
 # capture would show this Mac's real events — never in a store screenshot.)
 shoot MonthCalendarTool MAXCANDELA_FORCE_TRIAL=expired
 
+# The widgets are not menus, so there is nothing to capture: they are drawn
+# off screen from the extension's own view code and its sample figures
+# (scripts/smoke/render-widgets.sh), with nothing behind them. A fixed moment
+# and zone, so the World Clock doesn't tell where the picture was made.
+WIDGETS="$(mktemp -d)"
+TZ=America/Los_Angeles WIDGET_SHOT_TIME=2026-12-21T18:09:00Z \
+  "$ROOT/scripts/smoke/render-widgets.sh" "$WIDGETS" >/dev/null
+cp "$WIDGETS/showcase.png" "$RAW/Widgets.png"
+rm -rf "$WIDGETS"
+
 swift "$ROOT/scripts/make-app-screenshots.swift" "$RAW" "$OUT"

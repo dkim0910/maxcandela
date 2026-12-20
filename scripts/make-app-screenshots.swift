@@ -28,6 +28,9 @@ struct Layer {
     var alpha: CGFloat = 1
     /// Capture pixels, from the bottom, that fade into the background.
     var fadeBottom: CGFloat = 0
+    /// Drawn off screen with nothing behind it (the widgets), not captured
+    /// from the screen: no desktop can be in it, so no backdrop check.
+    var drawn = false
 }
 
 // The flat menu outgrew the screen with the 2026-12 tools (1,018 pt on a 16"
@@ -96,6 +99,13 @@ let shots: [Shot] = [
          headline: "A second Dock,\nwhere you want it.",
          body: "Keep apps, folders, files and websites one click away. Put it on any screen, or let it hide at the edge until you point there.",
          layers: [Layer(file: "ExtraDockTool", scale: 1.0, centre: CGPoint(x: 2110, y: 860))]),
+    // The six widgets, drawn from the extension's own view code with its
+    // sample figures (scripts/smoke/render-widgets.sh): 1408 x 1048 px, used
+    // at its own size so nothing is resampled.
+    Shot(name: "8-widgets",
+         headline: "Widgets on\nyour desktop.",
+         body: "Switch tools on and off, start a timer or a focus session, and keep an eye on AI usage, your Mac and the time in other cities.",
+         layers: [Layer(file: "Widgets", scale: 1.0, centre: CGPoint(x: 2120, y: 880), drawn: true)]),
 ]
 
 func capture(_ name: String) -> NSBitmapImageRep? {
@@ -133,7 +143,7 @@ for shot in shots {
 
     var complete = true
     for layer in shot.layers {
-        guard let image = capture(layer.file), isOnBackdrop(image) else {
+        guard let image = capture(layer.file), layer.drawn || isOnBackdrop(image) else {
             FileHandle.standardError.write("skipping \(shot.name): capture '\(layer.file)' is missing or not on the backdrop\n".data(using: .utf8)!)
             complete = false
             break

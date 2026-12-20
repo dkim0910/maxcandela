@@ -270,7 +270,8 @@ Rules that make this work:
 Structure: `components/BoostProvider.tsx` (root-layout context: state,
 detection, sessionStorage, renders the video) → `components/
 BrightnessUnlocker.tsx` (the video element + prime/boost styling).
-`app/page.tsx` is the marketing page (hero, `#tools`, `#pro`, `#display` with
+`app/page.tsx` is the marketing page (hero, `#tools`, `#widgets` since
+2026-12-20, `#pro`, `#display` with
 the before/after and the `#demo` toggle row, pricing, FAQ);
 `components/NavBar.tsx` is links-only (toggle
 deliberately lives in the demo row); `components/LegalShell.tsx` +
@@ -860,11 +861,27 @@ in the header comment of `app/globals.css`; the short version:
   `scripts/optimize-web-images.sh`).
 
 **App Store screenshots (2026-11-21; new set 2026-11-22; seven since
-2026-12-14).** `scripts/make-app-screenshots.sh`
-regenerates all seven into `assets/screenshots/store/` (2880×1800, opaque PNG):
+2026-12-14; eight since 2026-12-20).** `scripts/make-app-screenshots.sh`
+regenerates all eight into `assets/screenshots/store/` (2880×1800, opaque PNG):
 toolbox, calendar, focus/breaks, clipboard, present (desktop/keep
 awake/dimmer), generate/clocks, extra dock (its menu plus the dock itself,
-raised to the menus' level). The full menu (1,018 pt since Extra Dock)
+raised to the menus' level), widgets. **The widgets shot is drawn, not
+captured**: the script runs `scripts/smoke/render-widgets.sh`, whose
+`showcase.png` (the six widgets, from the extension's own view code and
+its sample figures, nothing behind them) becomes `raw/Widgets.png`; the
+composer takes it as a `drawn` layer, which skips the backdrop check.
+`WIDGET_SHOT_TIME` (ISO 8601) and `TZ` fix the moment and the zone, so the
+World Clock does not tell where or when the picture was made. The showcase
+uses the **medium** World Clock: the small one cuts "yesterday" to
+"yester…" (a flaw in the widget itself, in build 31; not fixed). The same
+`raw/Widgets.png` is the picture in the home page's `#widgets` section
+(`optimize-web-images.sh` → `public/widgets-{1x,2x}.webp`, 704×524 CSS px;
+`WIDGETS_WIDTH/HEIGHT` in `app/page.tsx`). **A version that waits for
+review has its screenshots locked** (seen 2026-12-20: no file field, the
+drop zone's button disabled; the text fields stay editable). To add
+8-widgets.png, V2.1.11+31 was taken out of review, the screenshot uploaded
+(8 of 10) and the version submitted again, the same day, on Daniel's word
+("ok add it in apple", knowing it goes to the back of the queue). The full menu (1,018 pt since Extra Dock)
 scrolls even on a 16″ MacBook Pro, so the composer fades it out below App
 Volume (`mainFade`). Captures run with `APP_SANDBOX_CONTAINER_ID`
 set so they show the App Store build's tool list (no Window Snapping), the
@@ -1666,8 +1683,17 @@ widgets have no licence check.
   text asks for entries about five minutes apart); a second display;
   anything with App Store signing. chronod's "Ignoring restricted or
   unknown extension <app>" is routine for an app with no widget placed (it
-  is logged for Tailscale and Apple's Notes on this Mac too). `--remove` of
-  the test copy script has not been run.
+  is logged for Tailscale and Apple's Notes on this Mac too). **`--remove`
+  of the test copy script was run by Daniel 2026-12-20 and checked:** no
+  process of the copy or its extension, `build/WidgetTest` and
+  `build/widget-dd` gone, no widget provider of ours in `pluginkit`, no
+  Launch Services entry, the installed app untouched. Left behind, as the
+  script says: the two sandbox containers (`….widgettest`,
+  `….widgettest.Widgets`), and the group container's folder, emptied but
+  not deleted (macOS keeps its metadata file). **The widgets he had placed
+  stay on the desktop as empty tiles** (eight Notification Center windows
+  still carried their names; captured, they are blank or a grey
+  placeholder): they are removed by hand, Edit Widgets or a right-click.
 - **The Switches widget (2026-12-20) — built, tested from the shell on the
   test copy; NOT yet pressed as a placed widget.** Tiles that turn tools on
   and off where they sit: Boost (Pro), Keep Awake, Extra Dim, Hide Icons
@@ -1824,8 +1850,11 @@ widgets have no licence check.
   `com.maxcandela.MaxCandela.Widgets`: Daniel's step. App Review notes: the
   app group (shared only between the app and its own widgets) and the
   widgets. `/privacy`: say that figures shown in a widget are kept in a file
-  on the Mac for it. (Both done 2026-12-20: see the 2.1.11 entry.) `/support`, the home page, both listing drafts and the
-  store screenshots say nothing about widgets yet. `scripts/bundle-macos.sh`
+  on the Mac for it. (Both done 2026-12-20: see the 2.1.11 entry.) The English description
+  (saved in App Store Connect) and the home page (`#widgets`,
+  deployed the same day) have had widgets since 2026-12-20, and an eighth
+  store screenshot shows them (in App Store Connect since that day).
+  `/support` and the six translated listings say nothing about widgets yet. `scripts/bundle-macos.sh`
   builds no extension, so a `dist/` app has no widgets (an ad hoc program
   that merely claims the group still launches — checked with a bare tool).
 
@@ -2119,8 +2148,7 @@ does disabling instantly restore it) is required before claiming it works.
       from the shell only.
       Review notes must then also say that a widget's tile switches tools
       in the app and starts the app, without a window, when it isn't
-      running. When done with the test copy:
-      `scripts/smoke/widget-test-copy.sh --remove`.
+      running. The test copy was removed 2026-12-20 (see "Widgets").
 - [ ] **Claude plan limits in AI Usage (2026-12-19) — in 2.1.11 (31),
       submitted for review 2026-12-20; still never clicked in a sandboxed
       build.** The 5-hour and weekly percentages of a Claude plan, read
@@ -2522,7 +2550,16 @@ does disabling instantly restore it) is required before claiming it works.
       now cover the widgets, the app group, a widget button starting the app
       without a window, and what Turn On writes in .claude with its Terminal
       fallback (`docs/app-store-listing.md`, 3,998 characters, read back
-      after a reload). The description in the record is still 2.1.10's.
+      after a reload). **The description was replaced the same way later that
+      day** (Daniel: "The description in App Store Connect is still the
+      2.1.10 text … fix it"): 3,998 characters with a WIDGETS section and
+      the Claude plan limits, read back after a reload. The promotional
+      text is unchanged. **About 1:25 PM that day the version was taken out
+      of review, an eighth screenshot (the widgets) added, and submitted
+      again** (Daniel: "ok add it in apple"; Claude clicked Remove, Add for
+      Review and Submit for Review): "Waiting for Review" once more, build
+      2.1.11 (31) attached, every text field as before. See "App Store
+      screenshots".
       **`/privacy` was brought up to date and deployed that day** (plan
       limits writing in the .claude folder; widget figures kept in files on
       the Mac; dated December 20, 2026). `/support` said AI Usage and the Extra Dock "arrive in MaxCandela
@@ -2548,8 +2585,7 @@ does disabling instantly restore it) is required before claiming it works.
       script running before Info.plist was written** (see "App Store
       build"): fixed in `project.yml`. Not run: the Release build itself
       (it would write into the store group's container). Done since
-      (see above): `/privacy` and the App Review notes. Still 2.1.10's:
-      the description — **What's New for 2.1.11 is written**
+      (see above): `/privacy`, the App Review notes and the description. **What's New for 2.1.11 is written**
       (`docs/app-store-listing.md`, 2026-12-20, 2,892 characters, for a
       reader coming from 2.1.6; the six translations still carry the
       2.1.10 notes) and **saved in App Store Connect's V2.1.11+31 record
@@ -2679,7 +2715,7 @@ does disabling instantly restore it) is required before claiming it works.
   | Where | Version | Note |
   |---|---|---|
   | This repo | 2.1.11 (31) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
-  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 and resubmitted that afternoon with an eighth screenshot (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
 
