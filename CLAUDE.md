@@ -2156,7 +2156,14 @@ does disabling instantly restore it) is required before claiming it works.
       checked live). App Store Connect: Daniel took 31 out of review and
       renamed the record V2.1.12+32; What's New and the eight screenshots
       are the new ones. Build 32 (uploaded by Daniel, 3:32 PM) is
-      attached. **Open: submit it for review** (see the top of
+      attached. **Submitted for review
+      2026-12-20 at 3:56 PM** (Daniel: "fix all"; "Waiting for Review", read
+      back after a reload), as four items: the version, plus new texts for
+      the purchases, which still described a brightness app: Lifetime
+      "Unlock every Pro and display tool. Pay once.", Monthly "Every Pro and
+      display tool. Cancel anytime.", and the subscription group's display
+      name "MaxCandela Pro" (was "Full display brightness"). The old texts
+      still show "Approved" beside the new ones (see also
       `docs/app-store-listing.md`).
 - [ ] **Two bugs from the smoke test of 2026-12-20, fixed in the source,
       NOT in build 31; go out with 2.1.12 (32).** (1) The boost's "off" from
@@ -2781,7 +2788,7 @@ does disabling instantly restore it) is required before claiming it works.
   | Where | Version | Note |
   |---|---|---|
   | This repo | 2.1.12 (32) | set 2026-12-20, archived that day; 2.1.11 (31) was archived, uploaded and submitted earlier the same day |
-  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.12+32 "Prepare for Submission" with build 2.1.12 (32) attached (seen 2026-12-20; the record that was V2.1.11+31, which Daniel took out of review that afternoon); builds 30 and 31 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.12+32 "Waiting for Review" with build 2.1.12 (32), submitted 2026-12-20 3:56 PM (the record that was V2.1.11+31, which Daniel took out of review that afternoon); builds 30 and 31 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
 

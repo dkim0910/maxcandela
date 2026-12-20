@@ -9,8 +9,18 @@ replaced What's New with the text below (3,153 characters; the only text
 that changed) and all eight screenshots with the re-made set, in order; both
 read back after a reload, and the description, promotional text and review
 notes match this file. Daniel uploaded build 32 at
-3:32 PM and it is attached. **Still open: Add for Review, then Submit for
-Review.** What follows is the 2.1.11 record, kept as written.
+3:32 PM and it is attached. **Submitted at 3:56 PM the same day ("Waiting for
+Review")**, together with new texts for the two purchases, which still
+described a brightness app:
+
+- Lifetime description: "Unlock every Pro and display tool. Pay once."
+  (was "Unlock full display brightness forever")
+- Monthly description: "Every Pro and display tool. Cancel anytime."
+  (was "Full display brightness. Cancel anytime.")
+- Subscription group display name: "MaxCandela Pro"
+  (was "Full display brightness")
+
+What follows is the 2.1.11 record, kept as written.
 
 **2026-12-20: only "What's New" below is written for 2.1.11 (31)**, the
 build that adds the six desktop widgets and Claude plan limits to 2.1.10
