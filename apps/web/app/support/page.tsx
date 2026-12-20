@@ -228,6 +228,25 @@ export default function SupportPage() {
         <em>Extra Dock → Show Extra Dock</em>.
       </p>
 
+      <h3>How do I add the widgets?</h3>
+      <p>
+        The widgets arrive in MaxCandela 2.1.11: Switches, Timer &amp; Focus,
+        AI Usage, System and World Clock, for the desktop and Notification
+        Center. To add one to the desktop, Control-click the wallpaper and
+        choose <em>Edit Widgets</em>. Find MaxCandela in the list at the
+        left, then click a widget, or drag it to where you want it, and click{' '}
+        <em>Done</em>. For Notification Center, click the date and time in
+        the menu bar, then <em>Edit Widgets</em> at the bottom. To remove a
+        widget, Control-click it and choose <em>Remove Widget</em>.
+      </p>
+      <p>
+        The buttons work where they sit: a Switches tile turns that tool on
+        or off, and Timer &amp; Focus starts, pauses and stops a countdown. A
+        switch for a Pro tool needs Pro, as in the menu. A click anywhere
+        else on a widget opens the MaxCandela menu. If MaxCandela isn’t
+        running, a button starts it first, in the menu bar.
+      </p>
+
       <h3>I have a promo code — where do I enter it?</h3>
       <p>
         Redeem it at{' '}
