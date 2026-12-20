@@ -2136,6 +2136,18 @@ does disabling instantly restore it) is required before claiming it works.
 
 ## Current status / TODO
 
+- [ ] **2.1.12 (32)** — source version since 2026-12-20 (Daniel: "so fix
+      all and bive me the new build we can just change it"), to replace
+      2.1.11 (31) while that waits for review. Over 31: the "Add Desktop
+      Widgets…" row and welcome sentence, the two smoke-test fixes below,
+      and the small World Clock widget's "yesterday" (it was cut to
+      "yester…"). Archive: `build/MaxCandela-2.1.12-32.xcarchive`. All menu
+      pictures were re-made that day: store shots 1 to 6, the hero capture
+      (278×1069, `.menu-shot` margin −506 px; the older 1,018 pt capture was
+      cut off at Legal by macOS's scroll arrow) and og.png. The site says the
+      new tools "arrive in 2.1.12" in the source; **not deployed yet**. What
+      changes in App Store Connect is at the top of
+      `docs/app-store-listing.md`.
 - [ ] **Two bugs from the smoke test of 2026-12-20, fixed in the source,
       NOT in build 31; go out with 2.1.12 (32).** (1) The boost's "off" from
       a widget or a `maxcandela://` link ran 0.6 to 12 s late in about a
@@ -2758,7 +2770,7 @@ does disabling instantly restore it) is required before claiming it works.
 
   | Where | Version | Note |
   |---|---|---|
-  | This repo | 2.1.11 (31), **ahead of that build** since the afternoon of 2026-12-20 (the "Add Desktop Widgets…" row and the welcome's widgets sentence): the next archive is 2.1.12 (32) | set 2026-12-20: 2.1.10 (30) plus the widgets and Claude plan limits. Archived, uploaded and submitted that day; committed and on `main` |
+  | This repo | 2.1.12 (32) | set 2026-12-20, archived that day; 2.1.11 (31) was archived, uploaded and submitted earlier the same day |
   | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 and resubmitted that afternoon with an eighth screenshot (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
