@@ -116,7 +116,9 @@ struct WorldClockWidgetView: View {
                         Text(clock.name).font(clocks.count > 3 ? .caption : .footnote)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         if clocks.count <= 3, let day = dayWord(clock.zone) {
-                            Text(day).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                            // Smaller rather than "yester…" beside a wide time.
+                            Text(day).font(.caption2).foregroundStyle(.secondary)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
                     }
                     Spacer(minLength: 2)
