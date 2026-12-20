@@ -5,12 +5,9 @@ build that adds the six desktop widgets and Claude plan limits to 2.1.10
 (30), which Daniel pulled from review that day. It is written for someone
 updating from 2.1.6, the version in the store: AI Usage, the Extra Dock and
 Search Tools never reached users, so they are still "new" here.
-**Not yet brought up to 2.1.11:** the description (no word about widgets
-or plan limits; it has four characters to spare), the App Review notes
-(the app group entitlement shared by the app and its widgets, a widget
-button starting the app without a window, what Turn On writes in the
-.claude folder; two characters to spare), the promotional text, and the
-six translations. Version field: `V2.1.11+31`. What follows this
+**Not yet brought up to 2.1.11:** the promotional text and the six
+translations (the description and the App Review notes were, later the
+same day: see the paragraphs below). Version field: `V2.1.11+31`. What follows this
 paragraph is the 2.1.10 record, kept as written.
 
 **Pasted into V2.1.11+31 on 2026-12-20 and saved, not submitted:** What's
@@ -32,6 +29,31 @@ group entitlement, a widget button starting the app without a window, and
 what Turn On writes in the .claude folder (plus the Terminal fallback). To
 make room, the parts that passed review with 2.1.6 were shortened. The
 description and promotional text in the record are still 2.1.10's.
+
+**Description for 2.1.11 written and saved in that record the same day,
+while it waited for review** (Daniel: "The description in App Store Connect
+is still the 2.1.10 text … fix it"). It is the block under "Description"
+below: 3,998 characters, read back after a reload (same checksum as this
+file). New in it: "with widgets for your desktop" in the first sentence, a
+WIDGETS section after the free tools, the Claude plan's 5-hour and weekly
+limits in the AI Usage line, and "the widgets are free to keep" under
+Pricing. To make room, several tool lines and the permissions paragraph
+were shortened; the trial, Which Macs and both purchase lines are as they
+were. The promotional text is unchanged (it says nothing about widgets;
+it can be edited at any time).
+
+**An eighth screenshot, `assets/screenshots/store/8-widgets.png`
+("Widgets on your desktop."), was made that day and added to the record.**
+While a version waits for review its screenshots are locked (no file
+field, the drop zone's button disabled), so the version had to come out of
+review first. Daniel, told that this sends it to the back of the queue:
+"ok add it in apple". Done 2026-12-20, about 1:25 PM: "remove this version
+from review" (status "Developer Rejected"), the screenshot uploaded as the
+last of eight ("8 of 10 App Screenshots", kept after a reload; uploads save
+by themselves), then Add for Review and Submit for Review, with build
+2.1.11 (31) still attached and every text field unchanged (same checksums).
+The record reads **"Waiting for Review"** again; App Store Connect: "It can
+take up to 48 hours to be reviewed."
 
 
 Paste-ready text for App Store Connect, for **2.1.10** — the update that
@@ -115,51 +137,57 @@ macOS 27 where Hide Menu Bar Icons does not.
 ## Description (4000 max)
 
 ```
-MaxCandela puts 29 Mac tools under one menu bar icon, searchable as you type. 15 are free with no time limit. Pro is free to try for 14 days.
+MaxCandela puts 29 Mac tools under one menu bar icon, searchable as you type, with widgets for your desktop. 15 tools are free with no time limit. Pro is free to try for 14 days.
 
 FREE TOOLS
 • Keep Awake — keep the display on for a set time or until you turn it off.
 • Timer — a menu bar countdown with a chime.
 • Focus — work and break cycles (25/5, 50/10 or 90/20 minutes) in the menu bar.
-• Breaks — a 20-second look-away reminder after 20 to 60 minutes of screen time. Never takes focus.
+• Breaks — a 20-second look-away reminder after 20 to 60 minutes of screen time.
 • Clipboard tools — case, sort, URL, Base64, JSON, SHA-256, JWT and more, plus a 15-item history.
 • Scratchpad — floating notes that save as you type.
 • Color Picker — copy any on-screen colour's hex code.
-• Generate — UUID, password, timestamp, ISO date, filler text, or a QR code of what you copied.
+• Generate — a UUID, password, timestamp, filler text, or a QR code of what you copied.
 • World Clock — the time in the cities you choose.
 • Calendar — this month as a grid in the menu.
 • Sound — switch audio devices and mute the microphone.
-• System — CPU, memory, disk, battery health, uptime and IP, pinnable to the menu bar.
-• AI Usage — usage, spend or balance at OpenAI, Claude, the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi, and Claude Code's tokens on this Mac.
-• Desktop — hide the desktop icons, or the notch behind a black strip.
+• System — CPU, memory, disk, battery health, uptime and IP.
+• AI Usage — usage, spend or balance at OpenAI, Claude, the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi, plus Claude Code's tokens and your Claude plan's 5-hour and weekly limits.
+• Desktop — hide the desktop icons or the notch.
 • Extra Dim — darker than the brightness keys allow. Any Mac.
 
+WIDGETS
+For the desktop and Notification Center:
+• Switches — turn the boost, Keep Awake, Extra Dim, the Extra Dock and more on and off. Switches for Pro tools need Pro.
+• Timer & Focus — start, pause and stop from the widget.
+• AI Usage, System and World Clock at a glance.
+
 PRO TOOLS
-• Screenshot — capture a region, window or screen and mark it up: arrows, boxes, text, highlighter, pixelate, redact, crop. Copy or save.
-• Copy Text from Screen — copy the text in any box you drag. Recognised on your Mac.
+• Screenshot — capture a region, window or screen and mark it up: arrows, text, highlighter, pixelate, redact, crop.
+• Copy Text from Screen — copy the text in any box you drag, read on your Mac.
 • Scan QR Code from Screen — copy what a QR code or barcode on screen holds.
 • Clipboard Manager — 200 entries, search, pins and optional saving.
 • File Shelf — park files on a floating shelf. Convert images to JPEG, PNG or HEIC, resize, remove location details, merge PDFs.
 • App Volume — each app's volume, from silent to 200%.
-• Bluetooth — connect and disconnect paired devices in one click, with battery levels where reported.
+• Bluetooth — connect and disconnect paired devices in one click.
 • Dim Background Windows — darken all windows but the front app's.
 • Extra Dock — a second Dock for apps, files, folders and websites, on any screen or hidden at its edge.
 • Hide Menu Bar Icons — tuck icons behind a chevron. macOS 26 and earlier.
 • Shortcuts — run your Apple Shortcuts from the menu bar.
-• Next Meeting — upcoming events with one-click Join for video calls, also in the Calendar grid.
+• Next Meeting — upcoming events with one-click Join for video calls.
 
 DISPLAY TOOLS (also Pro)
-• XDR Brightness Boost — on a MacBook Pro 14″ or 16″ with a Liquid Retina XDR display, or a Pro Display XDR, raises everyday content above the usual macOS brightness limit. Colour-calibrated, and it eases back as the display warms. Works with Shortcuts and Siri.
+• XDR Brightness Boost — on a MacBook Pro 14″ or 16″ with a Liquid Retina XDR display, or a Pro Display XDR, raises everyday content above the usual macOS brightness limit. Colour-calibrated, and it eases back as the display warms.
 • Warmth — a warmer white, all day or only at night. Any Mac.
 
 WHICH MACS
 Except as noted, every tool works on any Mac with macOS 15.6 or later. The boost needs a display with HDR headroom: MacBook Air, iMac and standard external monitors do not have it. Use the free trial to confirm the boost works on your Mac before buying.
 
 PRIVACY AND PERMISSIONS
-No account. Permissions are requested only when you first use the tool that needs one: Screen Recording for Screenshot, Copy Text and Scan QR Code; Calendar for Next Meeting; Bluetooth for Bluetooth; System Audio Recording for App Volume (live, never recorded). File Shelf opens only the files you drop on it. Nothing these tools read leaves your Mac. AI Usage sends each key you link only to its own service. Clipboard history is off until you turn it on and skips passwords from password managers.
+No account. A permission is asked for only when you first use the tool that needs it: Screen Recording (Screenshot, Copy Text, Scan QR Code), Calendar (Next Meeting), Bluetooth, and System Audio Recording (App Volume; live, never recorded). Nothing these tools read leaves your Mac. AI Usage sends each key only to its own service.
 
 PRICING
-Free to download. The 15 free tools are free to keep. MaxCandela Pro is free for 14 days from the day you first download the app, then:
+Free to download. The 15 free tools and the widgets are free to keep. MaxCandela Pro is free for 14 days from the day you first download the app, then:
 • MaxCandela Pro Lifetime — $9.99, one-time purchase
 • MaxCandela Pro Monthly — $0.99 per month, auto-renewing until cancelled in your App Store account settings
 
@@ -307,7 +335,10 @@ OTHER
 - The site's menu capture and og.png were re-made 2026-12-14 from the
   1,018-pt menu, which has the AI Usage and Extra Dock rows (see above).
 - Screenshots: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
-  6-generate-and-clocks, 7-extra-dock. If the old "Snap windows into place"
+  6-generate-and-clocks, 7-extra-dock, and since 2026-12-20 8-widgets (the
+  six widgets, drawn from the extension's own view code with its sample
+  figures at a fixed time; in App Store Connect since that day: see the top
+  of this file). If the old "Snap windows into place"
   screenshot is still in App Store Connect, delete it. None shows the
   brightness effect itself, and none shows the Screenshot tool's editor (a
   version was made and dropped — Daniel's call).

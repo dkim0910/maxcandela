@@ -735,6 +735,40 @@ h2 {
   color: var(--text-dim);
 }
 
+/* ---- Widgets ----
+   The list left, the widgets themselves right: one picture, drawn from the
+   widget extension's own view code (scripts/make-app-screenshots.sh, then
+   optimize-web-images.sh), with nothing around it. The list reuses .tool,
+   in one column. */
+
+.widgets {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px 56px;
+  align-items: start;
+}
+
+.widget-list {
+  list-style: none;
+}
+
+.widgets-shot {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .widgets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .widgets-shot {
+    order: -1;
+    max-width: 704px;
+  }
+}
+
 .list-note {
   margin-top: 24px;
   max-width: 720px;

@@ -4,7 +4,11 @@ import SwiftUI
 import WidgetKit
 
 let out = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ".", isDirectory: true)
-let now = Date()
+// WIDGET_SHOT_TIME (ISO 8601) fixes the moment the widgets show, for a
+// picture that is published; with TZ it also fixes the zone, so the World
+// Clock doesn't tell where the picture was made.
+let now = ProcessInfo.processInfo.environment["WIDGET_SHOT_TIME"]
+    .flatMap { ISO8601DateFormatter().date(from: $0) } ?? Date()
 
 // Roughly the sizes macOS gives a small, medium and large widget, in points.
 // Small is measured on a 16-inch MacBook Pro: 164 x 164, corner radius 27.88
@@ -273,9 +277,37 @@ struct Numbered<V: View>: View {
     .background(dark ? Color(red: 0.09, green: 0.11, blue: 0.16) : Color(red: 0.80, green: 0.85, blue: 0.92))
 }
 
+/// The six widgets together, as they might sit on a desktop, with nothing
+/// behind them: the picture the App Store screenshot and the home page use
+/// (scripts/make-app-screenshots.sh copies it to the raw captures as
+/// Widgets.png). Dark, like the menus in the other screenshots.
+@MainActor func showcase() -> some View {
+    let gap: CGFloat = 16
+    let icons: (WidgetFamily) -> SwitchIconsWidgetView = { _ in
+        SwitchIconsWidgetView(entry: .init(date: now, data: switchesSample))
+    }
+    return HStack(alignment: .top, spacing: gap) {
+        VStack(spacing: gap) {
+            Tile(view: switchesView(switchesSample), family: .systemMedium, dark: true, margin: 0)
+            Tile(view: timerView(timerBoth), family: .systemMedium, dark: true)
+            // Medium, not small: the small one has no room for "yesterday"
+            // beside a city and cuts it short.
+            Tile(view: clockView(three), family: .systemMedium, dark: true)
+        }
+        VStack(spacing: gap) {
+            Tile(view: aiView(ai), family: .systemLarge, dark: true)
+            HStack(spacing: gap) {
+                Tile(view: systemView(system), family: .systemSmall, dark: true)
+                Tile(view: icons, family: .systemSmall, dark: true, margin: 0)
+            }
+        }
+    }
+}
+
 MainActor.assumeIsolated {
     // Off screen, the bar the system animates can't be drawn: still ones.
     WidgetDrawing.offScreen = true
+    save(showcase(), "showcase")
     save(catalogue(dark: true), "catalogue-dark")
     save(buttons(dark: true), "buttons-dark")
     save(buttons(dark: false), "buttons-light")

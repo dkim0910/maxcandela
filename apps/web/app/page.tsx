@@ -46,9 +46,24 @@ const TOOLS = [
   { title: 'Calendar', text: 'This month as a grid in the menu, with week numbers.' },
   { title: 'Sound', text: 'Switch speakers, headphones and mics, and mute the mic.' },
   { title: 'System at a glance', text: 'CPU, memory, disk, battery health, uptime and local IP.' },
-  { title: 'AI Usage', text: 'What you’ve used or spent at OpenAI, Claude, Gemini and more, and Claude Code’s tokens.' },
+  { title: 'AI Usage', text: 'What you’ve used or spent at OpenAI, Claude, Gemini and more, plus your Claude plan’s 5-hour and weekly limits.' },
   { title: 'Desktop', text: 'Hide your desktop icons, or paint the menu bar black so the notch blends in.' },
 ];
+
+// The desktop widgets (apps/macos/WidgetExtension, in the app since 2.1.11):
+// one line each, checked against the widget's own file. They are not counted
+// as tools: each shows or switches a tool that is already in the lists. The
+// picture beside them is drawn from the extension's view code with its sample
+// figures (scripts/make-app-screenshots.sh, then optimize-web-images.sh).
+const WIDGETS = [
+  { title: 'Switches', text: 'Turn the boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off. Also as icons only.' },
+  { title: 'Timer & Focus', text: 'Start a timer or a focus session, pause, skip or stop it, and watch it count down.' },
+  { title: 'AI Usage', text: 'Your Claude plan’s 5-hour and weekly limits, and what your other linked accounts have used or have left.' },
+  { title: 'System', text: 'CPU, memory, free disk space and battery.' },
+  { title: 'World Clock', text: 'The time in the cities you chose.' },
+];
+const WIDGETS_WIDTH = 704;
+const WIDGETS_HEIGHT = 524;
 
 // The Pro tools — each one stands in for an app people buy on its own. The
 // macOS permission each asks for on first use is listed once, under the
@@ -123,7 +138,7 @@ const FAQS = [
   },
   {
     q: 'What is free and what is Pro?',
-    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So is Extra Dim. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $0.99/month or $9.99 once.',
+    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So are Extra Dim and the desktop widgets, where a switch for a Pro tool needs Pro. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $0.99/month or $9.99 once.',
   },
   {
     q: 'Which tools ask for a system permission?',
@@ -261,6 +276,43 @@ export default function Home() {
           </ul>
         </section>
 
+        {/* ---- Widgets ----
+            The list left, the widgets themselves right. One picture, with
+            nothing around it, so it sits on the page like the hero's menu. */}
+        <section className="block" id="widgets">
+          <div className="section-head">
+            <h2>Widgets for your desktop and Notification Center</h2>
+            <p className="section-sub">
+              With buttons that work where they sit. Control-click the
+              desktop, choose Edit Widgets, then MaxCandela.
+            </p>
+          </div>
+          <div className="widgets">
+            <ul className="widget-list">
+              {WIDGETS.map((w) => (
+                <li className="tool" key={w.title}>
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
+                </li>
+              ))}
+            </ul>
+            <img
+              className="widgets-shot"
+              src="/widgets-1x.webp"
+              srcSet="/widgets-1x.webp 1x, /widgets-2x.webp 2x"
+              width={WIDGETS_WIDTH}
+              height={WIDGETS_HEIGHT}
+              alt="MaxCandela’s widgets: Switches with tiles for Boost, Keep Awake, Extra Dim, Hide Icons, Dim Windows and Extra Dock; Timer and Focus counting down, with their buttons; World Clock; AI Usage with a Claude plan’s limits; System; and Switches as icons only."
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <p className="list-note">
+            The widgets arrive in MaxCandela 2.1.11 and cost nothing extra. A
+            switch for a Pro tool needs Pro, as in the menu.
+          </p>
+        </section>
+
         {/* ---- Pro tools ---- */}
         <section className="block" id="pro">
           <div className="section-head">
@@ -373,6 +425,7 @@ export default function Home() {
               <ul>
                 <li>The 14 everyday tools above</li>
                 <li>Extra Dim</li>
+                <li>Desktop widgets</li>
                 <li>No time limit, no account</li>
               </ul>
               <a className="cta cta-secondary" href={APP_STORE_URL}>
@@ -482,7 +535,7 @@ const homeSchema = {
       publisher: { '@id': `${SITE_ORIGIN}#organization` },
       author: { '@id': DEVELOPER_ID },
       description:
-        'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, world clocks, a month calendar, a sound switcher, a system read-out, desktop icon and notch hiding, and Extra Dim. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
+        'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, world clocks, a month calendar, a sound switcher, a system read-out, AI usage, desktop icon and notch hiding, Extra Dim, and desktop widgets. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, an extra Dock, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
       // The app itself is free to download and the free tools are free to
       // keep; the two Offers below are the optional Pro unlock.
       isAccessibleForFree: true,
