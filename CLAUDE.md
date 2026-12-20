@@ -861,9 +861,16 @@ in the header comment of `app/globals.css`; the short version:
   the live page).
 - **Not checked:** phone widths (breakpoints exist at 600–900 px but nobody
   has looked), and the page under the live boost demo.
-- **Known stale asset:** the before/after screenshots show the *old* welcome
-  popover text. Re-shoot them (`assets/screenshots/`, then
-  `scripts/optimize-web-images.sh`).
+- **The before/after pictures were re-made 2026-12-20** (Daniel: "in our
+  website the image is the old one"; they were from July, with the old
+  welcome popover and his own Dock). `scripts/make-compare-shots.sh`
+  captures the real menu with the boost off and on (two blank screens of
+  ~6 s; not while another MaxCandela is boosting), and
+  `make-compare-shots.swift` draws a desktop around it, so nothing personal
+  is in the picture. The left half is the same picture at 55% of the light
+  (550 against 1,000 nits): a screenshot can't record backlight, and both
+  pages say so beside the slider. Then run `scripts/optimize-web-images.sh`.
+  Re-run after a change to the menu, like the other captures.
 
 **App Store screenshots (2026-11-21; new set 2026-11-22; seven since
 2026-12-14; eight since 2026-12-20).** `scripts/make-app-screenshots.sh`
@@ -908,7 +915,7 @@ and reports its rectangle; `screencapture -R` grabs only that, so no desktop
 content can be in the picture, and the composer refuses any capture whose
 corner is not the backdrop colour. Each shot blanks the screen for ~6 s.
 Re-run after any change to the menu. Not covered: the brightness effect
-itself (the old before/after pair is stale), the clipboard panel, and
+itself (the site's slider draws it, see above), the clipboard panel, and
 anything behind a permission.
 
 ### BetterDisplay follow-ups (2026-11-22) — built, NOT yet released or verified on the glass
@@ -2145,9 +2152,12 @@ does disabling instantly restore it) is required before claiming it works.
       pictures were re-made that day: store shots 1 to 6, the hero capture
       (278×1069, `.menu-shot` margin −506 px; the older 1,018 pt capture was
       cut off at Legal by macOS's scroll arrow) and og.png. The site says the
-      new tools "arrive in 2.1.12" in the source; **not deployed yet**. What
-      changes in App Store Connect is at the top of
-      `docs/app-store-listing.md`.
+      new tools "arrive in 2.1.12"; **deployed that day** (merge `8d3b365`,
+      checked live). App Store Connect: Daniel took 31 out of review and
+      renamed the record V2.1.12+32; What's New and the eight screenshots
+      are the new ones. Build 32 (uploaded by Daniel, 3:32 PM) is
+      attached. **Open: submit it for review** (see the top of
+      `docs/app-store-listing.md`).
 - [ ] **Two bugs from the smoke test of 2026-12-20, fixed in the source,
       NOT in build 31; go out with 2.1.12 (32).** (1) The boost's "off" from
       a widget or a `maxcandela://` link ran 0.6 to 12 s late in about a
@@ -2771,7 +2781,7 @@ does disabling instantly restore it) is required before claiming it works.
   | Where | Version | Note |
   |---|---|---|
   | This repo | 2.1.12 (32) | set 2026-12-20, archived that day; 2.1.11 (31) was archived, uploaded and submitted earlier the same day |
-  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.11+31 "Waiting for Review" with build 2.1.11 (31), submitted by Daniel 2026-12-20 and resubmitted that afternoon with an eighth screenshot (seen in the console; it is the record that was V2.1.10+30, which he pulled from review that day); build 30 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+  | App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.12+32 "Prepare for Submission" with build 2.1.12 (32) attached (seen 2026-12-20; the record that was V2.1.11+31, which Daniel took out of review that afternoon); builds 30 and 31 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
   | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-20 |
   | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release (iTunes lookup, 2026-12-20) |
 

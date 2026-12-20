@@ -337,11 +337,14 @@ export default function HowItWorksPage() {
         beforeLabel="Now"
         afterLabel="With MaxCandela"
         beforeAlt="MacBook Pro XDR display at the normal macOS brightness cap"
-        afterAlt="The same MacBook Pro desktop boosted to full XDR brightness by MaxCandela"
+        afterAlt="The same MacBook Pro desktop with MaxCandela’s boost on and its menu open"
         lazy
         sizes="(max-width: 760px) 100vw, 700px"
       />
-      <p className="legal-caption">Drag the handle to compare.</p>
+      <p className="legal-caption">
+        Drag the handle to compare. A picture can’t record backlight, so the
+        left side is darkened to 55% of the light: 550 nits against 1,000.
+      </p>
 
       <h2 id="apps">Which apps make a Mac brighter than max?</h2>
       <p>

@@ -10,9 +10,9 @@ import { useBoost } from '@/components/BoostProvider';
 import { APP_STORE_URL, DEVELOPER_ID, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 
 // Responsive sources for the comparison slider. The originals are 3456×2234
-// PNGs (~5 MB each, misnamed .jpg) — far more than the 1240px box can show, so
-// they are re-encoded to WebP at 1× and 2× the container width by
-// scripts/optimize-web-images.sh. 10.45 MB → 260 KB on a 2× display.
+// PNGs made by scripts/make-compare-shots.sh (the real menu on a drawn
+// desktop), far more than the 1240px box can show, so they are re-encoded to
+// WebP at 1× and 2× the container width by scripts/optimize-web-images.sh.
 const COMPARE_WIDTH = 2480;
 const COMPARE_HEIGHT = 1604;
 const COMPARE_NORMAL = {
@@ -347,7 +347,8 @@ export default function Home() {
             <p className="section-sub">
               An XDR panel can sustain around 1,000 nits; macOS holds everyday
               content at 500–600 indoors. Drag the slider: the left is the normal cap,
-              the right is the same desktop with the boost on.
+              the right is the same desktop with the boost on. A picture can’t
+              record backlight, so the left side is darkened to match those figures.
             </p>
           </div>
           <BeforeAfter
@@ -358,7 +359,7 @@ export default function Home() {
             beforeLabel="Now"
             afterLabel="With MaxCandela"
             beforeAlt="MacBook Pro XDR display at the normal macOS brightness cap"
-            afterAlt="The same MacBook Pro desktop boosted to full XDR brightness by MaxCandela"
+            afterAlt="The same MacBook Pro desktop with MaxCandela’s boost on and its menu open"
             // Lazy since 2026-12-14: measured at 1728×962, the page's LCP is
             // the hero <h1> (156 ms) and this slider starts ~2,800 px down.
             // Eager + fetchPriority=high made React preload both images in
