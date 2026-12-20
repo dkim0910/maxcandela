@@ -32,8 +32,11 @@
 	     - Screenshot (ScreenshotEditor): Save… writes the PNG to the file
 	       the user picks in the save panel, and nowhere else.
 	     - AI Usage (ClaudeCodeUsage): the user picks Claude Code's .claude
-	       folder in an open panel; a read-only security-scoped bookmark lets
-	       the app re-read its logs after a relaunch. Nothing is written there.
+	       folder in an open panel; a security-scoped bookmark lets the app
+	       re-read its logs after a relaunch. The one write there is Plan
+	       Limits (ClaudePlanLimits), when the user clicks Turn On or Turn
+	       Off: a status line script, its figures file, and the statusLine
+	       entry in settings.json.
 	     There is deliberately no files.downloads.read-write: App Review
 	     rejected 2.1.4 (24) under Guideline 2.4.5(i) for the shelf saving
 	     to a pre-set ~/Downloads. Do not add it back. -->
@@ -47,5 +50,17 @@
 	     opened: hardware inputs are switched off (ProcessTapSession). -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
+	<!-- Widgets (WidgetFeed, WidgetExtension/): a widget is a separate
+	     sandboxed process that can open neither the app's memory nor its
+	     container, so the app leaves what its widgets show (the running
+	     countdowns, the World Clock's cities, the AI Usage figures) as small
+	     JSON files in this group's container, and the widgets read them.
+	     Nothing else uses the group. A team-prefixed group is macOS's own
+	     form: it needs no registration, and macOS lets only code signed by
+	     this team open the container (Apple, "Configuring app groups"). -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>YU66583SCF.com.maxcandela.MaxCandela</string>
+	</array>
 </dict>
 </plist>

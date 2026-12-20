@@ -8,9 +8,11 @@ import Foundation
 // Every endpoint below is documented by its provider; the doc URL is next to
 // each parser. Checked 2026-12-14. A provider that has no documented usage API
 // for a key a normal user can create (Groq, Perplexity, Mistral below
-// Enterprise, ChatGPT and Claude subscription limits) is deliberately absent.
+// Enterprise, ChatGPT subscription limits) is deliberately absent.
 // The one non-API source is Claude Code on this Mac: its own log files, read
-// from a folder the user picks (ClaudeCodeUsage.swift).
+// from a folder the user picks (ClaudeCodeUsage.swift) — and, from the same
+// folder, the Claude plan's limits as Claude Code's documented status line
+// saves them once the user has turned that on (ClaudePlanLimits.swift).
 
 // MARK: - Providers
 
@@ -115,8 +117,8 @@ enum AIProvider: String, CaseIterable {
         switch self {
         case .openAI: return URL(string: "https://platform.openai.com/usage")
         case .anthropic: return URL(string: "https://platform.claude.com/usage")
-        // Where Pro / Max show their session and weekly bars — the figures
-        // this row can't read.
+        // Where Pro / Max show their session and weekly bars — the same
+        // figures this row shows once the status line is set up.
         case .claudeCode: return URL(string: "https://claude.ai/settings/usage")
         case .google: return URL(string: "https://aistudio.google.com/usage")
         case .ollamaLocal: return nil
@@ -180,7 +182,7 @@ enum AIProvider: String, CaseIterable {
         case .anthropic:
             return "A Claude Console Admin key shows your organization's API usage and cost. Only an organization admin can create one, and an individual account can't until it becomes a team organization. Claude Pro and Max plan limits have no public API."
         case .claudeCode:
-            return "Claude Code keeps a log of every reply on this Mac, with its token counts, in the hidden .claude folder in your home folder. MaxCandela adds those up for the last hour, 5 hours and 7 days. It only reads the folder and sends nothing anywhere. Your Pro or Max plan's limits aren't in it: Anthropic doesn't publish them."
+            return "Claude Code keeps a log of every reply on this Mac, with its token counts, in the hidden .claude folder in your home folder. MaxCandela adds those up for the last hour, 5 hours and 7 days. It reads the folder, writes there only if you turn on plan limits, and sends nothing anywhere. Your Pro or Max plan's limits aren't in the logs: once linked, choose Claude Code ▸ Show Plan Limits… to add them."
         case .google:
             return "MaxCandela reads your Gemini API request and output-token counts from Google Cloud Monitoring, read-only. Google publishes no spend figure there."
         case .ollamaCloud:
@@ -278,6 +280,13 @@ struct AIUsageReport: Equatable {
     var rows: [String]
     /// A disabled footnote under the rows (how fresh the data is), or nil.
     var note: String? = nil
+    /// Claude Code only: the plan's limits were found (the status line is
+    /// set up), so the menu offers its removal rather than its setup.
+    var hasPlanLimits = false
+    /// Claude Code only: those limits as read, for the AI Usage widget,
+    /// which draws them and follows each to its reset time by itself. The
+    /// rows above are text as of one moment.
+    var planLimits: ClaudePlanLimits? = nil
 }
 
 enum AIUsageError: Error, Equatable {
@@ -419,12 +428,13 @@ enum AIFormat {
         return "in \(Int((Double(hours) / 24).rounded())) days"
     }
 
-    /// "just now", "3 min ago", "2 h ago".
+    /// "just now", "3 min ago", "2 h ago", "3 days ago".
     static func ago(_ date: Date, from now: Date) -> String {
         let minutes = Int(now.timeIntervalSince(date) / 60)
         if minutes < 1 { return "just now" }
         if minutes < 60 { return "\(minutes) min ago" }
-        return "\(minutes / 60) h ago"
+        if minutes < 48 * 60 { return "\(minutes / 60) h ago" }
+        return "\(minutes / (24 * 60)) days ago"
     }
 }
 

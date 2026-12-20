@@ -12,7 +12,7 @@ final class KeepAwakeTool: MenuTool {
     private var assertionID: IOPMAssertionID = 0
     private(set) var isActive = false
     /// nil while active == "until I turn it off".
-    private var endDate: Date?
+    private(set) var endDate: Date?
     private var expiryTimer: Timer?
 
     /// Minutes; 0 == indefinitely.
@@ -76,7 +76,16 @@ final class KeepAwakeTool: MenuTool {
         }
     }
 
-    @objc private func start(_ sender: NSMenuItem) {
+    /// The Switches widget: on until switched off, or off. A countdown
+    /// started from the menu is left running by "on".
+    func setActive(_ on: Bool) {
+        if !on { stop() } else if !isActive { start(minutes: 0) }
+    }
+
+    @objc private func start(_ sender: NSMenuItem) { start(minutes: sender.tag) }
+
+    /// 0 == until switched off.
+    private func start(minutes: Int) {
         stop()
         var id: IOPMAssertionID = 0
         let result = IOPMAssertionCreateWithName(
@@ -89,8 +98,8 @@ final class KeepAwakeTool: MenuTool {
         }
         assertionID = id
         isActive = true
-        if sender.tag > 0 {
-            let end = Date().addingTimeInterval(TimeInterval(sender.tag * 60))
+        if minutes > 0 {
+            let end = Date().addingTimeInterval(TimeInterval(minutes * 60))
             endDate = end
             let timer = Timer(fire: end, interval: 0, repeats: false) { [weak self] _ in
                 self?.stop()
@@ -99,6 +108,7 @@ final class KeepAwakeTool: MenuTool {
             expiryTimer = timer
         }
         updateTitle()
+        WidgetSwitchBoard.shared.noteChange()
     }
 
     @objc private func turnOff() { stop() }
@@ -112,5 +122,6 @@ final class KeepAwakeTool: MenuTool {
             isActive = false
         }
         updateTitle()
+        WidgetSwitchBoard.shared.noteChange()
     }
 }

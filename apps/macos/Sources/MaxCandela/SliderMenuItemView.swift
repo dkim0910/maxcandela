@@ -88,6 +88,13 @@ final class SliderMenuItemView: NSView {
         }
     }
 
+    /// Moves the slider to a value set elsewhere (the Switches widget),
+    /// without reporting it as a change.
+    func show(_ value: Double) {
+        slider.doubleValue = value
+        valueLabel.stringValue = describe(slider.doubleValue)
+    }
+
     @objc private func sliderMoved() {
         valueLabel.stringValue = describe(slider.doubleValue)
         onChange(slider.doubleValue)

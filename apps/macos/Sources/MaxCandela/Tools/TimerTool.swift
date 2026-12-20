@@ -13,7 +13,12 @@ final class TimerTool: MenuTool {
     /// Shown briefly after the timer ends.
     private var finishedUntil: Date?
 
-    private static let presets = [5, 10, 15, 25, 45, 60]
+    /// The same list the Timer & Focus widget offers (WidgetPresets;
+    /// WidgetTests checks the two against each other).
+    static let presets = [5, 10, 15, 25, 45, 60]
+
+    /// A countdown is running.
+    var isRunning: Bool { endDate != nil }
 
     init() {
         menuItem.submenu = submenu
@@ -65,16 +70,28 @@ final class TimerTool: MenuTool {
         }
     }
 
-    @objc private func start(_ sender: NSMenuItem) {
-        endDate = Date().addingTimeInterval(TimeInterval(sender.tag * 60))
+    @objc private func start(_ sender: NSMenuItem) { start(minutes: sender.tag) }
+
+    /// The menu's rows and the widget's buttons. Replaces a running timer.
+    func start(minutes: Int) {
+        guard minutes > 0 else { return }
+        let duration = TimeInterval(minutes * 60)
+        let end = Date().addingTimeInterval(duration)
+        endDate = end
+        // The widget counts down by itself from here, and knows when the
+        // timer ends: only a start and a cancel are news to it.
+        WidgetFeed.shared.setTimer(.init(endsAt: end, duration: duration))
         finishedUntil = nil
         startTicker()
         updateTitle()
         onStatusChange?()
     }
 
-    @objc private func cancel() {
+    @objc private func cancel() { cancelTimer() }
+
+    func cancelTimer() {
         endDate = nil
+        WidgetFeed.shared.setTimer(nil)
         ticker?.invalidate()
         ticker = nil
         updateTitle()

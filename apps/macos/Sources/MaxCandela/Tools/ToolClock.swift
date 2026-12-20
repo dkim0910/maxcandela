@@ -17,8 +17,19 @@ enum ToolClock {
         #endif
     }
 
+    /// Clock seconds per real second: 1, except under MAXCANDELA_FAST_TIME.
+    /// For whoever has to turn a time on this clock back into a real one
+    /// (the Timer & Focus widget counts down in real seconds).
+    static var speed: Double {
+        #if DEBUG
+        return fastTime
+        #else
+        return 1
+        #endif
+    }
+
     #if DEBUG
-    private static let speed: Double = {
+    private static let fastTime: Double = {
         let value = ProcessInfo.processInfo.environment["MAXCANDELA_FAST_TIME"].flatMap(Double.init) ?? 1
         return value > 0 ? value : 1
     }()

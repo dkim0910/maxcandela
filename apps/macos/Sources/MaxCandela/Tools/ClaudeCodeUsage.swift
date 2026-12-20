@@ -20,9 +20,10 @@ import Foundation
 // files (the largest figure seen for each field), and every line is judged
 // by its own timestamp.
 //
-// There is no plan limit here. Anthropic publishes no API for the Pro / Max
-// session and weekly limits, nor their sizes, so this counts tokens and
-// says nothing about a percentage.
+// The logs hold no plan limit: they count tokens and say nothing about a
+// percentage. The Pro / Max session and weekly limits come from somewhere
+// else — Claude Code's status line, once the user has set that up — and are
+// read by ClaudePlanLimits, then shown above the token rows.
 
 /// One reply's tokens.
 struct ClaudeCodeReply: Equatable {
@@ -142,23 +143,31 @@ struct ClaudeCodeTally {
         return totals
     }
 
-    func report(now: Date) -> AIUsageReport {
+    /// The token rows from the logs and, when the status line has saved them
+    /// (`limits`), the plan's limits above — which then also lead the row
+    /// and the menu-bar figure while a window is running.
+    func report(now: Date, limits: ClaudePlanLimits? = nil) -> AIUsageReport {
         let hour = totals(since: now.addingTimeInterval(-3600))
         let fiveHours = totals(since: now.addingTimeInterval(-5 * 3600))
         let week = totals(since: now.addingTimeInterval(-ClaudeCodeLogReader.window))
         func tokens(_ totals: Totals) -> String {
             "\(AIFormat.count(totals.input)) in · \(AIFormat.count(totals.output)) out"
         }
+        let headline = "\(AIFormat.count(hour.all)) last hour · \(AIFormat.count(week.all)) in 7 days"
+        let rows = [
+            "Last hour — \(tokens(hour))",
+            "Last 5 hours — \(tokens(fiveHours))",
+            "Last 7 days — \(tokens(week))",
+            "Replies in 7 days — \(AIFormat.grouped(Double(week.replies)))",
+        ]
+        guard let plan = limits?.summary(now: now) else {
+            return AIUsageReport(
+                headline: headline, menuBarFigure: AIFormat.count(hour.all), rows: rows,
+                note: "Tokens from Claude Code's logs on this Mac; input includes cache reads. Not claude.ai chats or other Macs. For your plan's limits, choose Show Plan Limits below.")
+        }
         return AIUsageReport(
-            headline: "\(AIFormat.count(hour.all)) last hour · \(AIFormat.count(week.all)) in 7 days",
-            menuBarFigure: AIFormat.count(hour.all),
-            rows: [
-                "Last hour — \(tokens(hour))",
-                "Last 5 hours — \(tokens(fiveHours))",
-                "Last 7 days — \(tokens(week))",
-                "Replies in 7 days — \(AIFormat.grouped(Double(week.replies)))",
-            ],
-            note: "Tokens from Claude Code's logs on this Mac; input includes cache reads. Not claude.ai chats or other Macs — and not your plan's limits, which Anthropic doesn't publish.")
+            headline: plan.headline ?? headline, menuBarFigure: plan.figure ?? AIFormat.count(hour.all),
+            rows: plan.rows + rows, note: plan.note, hasPlanLimits: true, planLimits: limits)
     }
 
     /// Feeds every complete line in `buffer` that contains `needle` to the
@@ -277,6 +286,40 @@ final class ClaudeCodeLogReader {
         }
     }
 
+    /// Claude Code's own folder — where settings.json and the plan-limit
+    /// files live — for the folder the user picked: that folder, or the one
+    /// above it when they picked `projects`.
+    static func configFolder(for picked: URL) -> URL {
+        picked.lastPathComponent == "projects" ? picked.deletingLastPathComponent() : picked
+    }
+
+    /// Runs `body` on Claude Code's folder with the link's security scope
+    /// open. A link saved read-only (before plan limits could be turned on
+    /// from the app) makes any write in `body` fail with a permission error;
+    /// the caller then asks for the folder again (`relink`).
+    func withConfigFolder<T>(_ body: (URL) throws -> T) throws -> T {
+        guard let data = bookmark, let resolved = ShelfBookmark.resolve(data) else {
+            throw AIUsageError.folderUnavailable
+        }
+        let root = resolved.url
+        let started = root.startAccessingSecurityScopedResource()
+        defer { if started { root.stopAccessingSecurityScopedResource() } }
+        return try body(Self.configFolder(for: root))
+    }
+
+    /// Replaces the link with `fresh` (a folder the user just chose again,
+    /// this time with write access). What was read so far is kept when it is
+    /// the same folder, and dropped when it isn't.
+    func relink(to fresh: Data, folder: URL) {
+        let old = bookmark.flatMap(ShelfBookmark.resolve).map { Self.configFolder(for: $0.url).standardizedFileURL.path }
+        bookmark = fresh
+        guard old != Self.configFolder(for: folder).standardizedFileURL.path else { return }
+        queue.async {
+            self.tally = ClaudeCodeTally()
+            self.offsets = [:]
+        }
+    }
+
     /// Forgets the folder and everything read from it (Unlink).
     func forget() {
         bookmark = nil
@@ -293,16 +336,16 @@ final class ClaudeCodeLogReader {
         let root = resolved.url
         let started = root.startAccessingSecurityScopedResource()
         defer { if started { root.stopAccessingSecurityScopedResource() } }
-        if resolved.isStale, let fresh = ShelfBookmark.make(for: root) { bookmark = fresh }
+        if resolved.isStale, let fresh = ShelfBookmark.make(for: root, readOnly: false) { bookmark = fresh }
         guard (try? FileManager.default.contentsOfDirectory(atPath: root.path)) != nil else {
             throw AIUsageError.folderUnavailable
         }
         guard let logs = Self.logsFolder(in: root) else { throw AIUsageError.noLogs }
-        return scan(logs: logs, now: now)
+        return scan(logs: logs, now: now, limits: ClaudePlanLimits.read(in: root))
     }
 
     /// The incremental read itself, given the logs folder (tests call this).
-    func scan(logs: URL, now: Date) -> AIUsageReport {
+    func scan(logs: URL, now: Date, limits: ClaudePlanLimits? = nil) -> AIUsageReport {
         let cutoff = now.addingTimeInterval(-Self.window)
         let keys: [URLResourceKey] = [.isRegularFileKey, .contentModificationDateKey, .fileSizeKey]
         var present = Set<String>()
@@ -322,7 +365,7 @@ final class ClaudeCodeLogReader {
         }
         offsets = offsets.filter { present.contains($0.key) }
         tally.prune(before: cutoff)
-        return tally.report(now: now)
+        return tally.report(now: now, limits: limits)
     }
 
     /// Reads `url` from `offset` to its end and returns the new offset: the end
