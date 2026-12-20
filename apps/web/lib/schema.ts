@@ -62,6 +62,11 @@ export function articleSchema({
  * A comparison page: a WebPage about our app that mentions the other one, so
  * "X alternative" resolves to this entity. Deliberately no Review or rating —
  * a self-written review of a competitor is exactly what Google ignores.
+ *
+ * `competitor` is the other app's name only. Its website used to ride along
+ * as `mentions.url`; removed 2026-12-19 with the visible links (Daniel: no
+ * URL on this site points at a competitor). Nothing shows that the URL earned
+ * us anything, so do not put it back.
  */
 export function comparisonSchema({
   path,
@@ -74,7 +79,7 @@ export function comparisonSchema({
   name: string;
   description: string;
   source: string;
-  competitor: { name: string; url: string };
+  competitor: string;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -88,7 +93,7 @@ export function comparisonSchema({
     breadcrumb: { '@id': `${SITE_URL}${path}#breadcrumb` },
     dateModified: lastModified(source).toISOString(),
     about: APP_REF,
-    mentions: { '@type': 'SoftwareApplication', name: competitor.name, url: competitor.url },
+    mentions: { '@type': 'SoftwareApplication', name: competitor },
   };
 }
 

@@ -2,86 +2,84 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import LegalShell from '@/components/LegalShell';
-import { APP_STORE_URL } from '@/lib/site';
+import { APP_STORE_URL, DEVELOPER_NAME } from '@/lib/site';
 import { comparisonSchema } from '@/lib/schema';
 
 const PATH = '/vivid-alternative/';
-const TITLE = 'MaxCandela vs Vivid for MacBook Pro XDR brightness';
+// The h1 says what the reader gains; the <title> carries the query ("vivid
+// alternative") and stays ≤ 60 characters so it is not cut.
+const TITLE = 'MaxCandela vs Vivid: a full-screen trial, a heat guard and 28 more tools';
+const SEO_TITLE = 'Vivid alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
-  'Vivid stretches your brightness keys past the usual max; MaxCandela is an XDR boost switch with heat management and 26 more tools. Price, trial, which to pick.';
+  'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $9.99 once and 28 more Mac tools.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
-  title: TITLE,
+  title: SEO_TITLE,
   description: DESCRIPTION,
 });
 
 /*
- * Every claim about Vivid below was read on 2026-12-04 from three places:
+ * This page sells MaxCandela (Daniel, 2026-12-19: the first version read as
+ * an advert for the other app). So: no "Choose Vivid if…" list, no link to
+ * their site, no "try both", no tour of their features. A fact about Vivid
+ * appears only where it is being compared with ours — and it still has to be
+ * true. What MaxCandela does differently on purpose (no level, no
+ * active-window mode) is said once, under "Does MaxCandela replace Vivid?".
+ *
+ * Every claim about Vivid below was read on 2026-12-19 from three places:
  *   - its Mac App Store listing, id6443470555 (iTunes lookup API: version
- *     2.19, seller Lumen Digital Ltd., minimumOsVersion 13.5, and the full
- *     description text — features, supported/unsupported displays, the
- *     Splitscreen trial, Battery Automation, the safety paragraph);
- *   - the same listing's web page, apps.apple.com/us/app/…/id6443470555, for
+ *     2.19, seller Lumen Digital Ltd., and the description — Splitscreen Mode
+ *     "one half of your screen gets the extra brightness and the other half
+ *     stays as macOS left it", "free for as long as you like", "Unlock the
+ *     whole screen with a single in-app purchase", the brightness keys with
+ *     "twice the range", Battery Automation, the active-window option);
+ *   - the same listing's web page, apps.apple.com/us/app/id6443470555, for
  *     the in-app purchase price ("Vivid License $14.99", US storefront);
- *   - getvivid.app (home page: Gumroad prices €10 / €40 for 5 devices / €60
- *     for 10, "included in Setapp", the FAQ answer on display temperature,
- *     and "including M5 Pro and M5 Max").
+ *   - getvivid.app (home page: €10 for personal devices, and the FAQ: "macOS
+ *     will limit the max brightness if necessary").
+ * Earlier check: 2026-12-04, nothing changed since.
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
- * page. Claims about MaxCandela must match the app (14-day trial, macOS 15.6,
- * $9.99 / $0.99) — like /betterdisplay-alternative/, this page describes the
- * 2.x release, which the store did not yet carry when it was written.
+ * page. Claims about MaxCandela must match the app and the home page (29
+ * tools, 15 free; 14-day trial; $9.99 / $0.99; macOS 15.6).
  *
- * Deliberately left out:
- *   - Studio Display XDR and the 13″ M1 MacBook Pro: Vivid's website and its
- *     App Store listing contradict each other on both, so we state neither.
- *   - How Vivid brightens the screen beyond "standard Apple APIs": neither
- *     source says, and guessing would be a claim about their product.
- *   - Rows that would read as "Vivid lacks X" when all we know is that the
- *     pages we read did not mention X (e.g. its own heat handling).
- *   - Ratings: both listings show 0 in the US storefront; nothing to compare.
+ * The price claim is scoped to the Mac App Store on purpose: Vivid is €10 on
+ * its own website, which may or may not be more than $9.99 on a given day.
+ * The table says so; never write a bare "cheaper than Vivid".
+ *
+ * Deliberately left out: whether Vivid has heat handling of its own (its
+ * pages only say what is quoted here), how it brightens the screen, and its
+ * supported-display list, which its website and its listing disagree on.
  */
-const CHECKED = 'December 4, 2026';
+const CHECKED = 'December 19, 2026';
 
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
-    label: 'What it is',
-    ours: 'An XDR brightness boost you switch on from the menu bar, plus 26 small menu-bar tools',
-    theirs:
-      'A dedicated brightness app: your brightness keys go past the usual maximum, with battery automation, active-window-only brightening and external-monitor brightness control',
+    label: 'Free to try',
+    ours: '14 days of everything, on the whole screen; 15 tools stay free afterwards',
+    theirs: 'Half the screen (Splitscreen Mode), with no time limit',
   },
   {
-    label: 'How you set the brightness',
-    ours: 'A switch: on drives the display as bright as it will go right now',
-    theirs: 'Your normal brightness keys, with twice the range',
+    label: 'Price in the Mac App Store (US)',
+    ours: '$9.99 once, or $0.99 a month',
+    theirs: '$14.99 once; €10 on its own website',
   },
   {
-    label: 'Price',
-    ours: '$9.99 once, or $0.99 a month, in the Mac App Store',
-    theirs:
-      '$14.99 once in the Mac App Store (US); €10 direct, €40 for 5 devices, €60 for 10; included in Setapp',
+    label: 'Heat',
+    ours: 'Its own model of the panel’s heat: eases the boost, switches it off if it gets too hot, brings it back when cool',
+    theirs: 'Its FAQ: “macOS will limit the max brightness if necessary”. Battery Automation can switch it off on battery',
   },
   {
-    label: 'Free trial',
-    ours: '14 days of everything, full screen',
-    theirs: 'Splitscreen Mode: half the screen gets the boost, free with no time limit',
+    label: 'How you set it',
+    ours: 'One switch: on is as bright as the display will go right now',
+    theirs: 'The brightness keys, with an extended range',
   },
   {
-    label: 'Where you buy it',
-    ours: 'Mac App Store — buy and restore with your Apple Account',
-    theirs: 'Mac App Store, getvivid.app (through Gumroad), or Setapp',
-  },
-  {
-    label: 'macOS',
-    ours: '15.6 or later',
-    theirs: '13.5 or later',
-  },
-  {
-    label: 'Displays the boost supports',
-    ours: 'MacBook Pro 14″/16″ with Liquid Retina XDR, Pro Display XDR',
-    theirs: 'M-series MacBook Pro 14″/16″, including M5 Pro and M5 Max; Pro Display XDR',
+    label: 'What else it does',
+    ours: '28 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
+    theirs: 'More brightness controls',
   },
 ];
 
@@ -97,33 +95,80 @@ export default function VividAlternativePage() {
               name: TITLE,
               description: DESCRIPTION,
               source: 'app/vivid-alternative/page.tsx',
-              competitor: { name: 'Vivid', url: 'https://www.getvivid.app/' },
+              competitor: 'Vivid',
             }),
           ),
         }}
       />
+      <p className="legal-byline">By {DEVELOPER_NAME}, the developer of MaxCandela.</p>
       <p>
-        Vivid and MaxCandela do the same core thing: they light up the
-        brightness a MacBook Pro’s XDR display keeps in reserve for HDR, so
-        everyday content can go brighter than macOS normally allows. If you
-        are weighing Vivid, or looking for an alternative to it, the
-        difference is in how you control the boost and what comes with it.
+        MaxCandela is an alternative to Vivid for a MacBook Pro screen that
+        goes brighter than macOS normally allows. It lights up the same
+        reserve the XDR display keeps for HDR, and you can try it on{' '}
+        <strong>the whole screen for 14 days</strong>. It has heat protection
+        of its own, costs $9.99 once in the Mac App Store, and comes with 28
+        other menu-bar tools, 15 of them free with no time limit.
       </p>
-      <p>
-        <strong>The short version:</strong> Vivid is a brightness app with
-        more brightness controls, and you can try half of it free for as long
-        as you like. MaxCandela is a single switch with heat management built
-        in, costs less in the Mac App Store, and comes with 26 other
-        menu-bar tools.
-      </p>
+      <div className="cta-row">
+        <a className="app-store-link" href={APP_STORE_URL} aria-label="Download MaxCandela on the Mac App Store">
+          <img
+            className="app-store-badge"
+            src="/download-on-mac-app-store.svg"
+            alt="Download on the Mac App Store"
+            width={156}
+            height={40}
+          />
+        </a>
+        <Link className="cta cta-secondary" href="/#demo">
+          Try the boost in this browser
+        </Link>
+      </div>
 
-      <h2>At a glance</h2>
+      <h2>Why pick MaxCandela over Vivid</h2>
+      <ul>
+        <li>
+          <strong>You try the whole screen, not half of it.</strong>{' '}
+          MaxCandela’s trial is 14 days of everything, full screen. Vivid’s
+          free mode, Splitscreen, brightens one half of the screen and leaves
+          the other half as it was until you buy its licence.
+        </li>
+        <li>
+          <strong>It costs less in the Mac App Store.</strong> MaxCandela Pro
+          is $9.99 once, or $0.99 a month. The Vivid licence is $14.99 in the
+          US store. One MaxCandela purchase covers every Mac on your Apple
+          Account.
+        </li>
+        <li>
+          <strong>It has heat protection of its own.</strong> When we measured
+          a full boost, macOS’s thermal reading stayed at “nominal”
+          throughout: it watches the chip, and the heat lands in the panel (
+          <Link href="/xdr-brightness-measurements/">what we measured</Link>).
+          So MaxCandela models how hard and how long it has been driving the
+          display, lowers the boost as the panel warms, switches it off if
+          things get too hot and brings it back as they cool. Vivid’s FAQ
+          says macOS will limit the maximum brightness if necessary.
+        </li>
+        <li>
+          <strong>One switch, no level to manage.</strong> Turn Boost On, the
+          first row of the ☀️ menu, takes the display to the top of the range
+          macOS allows at that moment and keeps following that limit as it
+          moves. Your brightness keys stay exactly as they are.
+        </li>
+        <li>
+          <strong>The boost is one tool of 29.</strong> Keep Awake, a focus
+          timer, clipboard tools, Extra Dim and 11 more are free to keep. The
+          same Pro unlock that buys the boost adds screenshots with markup, a
+          clipboard manager, a file shelf and per-app volume.
+        </li>
+      </ul>
+
+      <h2>MaxCandela vs Vivid at a glance</h2>
       <div className="table-scroll">
         <table>
           <thead>
             <tr>
               <th scope="col"></th>
-              <th scope="col">MaxCandela</th>
+              <th scope="col" className="ours">MaxCandela</th>
               <th scope="col">Vivid</th>
             </tr>
           </thead>
@@ -131,7 +176,7 @@ export default function VividAlternativePage() {
             {ROWS.map((row) => (
               <tr key={row.label}>
                 <th scope="row">{row.label}</th>
-                <td>{row.ours}</td>
+                <td className="ours">{row.ours}</td>
                 <td>{row.theirs}</td>
               </tr>
             ))}
@@ -139,95 +184,61 @@ export default function VividAlternativePage() {
         </table>
       </div>
       <p className="legal-updated">
-        Vivid details from its Mac App Store listing (version 2.19) and
-        website, checked {CHECKED}. Prices and features change; check{' '}
-        <a href="https://www.getvivid.app/" rel="nofollow noopener">
-          getvivid.app
-        </a>{' '}
-        for the current terms.
+        Vivid details are from its Mac App Store listing (version 2.19) and
+        its website, checked {CHECKED}. Prices can change.
       </p>
 
-      <h2>How you control it</h2>
+      <h2>It fits around your day</h2>
       <p>
-        <strong>Vivid</strong> works through the keys you already use. With it
-        on, the brightness keys keep going past the usual maximum, so you
-        choose how bright the screen gets. Its listing adds custom shortcuts
-        to toggle and adjust it, a Shortcuts app integration, an option to
-        brighten only the active window, an Eclipse Mode for finer control at
-        low brightness, and brightness syncing for external monitors.
-      </p>
-      <p>
-        <strong>MaxCandela</strong> leaves your brightness keys alone. It is
-        on or off: Turn Boost On, the first row of its ☀️ menu, takes the
-        display to the top of the range macOS allows at that moment, and it
-        keeps following that limit as it moves. If you would rather not open
-        the menu, a single click on the icon, a keyboard shortcut or a
-        Shortcuts action can do the same. So where Vivid gives you more range
-        on the keys you already use, MaxCandela gives you the top of the
-        range without a level to choose. The{' '}
-        <Link href="/how-it-works/">how-it-works guide</Link> explains why the
-        colours stay accurate.
+        The boost does not have to be all or nothing. MaxCandela can pause it
+        on battery, run it only in the apps you choose, and leave a second
+        display alone. If you would rather not open the menu, a single click
+        on the icon, a keyboard shortcut or a Shortcuts action switches it.
+        Colours stay accurate while it is on; the{' '}
+        <Link href="/how-it-works/">how-it-works guide</Link> explains why.
       </p>
 
-      <h2>Heat and battery</h2>
+      <h2>Does MaxCandela replace Vivid?</h2>
       <p>
-        A brighter screen uses more power and makes more heat. Vivid’s FAQ
-        says the display runs warmer in a hot environment and that macOS
-        limits the maximum brightness if necessary; its Battery Automation
-        can switch Vivid off by power source or battery level.
+        For making the screen brighter, yes. Two things are different on
+        purpose: the boost is on or off, with no level to set, and it
+        brightens the whole screen, not one window. It works on the built-in
+        display of a 14″ or 16″ MacBook Pro with Liquid Retina XDR and on a
+        Pro Display XDR, and needs macOS 15.6 or later.
       </p>
       <p>
-        MaxCandela can pause on battery too, and it treats heat as its own
-        job rather than leaving it to macOS: in our tests macOS’s thermal
-        reading stayed at “nominal” through a full boost, because the heat
-        lands in the panel and that reading watches the chip (
-        <Link href="/xdr-brightness-measurements/">what we measured</Link>).
-        So it models how hard and how long it has been driving the display,
-        lowers the boost as the panel warms, and switches it off if things
-        get too hot — then brings it back as they cool.
+        Before you buy, use the trial if you have a PROLED XDR display, which
+        MaxCandela has not been tested on, or a MacBook Pro with an M5 Pro or
+        M5 Max chip: a macOS bug reported to Apple stops its colour lift from
+        reaching the screen there, and we have not been able to confirm it
+        ourselves. Details are on the <Link href="/support/">support page</Link>.
       </p>
 
-      <h2>Choose Vivid if…</h2>
-      <ul>
-        <li>you want to pick the brightness level with your brightness keys, not just switch it on;</li>
-        <li>you want an open-ended free trial, even if it covers half the screen;</li>
-        <li>you have an M5 Pro or M5 Max MacBook Pro (see the caveat below);</li>
-        <li>you want to brighten only the active window, or control external monitors’ brightness;</li>
-        <li>you are buying for a team, would rather buy outside the App Store, or already pay for Setapp;</li>
-        <li>your Mac runs a macOS older than 15.6.</li>
-      </ul>
-
-      <h2>Choose MaxCandela if…</h2>
-      <ul>
-        <li>you want full brightness without choosing a level each time;</li>
-        <li>you would rather pay $9.99 once (or $0.99 a month) than $14.99 in the Mac App Store;</li>
-        <li>you want the boost to look after the display’s temperature itself;</li>
-        <li>you want to try the whole screen, not half of it, before you buy;</li>
-        <li>
-          a brightness app alone feels like a lot to pay for: MaxCandela’s 14
-          everyday tools and Extra Dim are free to keep, and the same Pro
-          unlock that buys the boost adds screenshots with markup, a
-          clipboard manager and per-app volume.
-        </li>
-      </ul>
-
-      <h2>One caveat for M5 Pro and M5 Max MacBook Pros</h2>
+      <h2>Try MaxCandela free for 14 days</h2>
       <p>
-        On MacBook Pros with an M5 Pro or M5 Max chip, a macOS bug reported to
-        Apple stops MaxCandela’s colour lift from reaching the screen. We have
-        not been able to confirm it ourselves, so the{' '}
-        <Link href="/support/">support page</Link> asks you to check during the
-        free trial before buying. Vivid’s website lists M5 Pro and M5 Max as
-        supported.
+        It is a free download from the Mac App Store, and the trial covers
+        everything on the whole screen. Open the ☀️ menu, choose Turn Boost
+        On, and judge it on your own display. You can also see the effect
+        first, without installing anything, in the{' '}
+        <Link href="/#demo">demo on the home page</Link>.
       </p>
-
-      <h2>Try both</h2>
+      <div className="cta-row">
+        <a className="app-store-link" href={APP_STORE_URL} aria-label="Download MaxCandela on the Mac App Store">
+          <img
+            className="app-store-badge"
+            src="/download-on-mac-app-store.svg"
+            alt="Download on the Mac App Store"
+            width={156}
+            height={40}
+            loading="lazy"
+          />
+        </a>
+        <Link className="cta cta-secondary" href="/#pricing">
+          See what is free and what is Pro
+        </Link>
+      </div>
       <p>
-        Both cost nothing to try, so the best test is your own screen. You can
-        also try MaxCandela’s boost in this browser first, on the{' '}
-        <Link href="/#demo">home page demo</Link>, then{' '}
-        <a href={APP_STORE_URL}>download it free from the Mac App Store</a>.
-        Comparing other apps? See{' '}
+        More comparisons:{' '}
         <Link href="/betterdisplay-alternative/">MaxCandela vs BetterDisplay</Link> and{' '}
         <Link href="/brightintosh-alternative/">MaxCandela vs BrightIntosh</Link>.
       </p>
