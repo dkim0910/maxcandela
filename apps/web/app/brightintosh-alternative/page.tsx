@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
  * BrightIntosh appears only where it is being compared with ours — and it
  * still has to be true.
  *
- * BrightIntosh costs less ($1.99 against $9.99) and the page does not hide
+ * BrightIntosh costs less ($1.99 against $14.99) and the page does not hide
  * it: the price is in the table and in the list above it, next to what each
  * price buys. A comparison that left the price out would not be believed.
  *
@@ -49,7 +49,7 @@ export const metadata: Metadata = pageMetadata({
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app and the home page (29
  * tools, 15 free, 12 Pro tools plus the boost and Warmth; 14-day trial;
- * $9.99 / $0.99; macOS 15.6; source public on GitHub under MIT).
+ * $14.99 / $1.99; macOS 15.6; source public on GitHub under MIT).
  *
  * Deliberately left out: whether BrightIntosh has heat handling of its own
  * (its pages only say what is quoted here), how it brightens the screen, and
@@ -70,7 +70,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'What the price buys',
-    ours: '$9.99 once, or $0.99 a month: the boost, Warmth and 12 Pro tools',
+    ours: '$14.99 once, or $1.99 a month: the boost, Warmth and 12 Pro tools',
     theirs: '$1.99 once: the brightness boost',
   },
   {
@@ -166,9 +166,9 @@ export default function BrightIntoshAlternativePage() {
           purchase once the three days are up.
         </li>
         <li>
-          <strong>$9.99 buys a toolbox, not one feature.</strong>{' '}
+          <strong>$14.99 buys a toolbox, not one feature.</strong>{' '}
           BrightIntosh is $1.99 for the brightness boost. MaxCandela Pro is
-          $9.99 once, or $0.99 a month, and covers the boost, Warmth and 12
+          $14.99 once, or $1.99 a month, and covers the boost, Warmth and 12
           Pro tools: screenshots with markup, a clipboard manager, a file
           shelf, an extra Dock, per-app volume and more.
         </li>

@@ -1004,7 +1004,7 @@ h2 {
   font-variant-numeric: tabular-nums;
 }
 
-/* "or $0.99 a month" under the Pro price; the card's 22px gap is too wide
+/* "or $1.99 a month" under the Pro price; the card's 22px gap is too wide
    between two lines that belong together. */
 .price-alt {
   margin-top: -14px;

@@ -364,7 +364,7 @@ export default function HowItWorksPage() {
           <tbody>
             <tr className="ours">
               <th scope="row">MaxCandela (ours)</th>
-              <td>$9.99 once or $0.99 a month, Mac App Store</td>
+              <td>$14.99 once or $1.99 a month, Mac App Store</td>
               <td>14 days of everything; 15 tools stay free afterwards</td>
               <td>
                 One switch to as bright as macOS allows right now, with its own
@@ -475,7 +475,7 @@ export default function HowItWorksPage() {
       </p>
       <p>
         It is free for 14 days from the{' '}
-        <a href={APP_STORE_URL}>Mac App Store</a>, then $9.99 once or $0.99 a
+        <a href={APP_STORE_URL}>Mac App Store</a>, then $14.99 once or $1.99 a
         month. It needs a MacBook Pro 14″/16″ (2021 or later) or a Pro Display
         XDR — a MacBook Air or an ordinary external monitor has no headroom to
         unlock. Two cases we have not been able to confirm: the PROLED XDR

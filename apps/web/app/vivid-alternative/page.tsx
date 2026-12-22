@@ -11,7 +11,7 @@ const PATH = '/vivid-alternative/';
 const TITLE = 'MaxCandela vs Vivid: a full-screen trial, a heat guard and 28 more tools';
 const SEO_TITLE = 'Vivid alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
-  'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $9.99 once and 28 more Mac tools.';
+  'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $14.99 once and 28 more Mac tools.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -43,11 +43,12 @@ export const metadata: Metadata = pageMetadata({
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app and the home page (29
- * tools, 15 free; 14-day trial; $9.99 / $0.99; macOS 15.6).
+ * tools, 15 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
  *
  * The price claim is scoped to the Mac App Store on purpose: Vivid is €10 on
- * its own website, which may or may not be more than $9.99 on a given day.
- * The table says so; never write a bare "cheaper than Vivid".
+ * its own website, so less than ours there. The table says so. Since our price
+ * went to $14.99 the two cost the same in the store: never write "cheaper".
+ * (Vivid's two prices were read again on 2026-12-23; the rest was not.)
  *
  * Deliberately left out: whether Vivid has heat handling of its own (its
  * pages only say what is quoted here), how it brightens the screen, and its
@@ -63,7 +64,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Price in the Mac App Store (US)',
-    ours: '$9.99 once, or $0.99 a month',
+    ours: '$14.99 once, or $1.99 a month',
     theirs: '$14.99 once; €10 on its own website',
   },
   {
@@ -106,7 +107,7 @@ export default function VividAlternativePage() {
         goes brighter than macOS normally allows. It lights up the same
         reserve the XDR display keeps for HDR, and you can try it on{' '}
         <strong>the whole screen for 14 days</strong>. It has heat protection
-        of its own, costs $9.99 once in the Mac App Store, and comes with 28
+        of its own, costs $14.99 once in the Mac App Store, and comes with 28
         other menu-bar tools, 15 of them free with no time limit.
       </p>
       <div className="cta-row">
@@ -133,10 +134,10 @@ export default function VividAlternativePage() {
           the other half as it was until you buy its licence.
         </li>
         <li>
-          <strong>It costs less in the Mac App Store.</strong> MaxCandela Pro
-          is $9.99 once, or $0.99 a month. The Vivid licence is $14.99 in the
-          US store. One MaxCandela purchase covers every Mac on your Apple
-          Account.
+          <strong>The same App Store price covers more than the boost.</strong>{' '}
+          MaxCandela Pro is $14.99 once, or $1.99 a month, and adds Warmth and
+          12 Pro tools. The Vivid licence is also $14.99 in the US store. One
+          MaxCandela purchase covers every Mac on your Apple Account.
         </li>
         <li>
           <strong>It has heat protection of its own.</strong> When we measured

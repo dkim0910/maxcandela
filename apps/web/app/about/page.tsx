@@ -59,7 +59,7 @@ export default function AboutPage() {
         washing out. It respects the system’s thermal and battery limits at all
         times and eases the boost back as your Mac heats up, collects no
         personal data, and never looks at what’s on your screen to do it.
-        Free for 14 days, then $9.99 once or $0.99/month. We tested it on a
+        Free for 14 days, then $14.99 once or $1.99/month. We tested it on a
         16″ MacBook Pro before shipping it, and{' '}
         <Link href="/xdr-brightness-measurements/">published what we
         measured</Link> — including the heat.

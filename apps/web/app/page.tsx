@@ -170,7 +170,7 @@ const FAQS = [
   },
   {
     q: 'What is free and what is Pro?',
-    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So are Extra Dim and the desktop widgets, where a switch for a Pro tool needs Pro. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $0.99/month or $9.99 once.',
+    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So are Extra Dim and the desktop widgets, where a switch for a Pro tool needs Pro. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $1.99/month or $14.99 once.',
   },
   {
     q: 'Which tools ask for a system permission?',
@@ -182,7 +182,7 @@ const FAQS = [
   },
   {
     q: 'How does the free trial work?',
-    a: 'Download free from the Mac App Store and get 14 days with all of Pro unlocked as well as the free tools. The clock starts when your Apple ID first downloads MaxCandela, so open it soon after installing to get the full 14 days. After that, keep Pro for $0.99/month or unlock it forever for $9.99; the everyday tools stay free either way. One purchase works on all Macs signed into your Apple ID.',
+    a: 'Download free from the Mac App Store and get 14 days with all of Pro unlocked as well as the free tools. The clock starts when your Apple ID first downloads MaxCandela, so open it soon after installing to get the full 14 days. After that, keep Pro for $1.99/month or unlock it forever for $14.99; the everyday tools stay free either way. One purchase works on all Macs signed into your Apple ID.',
   },
   {
     q: 'I have a promo code — how do I use it?',
@@ -377,7 +377,7 @@ export default function Home() {
           <div className="section-head">
             <h2>Pro adds the Mac apps you’d otherwise buy one at a time</h2>
             <p className="section-sub">
-              Free for 14 days, then $9.99 once or $0.99 a month.
+              Free for 14 days, then $14.99 once or $1.99 a month.
             </p>
           </div>
           <ul className="tool-list">
@@ -476,7 +476,7 @@ export default function Home() {
             so they share one card and one list. */}
         <section className="block pricing" id="pricing">
           <div className="section-head">
-            <h2>Pricing: 15 tools free, all 29 for $9.99 once</h2>
+            <h2>Pricing: 15 tools free, all 29 for $14.99 once</h2>
           </div>
           <div className="price-cards">
             <div className="price-card">
@@ -495,9 +495,9 @@ export default function Home() {
             <div className="price-card price-card-pro">
               <h3>Pro</h3>
               <p className="price">
-                $9.99<span className="price-per"> once</span>
+                $14.99<span className="price-per"> once</span>
               </p>
-              <p className="price-alt">or $0.99 a month, cancel anytime</p>
+              <p className="price-alt">or $1.99 a month, cancel anytime</p>
               <ul>
                 <li>Everything in Free</li>
                 <li>The 12 Pro tools</li>
@@ -627,7 +627,7 @@ const homeSchema = {
         {
           '@type': 'Offer',
           name: 'Lifetime',
-          price: '9.99',
+          price: '14.99',
           priceCurrency: 'USD',
           category: 'In-app purchase',
           availability: 'https://schema.org/InStock',
@@ -636,11 +636,11 @@ const homeSchema = {
         {
           '@type': 'Offer',
           name: 'Monthly',
-          price: '0.99',
+          price: '1.99',
           priceCurrency: 'USD',
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
-            price: '0.99',
+            price: '1.99',
             priceCurrency: 'USD',
             billingDuration: 'P1M',
           },
