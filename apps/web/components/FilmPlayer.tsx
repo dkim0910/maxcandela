@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 /* The home page's film player (2026-12-22, the pattern of the maintainer's
    other sites). Until it starts, the native controls are off and one button
@@ -13,7 +14,10 @@ export default function FilmPlayer({ src, poster, length }: { src: string; poste
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const start = () => {
-    setStarted(true);
+    // Rendered at once, so the video has its controls and can take the keyboard
+    // focus that leaves with the button.
+    flushSync(() => setStarted(true));
+    video.current?.focus({ preventScroll: true });
     void video.current?.play().catch(() => {});
   };
   return (

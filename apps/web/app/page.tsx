@@ -31,7 +31,7 @@ const FILM = {
     {
       at: '0:15',
       title: '15 free tools, and widgets',
-      text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets arrive in 2.1.12.',
+      text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets arrive in 2.1.14.',
     },
     {
       at: '0:27',
@@ -82,7 +82,7 @@ const TOOLS = [
   { title: 'Desktop', text: 'Hide your desktop icons, or paint the menu bar black so the notch blends in.' },
 ];
 
-// The desktop widgets (apps/macos/WidgetExtension, in the app since 2.1.12):
+// The desktop widgets (apps/macos/WidgetExtension, in the app since 2.1.14):
 // one line each, checked against the widget's own file. They are not counted
 // as tools: each shows or switches a tool that is already in the lists. The
 // picture beside them is drawn from the extension's view code with its sample
@@ -367,7 +367,7 @@ export default function Home() {
             />
           </div>
           <p className="list-note">
-            The widgets arrive in MaxCandela 2.1.12 and cost nothing extra. A
+            The widgets arrive in MaxCandela 2.1.14 and cost nothing extra. A
             switch for a Pro tool needs Pro, as in the menu.
           </p>
         </section>
