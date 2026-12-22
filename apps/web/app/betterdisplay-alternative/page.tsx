@@ -8,10 +8,10 @@ import { comparisonSchema } from '@/lib/schema';
 const PATH = '/betterdisplay-alternative/';
 // The h1 says what the reader gains; the <title> carries the query
 // ("betterdisplay alternative") and stays ≤ 60 characters so it is not cut.
-const TITLE = 'MaxCandela vs BetterDisplay: XDR brightness for less than half the price';
+const TITLE = 'MaxCandela vs BetterDisplay: XDR brightness for $7 less';
 const SEO_TITLE = 'BetterDisplay alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
-  'MaxCandela brightens a MacBook Pro XDR screen for $9.99, not BetterDisplay’s $21.99: one switch, its own heat protection, on the Mac App Store.';
+  'MaxCandela brightens a MacBook Pro XDR screen for $14.99, not BetterDisplay’s $21.99: one switch, its own heat protection, on the Mac App Store.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -44,7 +44,7 @@ export const metadata: Metadata = pageMetadata({
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app and the home page (29
- * tools, 15 free; 14-day trial; $9.99 / $0.99; macOS 15.6).
+ * tools, 15 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
  *
  * Deliberately left out: anything their pages do not say (whether BetterDisplay
  * manages heat itself, whether its methods work on M5 Pro / M5 Max), and the
@@ -57,7 +57,7 @@ const CHECKED = 'December 19, 2026';
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'Price of the brightness boost',
-    ours: '$9.99 once, or $0.99 a month',
+    ours: '$14.99 once, or $1.99 a month',
     theirs: '$21.99 (€19.99) for the Pro licence, once',
   },
   {
@@ -118,7 +118,7 @@ export default function BetterDisplayAlternativePage() {
       <p>
         If what you want from BetterDisplay is a MacBook Pro screen that goes
         brighter than macOS normally allows, MaxCandela does that job for{' '}
-        <strong>$9.99 once instead of $21.99</strong>. It lights up the same
+        <strong>$14.99 once instead of $21.99</strong>. It lights up the same
         reserve the XDR display keeps for HDR, with one switch and nothing to
         set up, and it watches the panel’s heat for you. It is on the Mac App
         Store, free for 14 days, and comes with 28 other menu-bar tools, 15
@@ -142,8 +142,8 @@ export default function BetterDisplayAlternativePage() {
       <h2>Why pick MaxCandela over BetterDisplay</h2>
       <ul>
         <li>
-          <strong>Less than half the price.</strong> The boost is part of
-          MaxCandela Pro: $9.99 once, or $0.99 a month if you would rather not
+          <strong>It costs $7 less.</strong> The boost is part of
+          MaxCandela Pro: $14.99 once, or $1.99 a month if you would rather not
           pay up front. BetterDisplay’s brightness upscaling needs its Pro
           licence, which is $21.99.
         </li>
@@ -172,7 +172,7 @@ export default function BetterDisplayAlternativePage() {
           website.
         </li>
         <li>
-          <strong>The same $9.99 buys a toolbox.</strong> Keep Awake, a focus
+          <strong>The same $14.99 buys a toolbox.</strong> Keep Awake, a focus
           timer, clipboard tools, Extra Dim and 11 more tools are free with no
           time limit. Pro adds screenshots with markup, a clipboard manager, a
           file shelf, an extra Dock and per-app volume alongside the boost.

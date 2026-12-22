@@ -51,8 +51,8 @@ export default function TermsPage() {
           first downloads MaxCandela.</li>
         <li>After the trial, continued use of the brightness boost, Warmth and
           the Pro tools requires
-          either a one-time lifetime purchase (<strong>$9.99</strong>) or a
-          monthly subscription (<strong>$0.99/month</strong>).</li>
+          either a one-time lifetime purchase (<strong>$14.99</strong>) or a
+          monthly subscription (<strong>$1.99/month</strong>).</li>
         <li>Payment is charged to your Apple Account at confirmation of
           purchase.</li>
         <li>Subscriptions renew automatically each month unless cancelled at

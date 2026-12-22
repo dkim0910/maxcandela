@@ -11,8 +11,8 @@
 #
 # App Store submission checklist (after this script):
 #   1. App Store Connect: create the app (bundle ID com.maxcandela.MaxCandela)
-#   2. Create IAPs: com.maxcandela.pro.lifetime ($9.99 non-consumable),
-#      com.maxcandela.pro.monthly ($0.99 auto-renewable)
+#   2. Create IAPs: com.maxcandela.pro.lifetime ($14.99 non-consumable),
+#      com.maxcandela.pro.monthly ($1.99 auto-renewable)
 #   3. Upload dist/MaxCandela.pkg with Transporter.app
 
 set -euo pipefail
