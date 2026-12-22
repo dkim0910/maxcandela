@@ -31,7 +31,7 @@ const FILM = {
     {
       at: '0:15',
       title: '15 free tools, and widgets',
-      text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets arrive in 2.1.14.',
+      text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets are free too.',
     },
     {
       at: '0:27',
@@ -367,8 +367,8 @@ export default function Home() {
             />
           </div>
           <p className="list-note">
-            The widgets arrive in MaxCandela 2.1.14 and cost nothing extra. A
-            switch for a Pro tool needs Pro, as in the menu.
+            The widgets cost nothing extra. A switch for a Pro tool needs Pro,
+            as in the menu.
           </p>
         </section>
 
