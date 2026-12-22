@@ -31,7 +31,8 @@ shoot() {
   env APP_SANDBOX_CONTAINER_ID=screenshots MAXCANDELA_MENU_LAYOUT=flat \
       MAXCANDELA_FORCE_WIDGETS=1 MAXCANDELA_FORCE_TRIAL=licensed \
       MAXCANDELA_SHOT=main MAXCANDELA_SHOT_OUT="$frame" \
-      "$ROOT/apps/macos/.build/debug/MaxCandela" -com.maxcandela.enabled "$enabled" >/dev/null 2>&1 &
+      "$ROOT/apps/macos/.build/debug/MaxCandela" -com.maxcandela.enabled "$enabled" \
+      -com.maxcandela.menuBarHiderOn27 YES >/dev/null 2>&1 &
   local pid=$!
   for _ in $(seq 1 60); do [ -s "$frame" ] && break; sleep 0.1; done
   if [ -s "$frame" ]; then
