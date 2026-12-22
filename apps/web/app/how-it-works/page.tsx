@@ -402,6 +402,13 @@ export default function HowItWorksPage() {
         Competitor details as of December 2026; each name links to our full
         comparison with its sources.
       </p>
+      <p>
+        MaxCandela is our own app, and we think it is{' '}
+        <strong>the best value of the four</strong>. $14.99 unlocks the boost
+        and 13 more Pro features, and 15 other tools stay free. Vivid costs
+        the same in the Mac App Store for brightness alone, BetterDisplay
+        costs $7 more, and BrightIntosh costs less but does only brightness.
+      </p>
 
       <h2 id="heat">Does it make the Mac hotter?</h2>
       <p>

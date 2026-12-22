@@ -31,10 +31,10 @@ export const metadata: Metadata = pageMetadata({
  * it: the price is in the table and in the list above it, next to what each
  * price buys. A comparison that left the price out would not be believed.
  *
- * Every claim about BrightIntosh below was read on 2026-12-19 from three
+ * Every claim about BrightIntosh below was read on 2026-12-23 from three
  * places:
  *   - its Mac App Store listing, id6452471855 (iTunes lookup API, US: version
- *     6.0.14 of 2026-12-16, seller Niklas Rousset, and the description — "Try
+ *     6.0.15 of 2026-12-22, seller Niklas Rousset, and the description — "Try
  *     it free for three days. After that, a single one-time purchase unlocks
  *     BrightIntosh for good", the slider, the automations, keyboard
  *     shortcuts, "Open source");
@@ -43,7 +43,8 @@ export const metadata: Metadata = pageMetadata({
  *     US storefront);
  *   - github.com/niklasr22/BrightIntosh (LICENSE: GPL-3.0; README: "your OS
  *     is in full control over the display").
- * Earlier check: 2026-12-14 (version 6.0.13); only the version has changed.
+ * Earlier checks: 2026-12-14 (6.0.13) and 2026-12-19 (6.0.14); only the
+ * version has changed.
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
@@ -55,9 +56,19 @@ export const metadata: Metadata = pageMetadata({
  * (its pages only say what is quoted here), how it brightens the screen, and
  * its supported-device list.
  */
-const CHECKED = 'December 19, 2026';
+const CHECKED = 'December 23, 2026';
 
 const ROWS: { label: string; ours: string; theirs: string }[] = [
+  {
+    label: 'Price in the Mac App Store (US)',
+    ours: '$14.99 once, or $1.99 a month',
+    theirs: '$1.99 once',
+  },
+  {
+    label: 'What the price buys',
+    ours: 'The boost, Warmth and 12 Pro tools: screenshots with markup, a clipboard manager, per-app volume and more',
+    theirs: 'The brightness boost',
+  },
   {
     label: 'Free trial',
     ours: '14 days of everything',
@@ -67,11 +78,6 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
     label: 'Free after the trial',
     ours: '15 tools, Extra Dim included, with no time limit',
     theirs: 'The one-time purchase is required',
-  },
-  {
-    label: 'What the price buys',
-    ours: '$14.99 once, or $1.99 a month: the boost, Warmth and 12 Pro tools',
-    theirs: '$1.99 once: the brightness boost',
   },
   {
     label: 'Heat',
@@ -139,6 +145,13 @@ export default function BrightIntoshAlternativePage() {
       <h2>Why pick MaxCandela over BrightIntosh</h2>
       <ul>
         <li>
+          <strong>$14.99 buys a toolbox, not one feature.</strong>{' '}
+          BrightIntosh is $1.99 for the brightness boost. MaxCandela Pro is
+          $14.99 once, or $1.99 a month, and covers the boost, Warmth and 12
+          Pro tools: screenshots with markup, a clipboard manager, a file
+          shelf, an extra Dock, per-app volume and more.
+        </li>
+        <li>
           <strong>Two weeks to decide, not three days.</strong> MaxCandela’s
           free trial is 14 days of everything. BrightIntosh’s is three days.
         </li>
@@ -166,13 +179,6 @@ export default function BrightIntoshAlternativePage() {
           purchase once the three days are up.
         </li>
         <li>
-          <strong>$14.99 buys a toolbox, not one feature.</strong>{' '}
-          BrightIntosh is $1.99 for the brightness boost. MaxCandela Pro is
-          $14.99 once, or $1.99 a month, and covers the boost, Warmth and 12
-          Pro tools: screenshots with markup, a clipboard manager, a file
-          shelf, an extra Dock, per-app volume and more.
-        </li>
-        <li>
           <strong>No level to pick.</strong> Turn Boost On takes the display
           to the brightest level macOS allows right now, and keeps tracking
           that level as it changes with heat, battery and ambient light, so
@@ -180,7 +186,13 @@ export default function BrightIntoshAlternativePage() {
         </li>
       </ul>
 
-      <h2>MaxCandela vs BrightIntosh at a glance</h2>
+      <h2>MaxCandela vs BrightIntosh: price and features</h2>
+      <p>
+        <strong>MaxCandela gives you more for your money.</strong>{' '}
+        BrightIntosh costs $1.99 and does one job. $14.99 for MaxCandela
+        unlocks 14 Pro features, the boost among them, for about $1 each, and
+        15 more tools are free.
+      </p>
       <div className="table-scroll">
         <table>
           <thead>
@@ -203,7 +215,7 @@ export default function BrightIntoshAlternativePage() {
       </div>
       <p className="legal-updated">
         BrightIntosh details are from its Mac App Store listing (version
-        6.0.14) and its GitHub project, checked {CHECKED}. Prices are from the
+        6.0.15) and its GitHub project, checked {CHECKED}. Prices are from the
         US store and can change.
       </p>
 

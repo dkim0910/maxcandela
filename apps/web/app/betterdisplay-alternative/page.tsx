@@ -28,7 +28,7 @@ export const metadata: Metadata = pageMetadata({
  * under "Does MaxCandela replace BetterDisplay?", so nobody buys it expecting
  * a monitor manager.
  *
- * Every claim about BetterDisplay below was read on 2026-12-19 from
+ * Every claim about BetterDisplay below was read on 2026-12-23 from
  * betterdisplay.pro (home page: $21.99 / €19.99, 14-day trial with all
  * features, perpetual licence, Paddle; /guide/licensing/free-and-pro-features/;
  * /guide/tutorials/xdr-and-hdr-brightness-upscaling/: the three methods —
@@ -38,8 +38,8 @@ export const metadata: Metadata = pageMetadata({
  * github.com/waydabber/BetterDisplay ("Many features are available free for
  * non-business use"; Homebrew; Compatibility: v5 macOS 26.3+, v4 13.2+).
  * "Not on the Mac App Store" is from an iTunes Search API query for
- * "betterdisplay" (macSoftware, US) the same day. Earlier checks: 2026-11-22
- * and 2026-12-14, nothing changed in between.
+ * "betterdisplay" (macSoftware, US) the same day. Earlier checks: 2026-11-22,
+ * 2026-12-14 and 2026-12-19, nothing changed in between.
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
@@ -52,13 +52,18 @@ export const metadata: Metadata = pageMetadata({
  * lifts through a colour table too, so that would be a stone thrown from a
  * glass house.
  */
-const CHECKED = 'December 19, 2026';
+const CHECKED = 'December 23, 2026';
 
 const ROWS: { label: string; ours: string; theirs: string }[] = [
   {
     label: 'Price of the brightness boost',
     ours: '$14.99 once, or $1.99 a month',
     theirs: '$21.99 (€19.99) for the Pro licence, once',
+  },
+  {
+    label: 'What else it does',
+    ours: '28 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
+    theirs: 'Display management: HiDPI scaling, virtual screens, DDC control of external monitors',
   },
   {
     label: 'Where you get it',
@@ -84,11 +89,6 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
     label: 'Free trial',
     ours: '14 days of everything',
     theirs: '14 days of everything',
-  },
-  {
-    label: 'What else it does',
-    ours: '28 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
-    theirs: 'Display management: HiDPI scaling, virtual screens, DDC control of external monitors',
   },
   {
     label: 'macOS',
@@ -179,7 +179,12 @@ export default function BetterDisplayAlternativePage() {
         </li>
       </ul>
 
-      <h2>MaxCandela vs BetterDisplay at a glance</h2>
+      <h2>MaxCandela vs BetterDisplay: price and features</h2>
+      <p>
+        <strong>MaxCandela is the better buy for a brighter screen.</strong>{' '}
+        It costs $14.99 instead of $21.99, and the same purchase unlocks 13
+        more Pro features you can use every day, about $1 each.
+      </p>
       <div className="table-scroll">
         <table>
           <thead>
