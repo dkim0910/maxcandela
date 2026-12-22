@@ -547,8 +547,10 @@ final class BrightnessController {
 
         /// Live headroom sits at ~1.0 until something engages EDR, so below
         /// that threshold the value describes nothing the user would recognise
-        /// and is not worth showing.
-        var isMeaningful: Bool { headroom > 1.05 }
+        /// and is not worth showing. From macOS 27 an open menu, ours included,
+        /// engages EDR itself and takes it to 1.2 (measured 2026-12-23), which
+        /// read as "0.20× left" with the boost off, as if that were all it had.
+        var isMeaningful: Bool { headroom > (applied > 1.0 ? 1.05 : 1.25) }
     }
 
     /// Live per-display status for the menu, boost-capable displays only.

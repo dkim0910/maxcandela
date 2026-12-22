@@ -239,8 +239,9 @@ struct ClaudeCodeTally {
 /// Reads the logs incrementally: a file is read once, and afterwards only the
 /// bytes appended since. Claude Code's folder runs to gigabytes, and a pinned
 /// figure is re-read every minute, so this matters. All state lives on one
-/// serial queue.
-final class ClaudeCodeLogReader {
+/// serial queue, which is what makes `@unchecked Sendable` true: touch `tally`
+/// and `offsets` only there.
+final class ClaudeCodeLogReader: @unchecked Sendable {
     /// How far back the report looks — and how old a log file may be (by its
     /// modification date) and still be read.
     static let window: TimeInterval = 7 * 24 * 3600

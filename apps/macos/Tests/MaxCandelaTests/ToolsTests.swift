@@ -136,6 +136,112 @@ final class ToolsTests: XCTestCase {
         XCTAssertEqual(SystemStats.uptimeText(seconds: 3 * 86_400 + 4 * 3600), "3 d 4 h")
     }
 
+    func testCPUTemperatureIsTheAverageAndTheHottest() {
+        let korea = Locale(identifier: "en_KR"), us = Locale(identifier: "en_US")
+        XCTAssertEqual(SMCSensors.cpuText([70, 80, 90], locale: korea), "80°C, hottest 90°C")
+        XCTAssertEqual(SMCSensors.cpuText([70, 80, 90], locale: us), "176°F, hottest 194°F")
+        XCTAssertNil(SMCSensors.cpuText([], locale: korea))
+        // Performance and efficiency cores; not the GPU, battery or SSD.
+        XCTAssertTrue(SMCSensors.isCPUSensor(SMCSensors.code("Tp01")))
+        XCTAssertTrue(SMCSensors.isCPUSensor(SMCSensors.code("Te00")))
+        XCTAssertFalse(SMCSensors.isCPUSensor(SMCSensors.code("Tg05")))
+        XCTAssertFalse(SMCSensors.isCPUSensor(SMCSensors.code("TB0T")))
+    }
+
+    func testFanSpeedText() {
+        let locale = Locale(identifier: "en_US")
+        XCTAssertEqual(SMCSensors.fanText([1716.6, 1827.7], locale: locale), "1,717 and 1,828 rpm")
+        XCTAssertEqual(SMCSensors.fanText([1200], locale: locale), "1,200 rpm")
+        // An idle MacBook Pro stops its fans; a MacBook Air has none.
+        XCTAssertEqual(SMCSensors.fanText([0, 0], locale: locale), "off")
+        XCTAssertNil(SMCSensors.fanText([], locale: locale))
+    }
+
+    // MARK: Fan control (builds from the repo only)
+
+    private let fanLimits = [1499.0...4296, 1499.0...4744]
+
+    func testFanSpeedStaysWithinTheFansOwnLimits() {
+        XCTAssertEqual(FanGovernor.speed(percent: 100, limits: fanLimits[0]), 4296)
+        XCTAssertEqual(FanGovernor.speed(percent: 0, limits: fanLimits[0]), 1499)
+        XCTAssertEqual(FanGovernor.speed(percent: 900, limits: fanLimits[0]), 4296)
+        XCTAssertEqual(FanGovernor.speed(percent: -5, limits: fanLimits[0]), 1499)
+    }
+
+    func testFansAreHeldAtOnceAndGivenBackAtZero() {
+        var governor = FanGovernor()
+        XCTAssertEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits), .macOS)
+        governor.percent = 100
+        XCTAssertEqual(governor.next(now: 1, hottest: 60, asked: [0, 0], limits: fanLimits), .hold([4296, 4744]))
+        governor.percent = 0
+        XCTAssertEqual(governor.next(now: 2, hottest: 60, asked: [4296, 4744], limits: fanLimits), .macOS)
+    }
+
+    func testFansNeverRunSlowerThanMacOSWants() {
+        var governor = FanGovernor()
+        governor.percent = 10
+        // macOS already runs them faster: it keeps them.
+        XCTAssertEqual(governor.next(now: 0, hottest: 90, asked: [3000, 3000], limits: fanLimits), .macOS)
+        // It wants less now, so they are held; the faster fan keeps its speed.
+        XCTAssertEqual(governor.next(now: 1, hottest: 90, asked: [1600, 2000], limits: fanLimits),
+                       .hold([FanGovernor.speed(percent: 10, limits: fanLimits[0]), 2000]))
+        // Warm: after a while macOS gets them back, long enough to choose.
+        XCTAssertEqual(governor.next(now: 31, hottest: 90, asked: [1779, 2000], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 33, hottest: 90, asked: [1779, 2000], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 36, hottest: 90, asked: [3500, 3500], limits: fanLimits), .macOS)
+    }
+
+    func testFansAreHeldWithoutABreakWhenThereIsNothingToLookFor() {
+        // Cool, or already flat out.
+        for (percent, hottest) in [(40, 60.0), (100, 95.0)] {
+            var governor = FanGovernor()
+            governor.percent = percent
+            for second in 0..<300 {
+                let order = governor.next(now: Double(second), hottest: hottest, asked: [0, 0], limits: fanLimits)
+                XCTAssertNotEqual(order, .macOS, "\(percent)% at \(second) s")
+            }
+        }
+    }
+
+    func testFansGoBackToMacOSWithoutATemperature() {
+        var governor = FanGovernor()
+        governor.percent = 50
+        XCTAssertNotEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 1, hottest: nil, asked: [0, 0], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 9, hottest: 60, asked: [0], limits: fanLimits), .macOS)
+    }
+
+    func testFanHelperTakesOnlyWholeLinesWithAPercentage() {
+        XCTAssertEqual(FanGovernor.percent(in: "10\n40\n"), 40)
+        XCTAssertEqual(FanGovernor.percent(in: "10\n4"), 10) // "4" may be the start of "45"
+        XCTAssertEqual(FanGovernor.percent(in: "10\n101\n-1\nx\n"), 10)
+        XCTAssertNil(FanGovernor.percent(in: "50"))
+    }
+
+    func testFanControlTexts() {
+        XCTAssertEqual(FanControl.levelText(0), "Auto")
+        XCTAssertEqual(FanControl.levelText(0.4), "40%")
+        XCTAssertNil(FanControl.problem(in: "0:311: execution error: User canceled. (-128)\n"))
+        XCTAssertEqual(FanControl.problem(in: "0:311: execution error: This Mac has no fans that can be set. (1)\n"),
+                       "This Mac has no fans that can be set.")
+        XCTAssertEqual(FanControl.problem(in: ""), "The fan helper stopped.")
+    }
+
+    func testFanSocketTellsRootFromEveryoneElse() throws {
+        let path = NSTemporaryDirectory() + "fan-test-\(UUID().uuidString.prefix(8))"
+        defer { unlink(path) }
+        let listening = try XCTUnwrap(UnixSocket.listen(at: path))
+        let near = try XCTUnwrap(UnixSocket.connect(to: path))
+        let far = try XCTUnwrap(UnixSocket.accept(from: listening))
+        XCTAssertEqual(UnixSocket.peerIsRoot(far), getuid() == 0)
+        // Closing one side is what tells the other that the app is gone.
+        close(near)
+        var byte: UInt8 = 0
+        XCTAssertEqual(read(far, &byte, 1), 0)
+        close(far)
+        close(listening)
+    }
+
     func testPinnedFiguresForTheMenuBar() {
         let all = Set(SystemPin.allCases)
         XCTAssertEqual(SystemPin.statusText(pins: all, cpu: 0.124, memory: 0.61,
