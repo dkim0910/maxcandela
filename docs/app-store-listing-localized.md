@@ -21,7 +21,8 @@ Rules these follow:
 - **They describe 2.1.12** (29 tools, 15 free, six widgets). 2.1.12 (32) went
   to review on 2026-12-20 with the English listing only, so they wait for the
   next version: App Store Connect adds a localization only to an editable
-  one. **"What's New" follows the English 2.1.12 notes.** Replace it when the
+  one. **"What's New" follows the English 2.1.12 notes**, not the longer ones
+  2.1.14 (34) was submitted with on 2026-12-23. Replace it when the
   English notes change.
 - **True for every service named.** AI Usage shows usage, spend or a
   balance depending on the service (DeepSeek and Kimi: a balance only; the
