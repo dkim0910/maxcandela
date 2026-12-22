@@ -268,9 +268,11 @@ anything behind a permission.
   "dont wait for the live"): Lifetime $9.99 to $14.99 at once, Monthly $0.99 to
   $1.99 from December 24 (App Store Connect takes no earlier start for a
   subscription), existing subscribers' price preserved in all 175 countries.
-  Both use Apple's own conversion from the US price, which is uneven: Lifetime
-  went from 9.99 to 17.99 in the euro countries, Monthly from 1,100 to 3,300
-  won in Korea. Until 2.1.14 is live the store page of 2.1.6 may still name the
+  Both use Apple's own conversion from the US price, except two set by hand the
+  same day (Daniel): Lifetime is EUR 14.99 in the 24 euro storefronts (Apple's
+  figure was 17.99, tax included; Montenegro stays at 12.99) and Monthly is
+  KRW 2,200 in Korea (Apple's was 3,300). **Apple no longer adjusts the 24 euro
+  Lifetime prices**, so change those by hand with the next price change. Until 2.1.14 is live the store page of 2.1.6 may still name the
   old prices in its description.
 - **2.1.13 (33)** — archived and uploaded 2026-12-23 on Daniel's word
   (`build/MaxCandela-2.1.13-33.xcarchive`; "Ready to Submit" in TestFlight the
