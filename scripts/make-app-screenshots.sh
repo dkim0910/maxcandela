@@ -1,7 +1,10 @@
 #!/bin/bash
 # App Store screenshots from the REAL menus.
 #
-#   scripts/make-app-screenshots.sh
+#   scripts/make-app-screenshots.sh [shot…]
+#
+# With names ("main WorldClockTool") only those menus are captured again, and
+# the rest come from the last run.
 #
 # 1. Builds the debug app and, once per shot, runs it in screenshot mode
 #    (MAXCANDELA_SHOT — see the bottom of MenuBarController.swift): the app
@@ -35,13 +38,22 @@ sleep 1
 #  - MAXCANDELA_FORCE_WIDGETS=1: a bare debug run has no widget extension,
 #    and without one the menu leaves out "Add Desktop Widgets…", which the
 #    App Store build shows (WidgetHelp).
+#  - menuBarHiderOn27: on macOS 27 the sandboxed build hides Hide Menu Bar
+#    Icons; the pictures show the full list, 29 tools, as on macOS 26. The
+#    listing says that tool is for macOS 26 and earlier.
+#  - TZ: the World Clock then doesn't tell where the picture was made.
+# If the main menu shows "0.11× left" beside the boost, something on screen was
+# in HDR at that moment (a video, say): take `main` again.
+WANTED=" $* "
 shoot() {
   local shot="$1"; shift
+  if [ "$WANTED" != "  " ] && [[ "$WANTED" != *" $shot "* ]]; then return; fi
   local frame; frame="$(mktemp -t maxcandela-shot)"
   rm -f "$frame"
-  env APP_SANDBOX_CONTAINER_ID=screenshots MAXCANDELA_MENU_LAYOUT=flat \
+  env TZ=America/New_York APP_SANDBOX_CONTAINER_ID=screenshots MAXCANDELA_MENU_LAYOUT=flat \
       MAXCANDELA_FORCE_WIDGETS=1 MAXCANDELA_FORCE_TRIAL=licensed "$@" \
-      MAXCANDELA_SHOT="$shot" MAXCANDELA_SHOT_OUT="$frame" "$BIN" >/dev/null 2>&1 &
+      MAXCANDELA_SHOT="$shot" MAXCANDELA_SHOT_OUT="$frame" \
+      "$BIN" -com.maxcandela.menuBarHiderOn27 YES >/dev/null 2>&1 &
   local pid=$!
   for _ in $(seq 1 60); do [ -s "$frame" ] && break; sleep 0.1; done
   if [ -s "$frame" ]; then
@@ -69,11 +81,16 @@ shoot MonthCalendarTool MAXCANDELA_FORCE_TRIAL=expired
 # The widgets are not menus, so there is nothing to capture: they are drawn
 # off screen from the extension's own view code and its sample figures
 # (scripts/smoke/render-widgets.sh), with nothing behind them. A fixed moment
-# and zone, so the World Clock doesn't tell where the picture was made.
+# and zone, so the World Clock doesn't tell where the picture was made. The
+# moment must be in the future: once it has passed, the countdowns read 0:00.
 WIDGETS="$(mktemp -d)"
-TZ=America/Los_Angeles WIDGET_SHOT_TIME=2026-12-21T18:09:00Z \
+TZ=America/Los_Angeles WIDGET_SHOT_TIME="$(date -u -v+1d +%Y-%m-%dT18:09:00Z)" \
   "$ROOT/scripts/smoke/render-widgets.sh" "$WIDGETS" >/dev/null
 cp "$WIDGETS/showcase.png" "$RAW/Widgets.png"
 rm -rf "$WIDGETS"
+
+for f in "$RAW"/*.png; do
+  case "$f" in */Widgets.png) ;; *) echo "$f" ;; esac
+done | tr '\n' '\0' | xargs -0 swift "$ROOT/scripts/trim-menu-shot.swift"
 
 swift "$ROOT/scripts/make-app-screenshots.swift" "$RAW" "$OUT"

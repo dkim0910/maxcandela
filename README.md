@@ -31,7 +31,7 @@ are MaxCandela Pro, which is free to try for 14 days.
 It needs macOS 15.6 or later.
 
 AI Usage, the Extra Dock, Search Tools and the desktop widgets need version
-2.1.12 or later.
+2.1.14 or later.
 
 ## The tools
 

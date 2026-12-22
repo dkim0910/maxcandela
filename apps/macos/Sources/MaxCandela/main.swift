@@ -4,6 +4,13 @@ import AppKit
 // activation policy to `.accessory` and hand off to AppDelegate for everything
 // else. See CLAUDE.md for the architecture overview.
 
+#if SWIFT_PACKAGE
+// Started as root by FanControl: only sets the fans, and never returns.
+if CommandLine.arguments.count == 3, CommandLine.arguments[1] == FanHelper.argument {
+    FanHelper.run(socketPath: CommandLine.arguments[2])
+}
+#endif
+
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate

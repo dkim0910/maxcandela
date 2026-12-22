@@ -392,6 +392,12 @@ final class BoostLogicTests: XCTestCase {
             name: "Display", applied: 1.0, headroom: 1.0).isMeaningful)
         XCTAssertTrue(BrightnessController.DisplayStatus(
             name: "Display", applied: 1.0, headroom: 4.344).isMeaningful)
+        // What an open menu alone does to the display on macOS 27.
+        XCTAssertFalse(BrightnessController.DisplayStatus(
+            name: "Display", applied: 1.0, headroom: 1.2).isMeaningful)
+        // Boosting into that little headroom, the figure is true: none left.
+        XCTAssertTrue(BrightnessController.DisplayStatus(
+            name: "Display", applied: 1.2, headroom: 1.2).isMeaningful)
     }
     // MARK: - Automation (Shortcuts actions, maxcandela:// links)
 

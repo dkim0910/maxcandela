@@ -36,8 +36,10 @@ enum SystemPin: String, CaseIterable {
 }
 
 /// System: a live read-out of CPU, memory, disk, battery, uptime and the
-/// local IP address. Clicking a row copies its figure; "Show in Menu Bar"
-/// pins the ones you choose next to the status icon.
+/// local IP address. A build run from the repo adds the CPU temperature, the
+/// fan speeds (SMCSensors) and a slider for the fans (FanControl), which the
+/// App Store build can't have. Clicking a row copies its figure; "Show in Menu
+/// Bar" pins the ones you choose next to the status icon.
 final class SystemTool: MenuTool {
     let menuItem = NSMenuItem(title: "System", action: nil, keyEquivalent: "")
     var onStatusChange: (() -> Void)?
@@ -114,7 +116,12 @@ final class SystemTool: MenuTool {
         }
     }
 
-    func shutdown() { pinTimer?.invalidate() }
+    func shutdown() {
+        pinTimer?.invalidate()
+        #if SWIFT_PACKAGE
+        fanControl.stop()
+        #endif
+    }
 
     private let submenu = NSMenu()
     private let cpuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -124,6 +131,18 @@ final class SystemTool: MenuTool {
     private let batteryHealthItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let uptimeItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let ipItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+
+    #if SWIFT_PACKAGE
+    private let sensors = SMCSensors()
+    private let cpuTemperatureItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let fanItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let fanControl = FanControl()
+    private let fanControlItem = NSMenuItem(title: "Control the Fans…", action: nil, keyEquivalent: "")
+    private let fanSliderItem = NSMenuItem()
+    private lazy var fanSlider = SliderMenuItemView(
+        title: "Fans at Least", symbol: "fan", value: 0, describe: FanControl.levelText
+    ) { [weak self] in self?.fanControl.set($0) }
+    #endif
 
     private var lastTicks: SystemStats.CPUTicks?
     private var lastSampleAt = Date.distantPast
@@ -142,10 +161,13 @@ final class SystemTool: MenuTool {
     }()
 
     init() {
-        let rows: [(NSMenuItem, String)] = [
+        var rows: [(NSMenuItem, String)] = [
             (cpuItem, "cpu"), (memoryItem, "memorychip"), (diskItem, "internaldrive"),
             (batteryItem, "battery.75"), (batteryHealthItem, "heart"), (uptimeItem, "clock"),
         ]
+        #if SWIFT_PACKAGE
+        rows.insert(contentsOf: [(cpuTemperatureItem, "thermometer.medium"), (fanItem, "fan")], at: 1)
+        #endif
         // Real rows, not disabled ones: AppKit draws a disabled row grey, which
         // made the whole read-out look unavailable. Each copies itself.
         for (item, symbol) in rows + [(ipItem, "network")] {
@@ -155,6 +177,16 @@ final class SystemTool: MenuTool {
             item.symbol(symbol)
         }
         rows.forEach { submenu.addItem($0.0) }
+        #if SWIFT_PACKAGE
+        fanControlItem.target = self
+        fanControlItem.action = #selector(startFanControl)
+        fanControlItem.toolTip = "Asks for your Mac's administrator password"
+        fanSliderItem.view = fanSlider
+        let below = submenu.index(of: fanItem) + 1
+        submenu.insertItem(fanSliderItem, at: below)
+        submenu.insertItem(fanControlItem.symbol("slider.horizontal.3"), at: below)
+        fanControl.onChange = { [weak self] in self?.fanControlChanged(problem: $0) }
+        #endif
         submenu.addItem(.separator())
         submenu.addItem(ipItem)
 
@@ -179,6 +211,9 @@ final class SystemTool: MenuTool {
         lastTicks = SystemStats.cpuTicks()
         lastSampleAt = Date()
         cpuText = "…"
+        #if SWIFT_PACKAGE
+        sensors.refresh()
+        #endif
         updatePinsMenu()
         update()
     }
@@ -194,10 +229,25 @@ final class SystemTool: MenuTool {
         }
         lastSampleAt = Date()
         update()
+        #if SWIFT_PACKAGE
+        sensors.refresh() // for the next pass, a second from now
+        #endif
     }
 
     private func update() {
         cpuItem.title = "CPU — \(cpuText)"
+
+        #if SWIFT_PACKAGE
+        let reading = sensors.latest
+        let temperature = reading.flatMap { SMCSensors.cpuText($0.cpu) }
+        cpuTemperatureItem.title = "CPU Temperature — \(temperature ?? "")"
+        cpuTemperatureItem.isHidden = temperature == nil
+        let fans = reading.flatMap { SMCSensors.fanText($0.fans) }
+        fanItem.title = "\(reading?.fans.count == 1 ? "Fan" : "Fans") — \(fans ?? "")"
+        fanItem.isHidden = fans == nil
+        fanControlItem.isHidden = fans == nil || fanControl.state != .off
+        fanSliderItem.isHidden = fanControl.state != .on
+        #endif
 
         let total = ProcessInfo.processInfo.physicalMemory
         if let used = SystemStats.memoryUsed() {
@@ -240,6 +290,21 @@ final class SystemTool: MenuTool {
             ipItem.isHidden = true
         }
     }
+
+    #if SWIFT_PACKAGE
+    @objc private func startFanControl() { fanControl.start() }
+
+    private func fanControlChanged(problem: String?) {
+        if fanControl.state != .on { fanSlider.show(0) }
+        update()
+        guard let problem else { return }
+        let alert = NSAlert()
+        alert.messageText = "The Fans Are Back Under macOS"
+        alert.informativeText = problem
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
+    }
+    #endif
 
     /// Copies the figure — the part after the dash — so "Local IP —
     /// 192.168.1.20" pastes as the address alone.

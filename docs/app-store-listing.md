@@ -1,19 +1,20 @@
-# App Store listing — 2.1.12 (build 32)
+# App Store listing — 2.1.14 (build 34)
 
 Paste-ready text for App Store Connect. Each field's text is the fenced block
 under its heading, exactly as it should be pasted.
 
-**Status: submitted 2026-12-20 at 3:56 PM, waiting for review.** The record is
-**V2.1.12+32** with build 2.1.12 (32) attached. Every field below, the eight
-screenshots and the purchase texts were read back in App Store Connect after a
-reload and match this file. The store still serves 2.1.6 (27 tools, 14 free)
+**Status: submitted 2026-12-23 at 2:38 AM, waiting for review.** The record is
+**V2.1.14+34** with build 2.1.14 (34) attached; it took the place of 2.1.12 (32).
+What's New, the version, the build and the eight new screenshots were read back
+in App Store Connect after a reload and match this file. The other fields are the
+ones read back on 2026-12-20. The store still serves 2.1.6 (27 tools, 14 free)
 until Apple approves it.
 
-- **Version field:** `V<version>+<build>` ("V2.1.12+32"). That is Daniel's
+- **Version field:** `V<version>+<build>` ("V2.1.14+34"). That is Daniel's
   naming; the store shows it word for word.
 - **Never attach 2.1.9 (30).** It is the 2.1.10 code uploaded under the wrong
   version. Builds 27 to 31 are unused too; how each was replaced is under
-  "Current status / TODO" in `CLAUDE.md`.
+  "Version history" in `docs/notes/release.md`.
 - **While a version waits for review**, its text fields can be edited but its
   screenshots are locked. Changing a screenshot means taking the version out of
   review, which sends it to the back of the queue.
@@ -121,7 +122,16 @@ Privacy Policy: https://maxcandela.com/privacy/
 
 ## What's New in This Version (4000 max)
 
+The 2.1.14 part first, then the 2.1.12 notes with more of the fixes since 2.1.6
+spelled out (Daniel, 2026-12-23: "add more"). The fan slider is not
+in here on purpose: the store build doesn't have it.
+
 ```
+VERSION 2.1.14
+Fixed on macOS 27: the menu could show a wrong figure, such as “0.20× left”, beside Turn Boost On while the boost was off.
+
+NEW SINCE VERSION 2.1.6
+
 NEW: WIDGETS
 Six MaxCandela widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela. Add Desktop Widgets, near the top of the menu, shows the steps.
 
@@ -149,12 +159,15 @@ A second Dock for the apps, folders, files and websites you choose. Put it anywh
 • Hide: right-click it and choose Hide Extra Dock. How to Use the Extra Dock is in the same menu.
 
 NEW: SEARCH TOOLS
-Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it.
+Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it. Command-F opens it while the menu is open. To open it from any app, turn on its shortcut, Control-Option-Command-Space, under Options.
 
 ALSO
 • Turning the boost off from a maxcandela:// link or a Shortcut no longer takes several seconds now and then.
 • VoiceOver and other assistive tools can open the menu by pressing the menu bar icon.
 • App Volume shows Google Chrome under its own name instead of one of its helper processes.
+• Sort Lines, Remove Duplicate Lines and Trim Whitespace now work on text with Windows line endings.
+• Calendar shows the weekday for events after tomorrow. It used to call them all Tomorrow.
+• A remembered clipboard history and the files on your File Shelf are kept if Pro ends, and are there again when it returns.
 • Bug fixes and behind-the-scenes improvements.
 
 UPDATING FROM VERSION 1?
@@ -184,7 +197,7 @@ Product IDs must not change — the code looks them up by ID.
 | `com.maxcandela.pro.monthly` | MaxCandela Pro Monthly | Every Pro and display tool. Cancel anytime. |
 
 Subscription group display name: **MaxCandela Pro**. These three texts went to
-review with 2.1.12 on 2026-12-20; the ones they replace described a brightness
+review with 2.1.12 on 2026-12-20 and again with 2.1.14 on 2026-12-23; the ones they replace described a brightness
 app ("Unlock full display brightness forever").
 
 ## App Review notes
@@ -223,8 +236,8 @@ OTHER
 
 ## Screenshots
 
-Eight, in `assets/screenshots/store/`, re-made 2026-12-20 for 2.1.12 and
-uploaded in this order: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
+Eight, in `assets/screenshots/store/`, re-made 2026-12-23 on macOS 27 and uploaded
+that night. Upload in this order: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
 6-generate-and-clocks, 7-extra-dock, 8-widgets. Up to ten are allowed, and only
 the first three appear in search results.
 
@@ -240,7 +253,7 @@ the first three appear in search results.
   path and a zero Gemini figure have been seen. Link one real key and compare
   the figure with the provider's own page.
 - **Never run:** running a shortcut, connecting a Bluetooth device. The smoke
-  tests in `CLAUDE.md` say what was run on which build.
+  tests in `docs/notes/testing.md` say what was run on which build.
 - **Keywords are unchanged since 2.1.4.** "dock" would fit in place of "dim" or
   "ocr"; "ai usage" needs another word dropped to stay under 100.
 - The M5 Pro / M5 Max caveat is in the app as a one-time notice and on the site,
