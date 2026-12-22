@@ -5,9 +5,41 @@ import NavBar from '@/components/NavBar';
 import SiteFooter from '@/components/SiteFooter';
 import ScrollLink from '@/components/ScrollLink';
 import BeforeAfter from '@/components/BeforeAfter';
+import FilmPlayer from '@/components/FilmPlayer';
 import { MenuShot, MockMenuBar } from '@/components/MenuMock';
 import { useBoost } from '@/components/BoostProvider';
 import { APP_STORE_URL, DEVELOPER_ID, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
+
+// The film under the hero (2026-12-22, Daniel: deploy the website videos):
+// the 44-second website video with narration (Gemini TTS, voice Arlo) and
+// burned-in captions, copied from the maintainer's marketing folder
+// ("MaxCandela website video", outside the repo, with its source, render
+// script and YouTube notes) into public/media. Its chapters are its YouTube
+// chapters; their text is this page's own wording (the hero, the tools and
+// the widgets note), so the section says nothing the page doesn't.
+const FILM = {
+  src: '/media/maxcandela-how-it-works.mp4',
+  poster: '/media/maxcandela-how-it-works-poster.jpg',
+  length: '0:44',
+  seconds: 44,
+  chapters: [
+    {
+      at: '0:00',
+      title: '29 Mac tools, one menu-bar icon',
+      text: 'Click the icon in your menu bar and every tool is right there.',
+    },
+    {
+      at: '0:15',
+      title: '15 free tools, and widgets',
+      text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets arrive in 2.1.12.',
+    },
+    {
+      at: '0:27',
+      title: 'Pro, and a brighter screen',
+      text: 'Pro adds screenshots with markup, an extra Dock, per-app volume and an XDR brightness boost for MacBook Pro.',
+    },
+  ],
+} as const;
 
 // Responsive sources for the comparison slider. The originals are 3456×2234
 // PNGs made by scripts/make-compare-shots.sh (the real menu on a drawn
@@ -253,6 +285,33 @@ export default function Home() {
             </ul>
           </div>
           <MenuShot />
+          </div>
+        </section>
+
+        {/* ---- The film: right under the hero, as on the maintainer's other
+            sites. Heading and chapters left of it on wide screens; on a phone
+            the film comes straight after the heading. ---- */}
+        <section className="block" id="film">
+          <div className="film">
+            <div className="section-head film-head">
+              <h2>MaxCandela in {FILM.seconds} seconds</h2>
+              <p className="section-sub">
+                Narrated, with captions on the picture, so it works with the
+                sound off too.
+              </p>
+            </div>
+            <FilmPlayer src={FILM.src} poster={FILM.poster} length={FILM.length} />
+            <ol className="film-chapters">
+              {FILM.chapters.map((c) => (
+                <li className="tool" key={c.at}>
+                  <span className="film-at" aria-hidden="true">{c.at}</span>
+                  <div>
+                    <h3>{c.title}</h3>
+                    <p>{c.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -512,6 +571,18 @@ export default function Home() {
 const homeSchema = {
   '@context': 'https://schema.org',
   '@graph': [
+    // The film under the hero, for video results: the file on this site.
+    {
+      '@type': 'VideoObject',
+      name: `MaxCandela in ${FILM.seconds} seconds`,
+      description:
+        'How MaxCandela works: 29 Mac tools behind one menu-bar icon, 15 of them free, widgets, and Pro with an XDR brightness boost for MacBook Pro.',
+      thumbnailUrl: `${SITE_URL}${FILM.poster}`,
+      contentUrl: `${SITE_URL}${FILM.src}`,
+      uploadDate: '2026-12-22',
+      duration: `PT${FILM.seconds}S`,
+      inLanguage: 'en',
+    },
     {
       '@type': 'SoftwareApplication',
       '@id': `${SITE_ORIGIN}#app`,

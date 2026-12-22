@@ -270,7 +270,10 @@ Rules that make this work:
 Structure: `components/BoostProvider.tsx` (root-layout context: state,
 detection, sessionStorage, renders the video) → `components/
 BrightnessUnlocker.tsx` (the video element + prime/boost styling).
-`app/page.tsx` is the marketing page (hero, `#tools`, `#widgets` since
+`app/page.tsx` is the marketing page (hero, `#film` since 2026-12-22 — the
+44-second website video with narration, `components/FilmPlayer.tsx`, files in
+`public/media/` copied from the maintainer's "MaxCandela website video"
+folder; click-to-play, `preload="none"`, no shadow on the frame —, `#tools`, `#widgets` since
 2026-12-20, `#pro`, `#display` with
 the before/after and the `#demo` toggle row, pricing, FAQ);
 `components/NavBar.tsx` is links-only (toggle
