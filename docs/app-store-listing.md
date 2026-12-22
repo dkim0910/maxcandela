@@ -111,8 +111,8 @@ No account. A permission is asked for only when you first use the tool that need
 
 PRICING
 Free to download. The 15 free tools and the widgets are free to keep. MaxCandela Pro is free for 14 days from the day you first download the app, then:
-• MaxCandela Pro Lifetime — $9.99, one-time purchase
-• MaxCandela Pro Monthly — $0.99 per month, auto-renewing until cancelled in your App Store account settings
+• MaxCandela Pro Lifetime — $14.99, one-time purchase
+• MaxCandela Pro Monthly — $1.99 per month, auto-renewing until cancelled in your App Store account settings
 
 One purchase covers every Mac signed in to your Apple Account.
 

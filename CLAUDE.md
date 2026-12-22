@@ -73,8 +73,9 @@ maximum.
 
 Free download on the Mac App Store, 14-day full trial, then in-app purchase:
 
-- `com.maxcandela.pro.lifetime` — non-consumable, **$9.99**
-- `com.maxcandela.pro.monthly` — auto-renewable subscription, **$0.99/month**
+- `com.maxcandela.pro.lifetime` — non-consumable, **$14.99**
+- `com.maxcandela.pro.monthly` — auto-renewable subscription, **$1.99/month**
+  (from 2026-12-24; whoever subscribed before keeps $0.99)
 
 Purchases are per Apple Account ("one purchase, all your Macs"; per-device
 licensing is not possible on the Mac App Store). `StoreManager.currentState()`

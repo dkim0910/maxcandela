@@ -145,8 +145,8 @@ final class MenuBarController {
         self.boostItem = NSMenuItem(title: "Turn Boost On", action: nil, keyEquivalent: "b")
         self.headroomItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         self.licenseItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
-        self.lifetimeItem = NSMenuItem(title: "Unlock Lifetime — $9.99", action: nil, keyEquivalent: "")
-        self.monthlyItem = NSMenuItem(title: "Subscribe — $0.99/month", action: nil, keyEquivalent: "")
+        self.lifetimeItem = NSMenuItem(title: "Unlock Lifetime — $14.99", action: nil, keyEquivalent: "")
+        self.monthlyItem = NSMenuItem(title: "Subscribe — $1.99/month", action: nil, keyEquivalent: "")
         self.restoreItem = NSMenuItem(title: "Restore Purchases", action: nil, keyEquivalent: "")
         self.redeemItem = NSMenuItem(title: "Redeem Code…", action: nil, keyEquivalent: "")
         self.menu = NSMenu()
@@ -1288,8 +1288,8 @@ final class MenuBarController {
         alert.messageText = "Your free trial has ended"
         // Guideline 3.1.2: title, length, and price of each purchase, spelled
         // out, with the renewal terms. Localized prices when the store loaded.
-        let lifetimePrice = store.product(id: StoreManager.lifetimeProductID)?.displayPrice ?? "$9.99"
-        let monthlyPrice = store.product(id: StoreManager.monthlyProductID)?.displayPrice ?? "$0.99"
+        let lifetimePrice = store.product(id: StoreManager.lifetimeProductID)?.displayPrice ?? "$14.99"
+        let monthlyPrice = store.product(id: StoreManager.monthlyProductID)?.displayPrice ?? "$1.99"
         alert.informativeText = """
         MaxCandela Pro unlocks the XDR brightness boost, Warmth and the Pro tools: \(Self.proToolList(tools.filter(\.isPro).map(\.menuItem.title))). Extra Dim and the everyday tools stay free. One purchase works on all your Macs.
 

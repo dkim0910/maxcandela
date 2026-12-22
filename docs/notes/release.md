@@ -260,6 +260,18 @@ anything behind a permission.
   its other items too: the three purchase texts (Lifetime, Monthly, the group
   name) went back to "Prepare for Submission" and were added again, each from its
   own page with Add for Review ▸ Draft macOS Submission.
+  **The description can be edited while a version is "Waiting for Review"**
+  (so can What's New and the keywords; a new build cannot be attached). On
+  2026-12-23 its two price lines were changed that way, to $14.99 and $1.99,
+  and 2.1.14 kept its place in the queue.
+  **The price rise itself was made the same day**, before the approval (Daniel:
+  "dont wait for the live"): Lifetime $9.99 to $14.99 at once, Monthly $0.99 to
+  $1.99 from December 24 (App Store Connect takes no earlier start for a
+  subscription), existing subscribers' price preserved in all 175 countries.
+  Both use Apple's own conversion from the US price, which is uneven: Lifetime
+  went from 9.99 to 17.99 in the euro countries, Monthly from 1,100 to 3,300
+  won in Korea. Until 2.1.14 is live the store page of 2.1.6 may still name the
+  old prices in its description.
 - **2.1.13 (33)** — archived and uploaded 2026-12-23 on Daniel's word
   (`build/MaxCandela-2.1.13-33.xcarchive`; "Ready to Submit" in TestFlight the
   same night). **For store users it is 2.1.12**: the only change outside

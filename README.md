@@ -134,8 +134,8 @@ the boost off yourself.
 The app is free to download, and the 15 free tools and the widgets stay free.
 After the 14-day trial, Pro costs:
 
-- **$9.99** once, or
-- **$0.99 a month**
+- **$14.99** once, or
+- **$1.99 a month**
 
 Prices are for the US store. One purchase covers every Mac signed in to your
 Apple Account. The trial starts when your Apple Account first downloads the app,

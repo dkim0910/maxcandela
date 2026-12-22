@@ -6,8 +6,8 @@ import StoreKit
 /// subscription or a lifetime unlock via Apple in-app purchase.
 ///
 /// Product IDs must match App Store Connect exactly:
-///   com.maxcandela.pro.lifetime — non-consumable, $9.99
-///   com.maxcandela.pro.monthly  — auto-renewable subscription, $0.99/month
+///   com.maxcandela.pro.lifetime — non-consumable, $14.99
+///   com.maxcandela.pro.monthly  — auto-renewable subscription, $1.99/month
 ///
 /// Trial clock: the App Store's original purchase date (`AppTransaction`,
 /// signed by Apple), so the trial runs from download, not first open, and
