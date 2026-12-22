@@ -8,7 +8,7 @@ import { comparisonSchema } from '@/lib/schema';
 const PATH = '/vivid-alternative/';
 // The h1 says what the reader gains; the <title> carries the query ("vivid
 // alternative") and stays ≤ 60 characters so it is not cut.
-const TITLE = 'MaxCandela vs Vivid: a full-screen trial, a heat guard and 28 more tools';
+const TITLE = 'MaxCandela vs Vivid: the same App Store price, 28 more tools';
 const SEO_TITLE = 'Vivid alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
   'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $14.99 once and 28 more Mac tools.';
@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
  * true. What MaxCandela does differently on purpose (no level, no
  * active-window mode) is said once, under "Does MaxCandela replace Vivid?".
  *
- * Every claim about Vivid below was read on 2026-12-19 from three places:
+ * Every claim about Vivid below was read on 2026-12-23 from three places:
  *   - its Mac App Store listing, id6443470555 (iTunes lookup API: version
  *     2.19, seller Lumen Digital Ltd., and the description — Splitscreen Mode
  *     "one half of your screen gets the extra brightness and the other half
@@ -38,7 +38,7 @@ export const metadata: Metadata = pageMetadata({
  *     the in-app purchase price ("Vivid License $14.99", US storefront);
  *   - getvivid.app (home page: €10 for personal devices, and the FAQ: "macOS
  *     will limit the max brightness if necessary").
- * Earlier check: 2026-12-04, nothing changed since.
+ * Earlier checks: 2026-12-04 and 2026-12-19, nothing changed since.
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
@@ -48,24 +48,28 @@ export const metadata: Metadata = pageMetadata({
  * The price claim is scoped to the Mac App Store on purpose: Vivid is €10 on
  * its own website, so less than ours there. The table says so. Since our price
  * went to $14.99 the two cost the same in the store: never write "cheaper".
- * (Vivid's two prices were read again on 2026-12-23; the rest was not.)
  *
  * Deliberately left out: whether Vivid has heat handling of its own (its
  * pages only say what is quoted here), how it brightens the screen, and its
  * supported-display list, which its website and its listing disagree on.
  */
-const CHECKED = 'December 19, 2026';
+const CHECKED = 'December 23, 2026';
 
 const ROWS: { label: string; ours: string; theirs: string }[] = [
-  {
-    label: 'Free to try',
-    ours: '14 days of everything, on the whole screen; 15 tools stay free afterwards',
-    theirs: 'Half the screen (Splitscreen Mode), with no time limit',
-  },
   {
     label: 'Price in the Mac App Store (US)',
     ours: '$14.99 once, or $1.99 a month',
     theirs: '$14.99 once; €10 on its own website',
+  },
+  {
+    label: 'What the price buys',
+    ours: 'The boost, Warmth and 12 Pro tools: screenshots with markup, a clipboard manager, per-app volume and more',
+    theirs: 'The brightness boost on the whole screen, with its controls',
+  },
+  {
+    label: 'Free to try',
+    ours: '14 days of everything, on the whole screen; 15 tools stay free afterwards',
+    theirs: 'Half the screen (Splitscreen Mode), with no time limit',
   },
   {
     label: 'Heat',
@@ -76,11 +80,6 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
     label: 'How you set it',
     ours: 'One switch: on is as bright as the display will go right now',
     theirs: 'The brightness keys, with an extended range',
-  },
-  {
-    label: 'What else it does',
-    ours: '28 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
-    theirs: 'More brightness controls',
   },
 ];
 
@@ -128,16 +127,17 @@ export default function VividAlternativePage() {
       <h2>Why pick MaxCandela over Vivid</h2>
       <ul>
         <li>
+          <strong>The same App Store price buys you more.</strong> MaxCandela
+          Pro is $14.99 once, or $1.99 a month, and unlocks the boost, Warmth
+          and 12 Pro tools. The Vivid licence is also $14.99 in the US store,
+          for brightness alone. One MaxCandela purchase covers every Mac on
+          your Apple Account.
+        </li>
+        <li>
           <strong>You try the whole screen, not half of it.</strong>{' '}
           MaxCandela’s trial is 14 days of everything, full screen. Vivid’s
           free mode, Splitscreen, brightens one half of the screen and leaves
           the other half as it was until you buy its licence.
-        </li>
-        <li>
-          <strong>The same App Store price covers more than the boost.</strong>{' '}
-          MaxCandela Pro is $14.99 once, or $1.99 a month, and adds Warmth and
-          12 Pro tools. The Vivid licence is also $14.99 in the US store. One
-          MaxCandela purchase covers every Mac on your Apple Account.
         </li>
         <li>
           <strong>It has heat protection of its own.</strong> When we measured
@@ -163,7 +163,13 @@ export default function VividAlternativePage() {
         </li>
       </ul>
 
-      <h2>MaxCandela vs Vivid at a glance</h2>
+      <h2>MaxCandela vs Vivid: price and features</h2>
+      <p>
+        <strong>MaxCandela is the better buy in the Mac App Store.</strong>{' '}
+        Both cost $14.99. Vivid makes the screen brighter; MaxCandela does
+        that and gives you 13 more Pro features for the same money, about $1
+        each.
+      </p>
       <div className="table-scroll">
         <table>
           <thead>

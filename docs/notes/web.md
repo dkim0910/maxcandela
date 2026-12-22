@@ -247,6 +247,15 @@ in the header comment of `app/globals.css`; the short version:
   for Vivid dropped. tsc, lint and `npm run build` pass; seen in Chrome
   at desktop width and at 390 px (iframe). After it deploys: Request
   Indexing on the three pages.
+- **Price first on the comparison pages (2026-12-23).** Daniel: "add the
+  price as well and say we are better". Price is the top row of all three
+  tables, a bold verdict stands above each, and `/how-it-works/` says we think
+  ours is the best value of the four. The wording is "better buy" and "more
+  for your money", **never "cheapest"**: BrightIntosh is $1.99 and Vivid is
+  €10 on its own site, and both stay in the tables. "About $1 each" is $14.99
+  over 14 Pro features (the boost, Warmth, 12 Pro tools), so it changes with
+  the price or the count. All competitor facts re-read that day (only change:
+  BrightIntosh 6.0.15).
 - **AdSense: re-apply later (Daniel, 2026-12-14: "wait a bit").** The
   loader is paused (`ADSENSE_ENABLED = false` in `lib/consent.ts`) since
   the "Low value content" rejection of 2026-10-20. Wait until the
