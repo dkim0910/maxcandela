@@ -40,7 +40,7 @@ handling", "Verifying a brightness change", "No glows", "Conventions" and
 - **The repo is public**, this file and `docs/` included. Never put offer codes
   or secret keys in it.
 - **Pushing to `main` with changes under `apps/web/**` deploys the site.**
-- **App Store Connect versions are named "V<version>+<build>"** ("V2.1.14+34"),
+- **App Store Connect versions are named "V<version>+<build>"** ("V2.1.15+35"),
   shown to customers verbatim. Daniel's naming, on purpose: do not "correct" it.
 
 ## What this project is
@@ -198,6 +198,9 @@ counts, the listing and the screenshots.
   `FanHelper`, which runs as root) exist only in SwiftPM builds**
   (`#if SWIFT_PACKAGE`): the SMC call format is not public API and the sandbox
   refuses it. Keep it out of the Xcode build and out of the store text.
+  `scripts/local-app.sh` puts that app and the widgets together, with a Fans
+  widget, for this Mac only; its flag `MAXCANDELA_FANS` never goes into a
+  store build (`widgets.md`, "Fans").
 - `AppMenu` is an invisible main menu. **Not unused UI**: without its Edit menu,
   ⌘C/⌘V are dead in every dialog.
 - `ProGate` is the one licence question for tools. Each Pro tool stands down
@@ -252,7 +255,7 @@ own pixels. It covers the browser window only.
 # macOS app (from apps/macos/)
 swift build                 # debug
 swift run MaxCandela        # launch it (pkill -x MaxCandela first, or two ☀️)
-swift test                  # 430 tests in 24 files; pure logic only
+swift test                  # 440 tests in 24 files; nearly all pure logic
 swift build -c release
 
 # Web app (from apps/web/)
@@ -271,8 +274,8 @@ or `=trial` fakes a licence state; `MAXCANDELA_FORCE_PAYWALL=1` does *not* force
 a paywall, it runs the real licence code. All flags: `docs/notes/testing.md`.
 
 **App Store build** (full steps in `docs/notes/release.md`): raise version *and*
-build in `project.yml` and `Resources/Info.plist`, always together (2.1.14 is
-34, so next is 2.1.15 (35)); run `xcodegen generate` before every archive;
+build in `project.yml` and `Resources/Info.plist`, always together (2.1.15 is
+35, so next is 2.1.16 (36)); run `xcodegen generate` before every archive;
 check that `GAApiSecret` is in the archive. Ask Daniel before any upload or
 submission.
 
@@ -293,10 +296,10 @@ submission.
 
 ## Current status (2026-12-23)
 
-**Live on the App Store: 2.1.6 (26)**, 27 tools, 0 ratings. **In review: 2.1.14
-(34)**, submitted 2026-12-23; it brings AI Usage, the Extra Dock, Search Tools
-and the widgets, and is the repo's version. It replaced 2.1.12 (32), which will
-never ship, nor will 2.1.13 (33). Never attach the wrongly numbered 2.1.9 (30).
+**Live on the App Store: 2.1.6 (26)**, 27 tools, 0 ratings. **In review: 2.1.15
+(35)**, submitted 2026-12-23 at 2:32 PM; it brings AI Usage, the Extra Dock,
+Search Tools, the widgets and the pinnable System figures, and is the repo's
+version. It replaced 2.1.14 (34); 27 to 34 will never ship. Never attach the wrongly numbered 2.1.9 (30).
 `docs/notes/release.md` has the full table.
 
 A fix you can't see is usually a build older than the fix: check
@@ -306,28 +309,32 @@ A fix you can't see is usually a build older than the fix: check
 
 - [ ] **Product Hunt: scheduled for January 5, 2027, 12:01 AM Pacific
       (5:01 PM in Korea)**, moved from December 24 on 2026-12-22. Launch
-      1367492. The copy describes 2.1.14: **if Apple has not approved it by the
+      1367492. The copy fits 2.1.15 too: **if Apple has not approved it by the
       evening of January 4 (Korea), move the launch.** The five Lifetime codes
       in the first comment work in every country and expire January 31, 2027.
       Its video is on the "Nelera Team" YouTube channel
       (https://youtu.be/7A4MLrX0i0Q). Never ask for upvotes.
-- [ ] **When 2.1.14 is live:** check that RevenueCat error 7934 has stopped and
+- [ ] **When 2.1.15 is live:** check that RevenueCat error 7934 has stopped and
       the dev Mac's Lifetime purchase shows up (`release.md`). The site already
-      describes 2.1.14 as out (Daniel, 2026-12-23, before the approval).
+      describes 2.1.14's features as out (Daniel, 2026-12-23, before the approval);
+      its `#system` section describes 2.1.15 (merged the same day).
 - [ ] **January 2027: posts** on r/macapps (was about January 5, now Product
       Hunt's day: pick another; read its rules first), Show HN (about January 12), then GeekNews Show GN (in Korean; no
       posts by an AI agent). About a week apart, from Daniel's own accounts,
-      only once 2.1.14 is live. Claude can draft the texts.
+      only once 2.1.15 is live. Claude can draft the texts.
 - [ ] **AI Usage has never run against a real account**, and Claude plan limits'
       Turn On has never been clicked in a sandboxed build (`ai-usage.md`).
-- [ ] **Widgets:** nobody has clicked a Switches tile or a refresh button on a
-      *placed* widget (`widgets.md`).
+- [ ] **The heat guard's battery sensor is silent on macOS 27.3.1**:
+      `ChassisTemperature.current()` is nil, the key is gone. The other two
+      axes still work (`brightness.md`, "Battery temperature").
+- [ ] **Widgets:** nobody has clicked a fan button on a placed Fans widget, or a
+      Switches tile or a refresh button on a *placed* widget (`widgets.md`).
 - [ ] **Google verification for the Gemini sign-in.** Until then users see the
       "unverified app" screen, and only 100 accounts can ever use it
       (`ai-usage.md`).
 - [ ] **Search Console:** resubmit the sitemap, read Page Indexing, Request
-      Indexing on the three comparison pages, the four guides and
-      `/how-it-works/`; compare that page's position and CTR in mid-January
+      Indexing on the four guides (the three comparison pages and
+      `/how-it-works/` were done by Daniel on 2026-12-23); compare `/how-it-works/`'s position and CTR in mid-January
       (`web.md`).
 - [ ] **AdSense: re-apply later** (Daniel, 2026-12-14: "wait a bit"), once the
       guides earn impressions. Then turn the flag on, fix `/privacy`, and add
@@ -362,6 +369,10 @@ Keep this list current as work lands.
 - **An open menu runs the run loop in event-tracking mode.** A plain
   `scheduledTimer` never fires and main-actor results arrive only when it
   closes: use `.common` modes. `refresh()` is a hot path while a menu is open.
+- **Never call `runModal()` from `DispatchQueue.main.async` or a `Task`**: the
+  main queue stops until the dialog closes, and widget presses go unheard. Use
+  `RunLoop.main.perform(inModes: [.default])` or a timer (`widgets.md`, "A
+  dialog used to deafen the widgets").
 - `NSWindow`'s `screen:` initializer traps in Swift subclasses on newer macOS.
   Use `init(contentRect:styleMask:backing:defer:)` with global coordinates.
 - **A tracking area owned by a plain NSObject** needs `@objc(mouseEntered:)`

@@ -7,8 +7,14 @@ import Foundation
 /// While the fans are held, macOS can't speed them up, and the SMC's own
 /// minimum-speed keys are read-only (checked on an M1 Pro). So the promise that
 /// the fans never run slower than macOS wants is kept by asking: on a warm chip
-/// the fans go back to macOS for a few seconds in every `lookEvery`, and what
-/// it asks for there becomes the least they are held at.
+/// the fans go back to macOS for a few seconds, and what it asks for there
+/// becomes the least they are held at.
+///
+/// **Asking is not free, so it happens when the answer may have changed**: the
+/// chip got hotter or cooler, or `trustFor` has gone by. Where macOS wants no
+/// fans they stop dead and need about ten seconds to start again. Asking every
+/// 30 seconds, as this did at first, left them standing for over a third of
+/// the time on a chip at 85°C (seen 2026-12-23).
 struct FanGovernor {
     enum Order: Equatable {
         /// macOS decides.
@@ -20,36 +26,84 @@ struct FanGovernor {
     /// Below this macOS leaves the fans off or at their minimum, so there is
     /// nothing to look for.
     static let warm = 78.0
+    /// Looks are at least this far apart,
     static let lookEvery: TimeInterval = 30
+    /// and this far while the temperature stays within `newsworthy` of what
+    /// it was at the last one.
+    static let trustFor: TimeInterval = 300
+    static let newsworthy = 4.0
+    /// The hottest sensor jumps by 5°C from one second to the next; this is
+    /// how many seconds of it are averaged.
+    static let smoothing: TimeInterval = 15
     /// How long macOS gets to settle on a speed before it is read.
     static let lookFor: TimeInterval = 4
 
-    /// What the user asked for, 0 (leave it to macOS) to 100 (flat out).
-    var percent = 0
+    /// What the app asks for.
+    struct Request: Equatable {
+        /// The least the fans run at, 0 (leave it to macOS) to 100 (flat out).
+        var percent = 0
+        /// On top of what macOS wants, as a share of the fan's range: "Auto,
+        /// and a bit more", for while the boost is on. Whichever of the two
+        /// is faster counts; they don't add up.
+        var extra = 0
+    }
+
+    var request = Request()
     private(set) var order = Order.macOS
     private var since = -TimeInterval.infinity
     private var macOSWants: [Double] = []
+    private var heat: (celsius: Double, at: TimeInterval)?
+    /// `heat` when macOS was last asked.
+    private var lookedAt = 0.0
 
     /// `asked` is the speed each fan is being told to run at, which is macOS's
     /// own choice only while `order` is `.macOS`.
     mutating func next(now: TimeInterval, hottest: Double?, asked: [Double], limits: [ClosedRange<Double>]) -> Order {
         // Without a temperature there is no telling when to look, so don't hold.
-        guard percent > 0, let hottest, !limits.isEmpty, asked.count == limits.count else {
+        guard request != Request(), let hottest, !limits.isEmpty, asked.count == limits.count else {
             return turn(.macOS, at: now)
         }
-        let goal = limits.map { Self.speed(percent: percent, limits: $0) }
+        let heat = smoothed(hottest, at: now)
         switch order {
         case .macOS:
             guard now - since >= Self.lookFor else { return order }
             macOSWants = asked
+            lookedAt = heat
             // Already at least as fast as asked: stay out of the way.
-            guard zip(goal, asked).contains(where: { $0 > $1 }) else { return order }
+            guard zip(goals(limits, over: asked), asked).contains(where: { $0 > $1 }) else { return order }
         case .hold:
-            if percent < 100, hottest >= Self.warm, now - since >= Self.lookEvery {
+            // Held faster than the request alone, for what macOS wanted then.
+            let isRaised = goals(limits, over: macOSWants) != goals(limits, over: limits.map { _ in 0 })
+            let mayWantMore = heat >= Self.warm && heat >= lookedAt + Self.newsworthy
+            let mayWantLess = isRaised && heat <= lookedAt - Self.newsworthy
+            let isOld = (heat >= Self.warm || isRaised) && now - since >= Self.trustFor
+            if max(request.percent, request.extra) < 100, now - since >= Self.lookEvery, mayWantMore || mayWantLess || isOld {
                 return turn(.macOS, at: now)
             }
         }
-        return turn(.hold(zip(goal, macOSWants).map { max($0, $1) }), at: now)
+        return turn(.hold(goals(limits, over: macOSWants)), at: now)
+    }
+
+    private mutating func smoothed(_ hottest: Double, at now: TimeInterval) -> Double {
+        let before = heat ?? (hottest, now)
+        let share = min(max((now - before.at) / Self.smoothing, 0), 1)
+        let celsius = before.celsius + (hottest - before.celsius) * share
+        heat = (celsius, now)
+        return celsius
+    }
+
+    /// Never less than `wanted`, which is what macOS asked for.
+    private func goals(_ limits: [ClosedRange<Double>], over wanted: [Double]) -> [Double] {
+        zip(limits, wanted).map { limits, wanted in
+            var goal = wanted
+            if request.percent > 0 { goal = max(goal, Self.speed(percent: request.percent, limits: limits)) }
+            if request.extra > 0 {
+                // A fan macOS keeps off counts from its slowest speed.
+                let more = Self.speed(percent: request.extra, limits: limits) - limits.lowerBound
+                goal = max(goal, min(max(wanted, limits.lowerBound) + more, limits.upperBound))
+            }
+            return goal
+        }
     }
 
     /// Notes when the fans change hands; a new speed while holding does not count.
@@ -65,18 +119,25 @@ struct FanGovernor {
         return limits.lowerBound + (limits.upperBound - limits.lowerBound) * share
     }
 
-    /// The last whole line of what the app sent, as a percentage; anything
-    /// that isn't a number from 0 to 100 is ignored.
-    static func percent(in text: String) -> Int? {
-        text.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
-            .compactMap { Int($0) }.last { (0...100).contains($0) }
+    /// The last whole line of what the app sent: "50+20", or "50" alone.
+    /// Anything but numbers from 0 to 100 is ignored.
+    static func request(in text: String) -> Request? {
+        text.split(separator: "\n", omittingEmptySubsequences: false).dropLast().compactMap { line in
+            let parts = line.split(separator: "+", omittingEmptySubsequences: false)
+            let numbers = parts.compactMap { Int($0) }.filter { (0...100).contains($0) }
+            guard (1...2).contains(parts.count), numbers.count == parts.count else { return nil }
+            return Request(percent: numbers[0], extra: numbers.count == 2 ? numbers[1] : 0)
+        }.last
     }
+
+    /// What `request(in:)` reads back.
+    static func line(for request: Request) -> String { "\(request.percent)+\(request.extra)\n" }
 }
 
 /// The part that runs as root: this same program, started by `FanControl` with
 /// `--fan-helper`, which `main.swift` hands over before any of the app starts.
 ///
-/// It does one thing, so that root can do nothing else: read percentages from
+/// It does one thing, so that root can do nothing else: read requests from
 /// the app's socket and set the fans. When the app goes away, by quitting or by
 /// crashing, the socket closes, the fans go back to macOS and this exits.
 enum FanHelper {
@@ -119,7 +180,7 @@ enum FanHelper {
                 let count = read(app, &buffer, buffer.count)
                 guard count > 0 else { break } // the app is gone
                 received += String(decoding: buffer.prefix(count), as: UTF8.self)
-                if let percent = FanGovernor.percent(in: received) { governor.percent = percent }
+                if let request = FanGovernor.request(in: received) { governor.request = request }
                 received = String(received.split(separator: "\n", omittingEmptySubsequences: false).last?.suffix(16) ?? "")
             }
             let order = governor.next(now: ProcessInfo.processInfo.systemUptime,

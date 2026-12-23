@@ -178,8 +178,16 @@ Unix socket and writes the SMC. Nothing is remembered between launches.
 - **`F0Mn` is read-only** (attributes 0x84, no write bit), so "macOS decides, but
   never below X" can't be asked for. **Do not replace `FanGovernor` with a plain
   fixed speed:** while the fans are held macOS can't speed them up. On a warm
-  chip it gives them back for 4 s in every 30 s and holds at least what macOS
+  chip (78°C and up) it gives them back for 4 s and holds at least what macOS
   asked for there.
+- **Those looks happen when the answer may have changed, not on a clock. Do not
+  simplify that back:** the chip 4°C hotter or cooler (averaged over 15 s) than
+  at the last look, or 5 minutes gone by, and never less than 30 s apart. The
+  first version looked every 30 s. With the chip at 82 to 90°C and macOS wanting
+  no fans, each look stopped them dead, and from a standstill they need about
+  13 s to be back at speed: they stood still in 32 of 85 readings a second
+  apart, while the boost was on.
+  `testAWarmChipDoesNotStopTheFansOverAndOver` guards it.
 - macOS on its own left the fans off up to 87°C in short bursts, and started
   them at 1,522 and 1,643 rpm after about a minute of full load near 80°C.
 - **The socket is the kill switch.** It closes when the app quits or crashes,
@@ -188,8 +196,71 @@ Unix socket and writes the SMC. Nothing is remembered between launches.
 - **Seen on hardware (2026-12-23, a 37-second session, chip at about 60°C):**
   the slider at about 50% and at 100% (4,286 and 4,764 rpm, the fans' limits),
   and macOS back in charge, fans off, within about 2 s of returning to Auto.
-- **Not seen yet:** quitting while the fans are held (the slider was already at
-  Auto), a crash, a sleep, and the 4 s breaks on a warm chip (78°C and up).
+- **Quitting while the fans are held** (50%, chip at 87°C): macOS had them back
+  within 2 s, and the root helper was gone.
+- **Not seen yet:** a sleep. A crash was (`kill -9`, 2026-12-23, below).
+
+**More fan while the boost is on (2026-12-23, repo builds).** Daniel: "when we
+turn on the boost lets up the fans a bit + auto so its like 20% more fan".
+System ▸ "More Fan While Boosting", on by default.
+
+- Each fan runs at what macOS wants plus a share of its own range
+  (`FanGovernor.Request.extra`); a fan macOS keeps off counts from its slowest
+  speed. The slider's floor and this don't add up: the faster one counts.
+- **Three levels, set only by `ProcessInfo.thermalState`**
+  (`FanControl.boostExtra(for:)`): 5% while the boost is on (1,639 and
+  1,661 rpm where macOS wants none), 80% at "serious" (3,740 and 4,100), 100%
+  at "critical".
+- **Not by time or by the panel estimate; don't bring that back.** For an hour
+  on 2026-12-23 it was a ramp over `ThermalMonitor.exposure`: 5% more every
+  minute or two, 70% after half an hour of any boost. It worked as calculated
+  and Daniel turned it down as far too noisy.
+- So in normal use the fans stay at 5%: the boost's own heat does not move
+  `thermalState` ("Thermal handling" in CLAUDE.md).
+- It follows `BrightnessController.isEnabled`, so it goes on while the heat
+  guard holds the boost back, and stops when the boost is switched off or
+  paused for battery or an app.
+- The password is asked for a second after the boost first comes on in a run,
+  and once only: Cancel means no until the next launch or the row is switched
+  on again. Boost off while it is asked for takes the question away.
+- `FanGovernor` now also looks at what macOS wants on a cool chip while the
+  fans are still held faster because of an earlier wish. Before, one hot
+  minute left them loud until the setting changed.
+- **What it does for the panel is unknown.** There is no panel thermometer, and
+  `ThermalMonitor.exposure` does not count the fans, so the boost is eased as
+  early as before. Don't promise a longer boost.
+- **Smoke-tested on hardware (2026-12-23, MaxCandela Local, M1 Pro 16", macOS
+  wanting 1,522 and 1,643 rpm; read from the SMC and the gamma table):**
+
+  | Step | Fans asked for | Screen |
+  |---|---|---|
+  | boost on | 1,661 / 1,805 | 4.0× |
+  | "serious" (forced) | 3,759 / 4,239 | 2.5× |
+  | "critical" (forced) | 4,296 / 4,744 | 80% of normal |
+  | heat over | 1,661 / 1,805 | 4.0× |
+  | widget 50%, then Auto | 2,897 / 3,121, then 1,661 / 1,805 | 4.0× |
+  | boost off | macOS again | normal |
+  | app killed with `kill -9` at 50% | macOS again within 4 s, helper gone | normal |
+
+  The heat was forced (`MAXCANDELA_FORCE_THERMAL`, `testing.md`) and picked up
+  by switching the boost off and on. macOS reporting it by itself in the middle
+  of a boost is covered by `testTheFansFollowMacOSWhileTheBoostIsOn` only.
+- **Seen on hardware with the fixed 20% that came first (2026-12-23,
+  MaxCandela Local, M1 Pro 16"):** boost on at Auto asks for 2,058 and 2,148 rpm within a second; 50% wins over it (2,897 and
+  3,121) and stays when the boost goes off and on; Auto falls back to the 20%.
+  Five minutes of boost with the new looks, chip at 80 to 96°C: three looks,
+  the fans never stood still, held at 2,081 and 2,292 (macOS wanted 1,522 and
+  1,643). **Not seen with the new looks:** a warm chip on which macOS wants no
+  fans at all, the case that went wrong; that is covered by the unit test only.
+
+**Battery temperature gone on macOS 27.3.1 (found 2026-12-23, M1 Pro 16").**
+`AppleSmartBattery` no longer has a `Temperature` property, at the top or
+inside `BatteryData`, and neither do `AppleSmartBatteryManager` and
+`IOPMPowerSource`. So `ChassisTemperature.current()` is nil and that axis of
+`ThermalMonitor` is silent, as on a desktop Mac; `exposure` and `thermalState`
+are unaffected. Not fixed: no public replacement has been looked for. The two
+capacities behind the battery health moved into `BatteryData` in the same
+macOS; `SystemStats.battery()` now looks in both places.
 
 ### Non-negotiable safety rules
 

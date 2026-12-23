@@ -61,6 +61,10 @@ enum WidgetShare {
         /// Switches again, as icons without names: its own entry in the
         /// widget gallery, the same switches from the same file.
         case switchIcons = "com.maxcandela.widget.switch-icons"
+        #if SWIFT_PACKAGE || MAXCANDELA_FANS
+        /// Never in the App Store build (WidgetFans.swift).
+        case fans = "com.maxcandela.widget.fans"
+        #endif
 
         /// "ai-usage": the last part of the widget's link, and the name of
         /// its file.

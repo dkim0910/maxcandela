@@ -171,7 +171,7 @@ struct Numbered<V: View>: View {
             item("Switches", .systemMedium, margin: 0, switchesView(switchesSample))
         }
         HStack(alignment: .top, spacing: 22) {
-            item("Switches (Icons Only)", .systemSmall, margin: 0, icons)
+            item("Switches (Icons Only)", .systemSmall, margin: 0, icons); item("System", .systemLarge, systemView(system))
         }
     }
     .padding(28)
@@ -277,6 +277,53 @@ struct Numbered<V: View>: View {
     .background(dark ? Color(red: 0.09, green: 0.11, blue: 0.16) : Color(red: 0.80, green: 0.85, blue: 0.92))
 }
 
+/// The large System widget as the App Store build has it, and what only
+/// scripts/local-app.sh builds: the same with the fans, and the Fans widget.
+@MainActor func fansSheet(dark: Bool) -> some View {
+    func fans(_ change: (inout FansWidgetData) -> Void) -> FansWidgetData {
+        var data = FansWidgetData.sample(now: now)
+        change(&data)
+        return data
+    }
+    func system(_ data: FansWidgetData?, ip: Bool = true, battery: Bool = true) -> (WidgetFamily) -> SystemWidgetView {
+        var figures = SystemWidgetFigures.sample(now: now)
+        figures.fans = data
+        if ip { figures.localIP = "192.168.1.20" }
+        if !battery { figures.battery = nil; figures.batteryHealth = nil; figures.batteryCycles = nil }
+        return systemView(figures)
+    }
+    func view(_ data: FansWidgetData) -> (WidgetFamily) -> FansWidgetView {
+        { FansWidgetView(entry: .init(date: now, data: data), family: $0) }
+    }
+    let states = [
+        fans { _ in },
+        fans { $0.control = .off; $0.percent = 0; $0.fans = [0, 0]; $0.cpu = 48; $0.hottest = 55 },
+        fans { $0.control = .asking },
+        fans { $0.percent = 100; $0.fans = [4286, 4764] },
+        fans { $0.percent = 0; $0.extra = 20; $0.fans = [2058, 2148] },
+        .notRunning,
+    ]
+    func t<V: View>(_ view: @escaping (WidgetFamily) -> V, _ family: WidgetFamily) -> Tile<V> {
+        Tile(view: view, family: family, dark: dark)
+    }
+    return VStack(alignment: .leading, spacing: 18) {
+        HStack(alignment: .top, spacing: 18) {
+            t(system(nil), .systemLarge); t(system(nil, ip: false, battery: false), .systemLarge)
+            t(system(states[0]), .systemLarge)
+        }
+        HStack(alignment: .top, spacing: 18) {
+            ForEach(Array(states.enumerated()), id: \.offset) { _, data in t(view(data), .systemSmall) }
+        }
+        ForEach([0, 3], id: \.self) { start in
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(start..<(start + 3), id: \.self) { t(view(states[$0]), .systemMedium) }
+            }
+        }
+    }
+    .padding(28)
+    .background(dark ? Color(red: 0.09, green: 0.11, blue: 0.16) : Color(red: 0.80, green: 0.85, blue: 0.92))
+}
+
 /// The six widgets together, as they might sit on a desktop, with nothing
 /// behind them: the picture the App Store screenshot and the home page use
 /// (scripts/make-app-screenshots.sh copies it to the raw captures as
@@ -304,13 +351,24 @@ struct Numbered<V: View>: View {
     }
 }
 
+/// The two bigger System widgets, for the App Store's System screenshot and
+/// the home page (raw/SystemWidgets.png): as a store build has them, no fans.
+@MainActor func systemShowcase(_ families: [WidgetFamily]) -> some View {
+    VStack(spacing: 16) {
+        ForEach(families, id: \.self) { Tile(view: systemView(system), family: $0, dark: true) }
+    }
+}
+
 MainActor.assumeIsolated {
     // Off screen, the bar the system animates can't be drawn: still ones.
     WidgetDrawing.offScreen = true
     save(showcase(), "showcase")
+    save(systemShowcase([.systemLarge, .systemMedium]), "system-showcase")
     save(catalogue(dark: true), "catalogue-dark")
     save(buttons(dark: true), "buttons-dark")
     save(buttons(dark: false), "buttons-light")
+    save(fansSheet(dark: true), "fans-dark")
+    save(fansSheet(dark: false), "fans-light")
     save(sheet(dark: true), "sheet-dark")
     save(sheet(dark: false), "sheet-light")
 }

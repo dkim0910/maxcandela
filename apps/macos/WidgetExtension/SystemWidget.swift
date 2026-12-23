@@ -12,14 +12,18 @@ import WidgetKit
 /// is how to get a glance: a press always gets the widget a new picture, and
 /// it measures the CPU over one second first (RefreshSystemIntent). All of
 /// that happens here; the app need not be running.
+///
+/// The large size has every row of the System menu. In the extension built
+/// by scripts/local-app.sh that includes the CPU temperature and the fans,
+/// with the buttons that set them (FansWidget.swift).
 struct SystemWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetShare.Kind.system.rawValue, provider: SystemProvider()) { entry in
             SystemWidgetView(entry: entry).maxCandelaWidget(.system)
         }
         .configurationDisplayName("System")
-        .description("CPU, memory, free disk space and battery.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("CPU, memory, free disk space and battery. The large size adds uptime and more.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -30,9 +34,15 @@ struct RefreshSystemIntent: AppIntent {
     static var isDiscoverable: Bool = false
 
     func perform() async throws -> some IntentResult {
+        #if MAXCANDELA_FANS
+        // The app reads the fans. Not worth starting it for.
+        if WidgetShare.read(SwitchesWidgetData.self, kind: .switches, in: WidgetShare.folder)?.isRunning == true {
+            await PressSender.send(.refreshFans)
+        }
+        #endif
         await SystemReader.sampleNow()
         // The pressed widget is drawn again by the system; this is for the
-        // other size, if both are placed.
+        // other sizes, if more are placed.
         WidgetCenter.shared.reloadTimelines(ofKind: WidgetShare.Kind.system.rawValue)
         return .result()
     }
@@ -88,9 +98,9 @@ enum SystemReader {
     static func read(remember: Bool, completion: @escaping (SystemWidgetFigures) -> Void) {
         let now = Date()
         var figures = SystemWidgetFigures()
-        figures.memory = SystemStats.memoryUsed().map {
-            Double($0) / Double(max(1, ProcessInfo.processInfo.physicalMemory))
-        }
+        figures.memoryUsed = SystemStats.memoryUsed()
+        figures.memoryTotal = ProcessInfo.processInfo.physicalMemory
+        figures.memory = figures.memoryUsed.map { Double($0) / Double(max(1, ProcessInfo.processInfo.physicalMemory)) }
         if let disk = SystemStats.disk() {
             figures.diskFree = disk.free
             figures.diskTotal = disk.total
@@ -98,7 +108,14 @@ enum SystemReader {
         if let battery = SystemStats.battery() {
             figures.battery = battery.percent
             figures.isCharging = battery.isCharging
+            figures.batteryHealth = battery.health
+            figures.batteryCycles = battery.cycleCount
         }
+        let settings = WidgetShare.read(SystemWidgetSettings.self, kind: .system, in: WidgetShare.folder)
+        if settings?.showsLocalIP == true { figures.localIP = SystemStats.localIPAddress() }
+        #if MAXCANDELA_FANS
+        figures.fans = WidgetShare.read(FansWidgetData.self, kind: .fans, in: WidgetShare.folder)
+        #endif
         figures.bootDate = SystemStats.bootDate()
 
         guard let ticks = SystemStats.cpuTicks() else { return completion(figures) }
@@ -177,7 +194,11 @@ struct SystemWidgetView: View {
 
     var body: some View {
         Group {
-            if family == .systemSmall { small } else { medium }
+            switch family {
+            case .systemSmall: small
+            case .systemLarge: large
+            default: medium
+            }
         }
         .overlay(alignment: .topTrailing) {
             CornerButton(symbol: "arrow.clockwise", label: "Refresh", intent: RefreshSystemIntent())
@@ -211,18 +232,7 @@ struct SystemWidgetView: View {
             WidgetHeader(symbol: "cpu", title: "System", reserve: CornerButton<RefreshSystemIntent>.room)
             // Clear of the refresh button, which hangs below the header's line.
             Gap(min: 9)
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(Array(gauges.enumerated()), id: \.offset) { _, gauge in
-                    VStack(spacing: 3) {
-                        Ring(fraction: gauge.fraction, color: gauge.color) { diameter in
-                            RingText(text: gauge.value, diameter: diameter)
-                        }
-                        Text(gauge.name == "Disk" ? "Disk free" : gauge.name)
-                            .font(.caption).foregroundStyle(.secondary).lineLimit(1).rigid()
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
+            rings
             Gap(min: 4)
             Text(footnote).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                 .rigid()
@@ -230,9 +240,70 @@ struct SystemWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
+    private var rings: some View {
+        HStack(alignment: .top, spacing: 12) {
+            ForEach(Array(gauges.enumerated()), id: \.offset) { _, gauge in
+                VStack(spacing: 3) {
+                    Ring(fraction: gauge.fraction, color: gauge.color) { diameter in
+                        RingText(text: gauge.value, diameter: diameter)
+                    }
+                    Text(gauge.name == "Disk" ? "Disk free" : gauge.name)
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1).rigid()
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    /// The rings, then every other figure of the System menu.
+    private var large: some View {
+        let rows = figures.rows(at: entry.date)
+        return VStack(alignment: .leading, spacing: 0) {
+            WidgetHeader(symbol: "cpu", title: "System", reserve: CornerButton<RefreshSystemIntent>.room)
+            Gap(min: 9)
+            // Three rings (a Mac with no battery) would take half the height.
+            rings.frame(maxHeight: 92)
+            Spread(count: rows.count, ends: true, minGap: 3) { index in
+                let row = rows[index]
+                HStack(spacing: 6) {
+                    Image(systemName: row.symbol).foregroundStyle(.secondary).frame(width: 18)
+                    Text(row.name).foregroundStyle(.secondary)
+                    Spacer(minLength: 6)
+                    Text(row.value).fontWeight(.semibold).monospacedDigit().minimumScaleFactor(0.7)
+                }
+                .font(rows.count > 6 ? .footnote : .subheadline)
+                .lineLimit(1)
+            }
+            #if MAXCANDELA_FANS
+            if let fans = figures.fans, !fans.fans.isEmpty {
+                HStack(spacing: 6) {
+                    Image(systemName: "fan").font(.subheadline).foregroundStyle(.secondary).frame(width: 18)
+                    FanButtons(data: fans, date: entry.date, percents: FanPresets.all)
+                }
+                .frame(height: 30)
+                Gap(min: 6)
+            }
+            #endif
+            Text(largeFootnote).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
+                .rigid()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    /// The medium size's, without the uptime, which has a row here.
+    private var largeFootnote: String { footnoteParts.joined(separator: " · ") }
+
     /// "CPU averaged since 2:17 PM · as of 2:32 PM · up 3 d 4 h", or, after
     /// the refresh button, "CPU now · as of 2:32 PM · up 3 d 4 h".
     private var footnote: String {
+        var parts = footnoteParts
+        if let boot = figures.bootDate {
+            parts.append("up \(SystemStats.uptimeText(seconds: entry.date.timeIntervalSince(boot)))")
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    private var footnoteParts: [String] {
         var parts: [String] = []
         if figures.cpuIsNow {
             parts.append("CPU now")
@@ -240,9 +311,6 @@ struct SystemWidgetView: View {
             parts.append("CPU averaged since \(WidgetClock.moment(since, from: entry.date))")
         }
         parts.append("as of \(WidgetClock.moment(entry.date, from: entry.date))")
-        if let boot = figures.bootDate {
-            parts.append("up \(SystemStats.uptimeText(seconds: entry.date.timeIntervalSince(boot)))")
-        }
-        return parts.joined(separator: " · ")
+        return parts
     }
 }

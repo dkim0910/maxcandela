@@ -19,12 +19,19 @@ enum WidgetHelp {
     static let menuTitle = "Add Desktop Widgets…"
     static let title = "MaxCandela Widgets"
 
+    #if SWIFT_PACKAGE
+    /// Only scripts/local-app.sh makes a build with this one.
+    private static let fans = "\n• Fans: how fast they run, with buttons to set it."
+    #else
+    private static let fans = ""
+    #endif
+
     static let text = """
     MaxCandela has widgets for your desktop and Notification Center:
 
     • Switches: turn the boost, Keep Awake, Extra Dim and other tools on and off. Also as Switches (Icons Only).
     • Timer & Focus: start, pause and stop from the widget.
-    • AI Usage, System and World Clock, at a glance.
+    • AI Usage, System and World Clock, at a glance.\(fans)
 
     To add one to the desktop, Control-click the wallpaper and choose Edit Widgets. Find MaxCandela in the list at the left, then click a widget, or drag it to where you want it. Click Done.
 

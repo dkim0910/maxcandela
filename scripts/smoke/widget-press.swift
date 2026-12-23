@@ -14,6 +14,8 @@
 //   timer    start-15 | cancel               (minutes, 1 to 600)
 //   focus    start-0 | pause | resume | skip | stop      (start-N: the Nth rhythm of the menu)
 //   usage    refresh
+//   fans     set-50 | refresh       (0 to 100; repo builds only. The first
+//                                    one above 0 asks for the password)
 // <id>: letters, digits and "-"; the app repeats it as `received`, then as
 // `answered`, in switches.json (the group container's
 // Library/Application Support/Widgets). What the press changed is in that

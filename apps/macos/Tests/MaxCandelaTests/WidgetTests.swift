@@ -18,6 +18,7 @@ final class WidgetTests: XCTestCase {
             "com.maxcandela.widget.ai-usage", "com.maxcandela.widget.system",
             "com.maxcandela.widget.world-clock", "com.maxcandela.widget.timer",
             "com.maxcandela.widget.switches", "com.maxcandela.widget.switch-icons",
+            "com.maxcandela.widget.fans", // repo builds only, as these tests are
         ])
         // Each widget has a file of its own, but the two Switches widgets,
         // which show the same switches.
@@ -585,6 +586,7 @@ final class WidgetTests: XCTestCase {
             (.startTimer(minutes: 15), "timer|start-15"), (.cancelTimer, "timer|cancel"),
             (.startFocus(cycle: 0), "focus|start-0"), (.pauseFocus, "focus|pause"), (.resumeFocus, "focus|resume"),
             (.skipFocus, "focus|skip"), (.stopFocus, "focus|stop"), (.refreshUsage, "usage|refresh"),
+            (.setFans(percent: 0), "fans|set-0"), (.setFans(percent: 100), "fans|set-100"), (.refreshFans, "fans|refresh"),
         ]
         for (action, text) in actions {
             XCTAssertEqual(action.text, text)
@@ -599,6 +601,7 @@ final class WidgetTests: XCTestCase {
                      "timer|start|a1", "timer|start-|a1", "timer|start-0|a1", "timer|start-601|a1",
                      "timer|start--5|a1", "timer|start-+5|a1", "timer|start-1e2|a1", "timer|start-0015|a1",
                      "timer|on|a1", "focus|start-10|a1", "focus|start|a1", "focus|cancel|a1", "usage|on|a1",
+                     "fans|set-101|a1", "fans|set--1|a1", "fans|set-|a1", "fans|start-50|a1", "fans|on|a1",
                      "usage|refresh", "timer|cancel|"] {
             XCTAssertNil(WidgetCommand(text: junk), junk)
         }
@@ -613,6 +616,70 @@ final class WidgetTests: XCTestCase {
         XCTAssertEqual(WidgetCommand.notificationName(group: copy),
                        WidgetCommand.notificationName(
                         group: WidgetShare.group(forBundleID: "com.maxcandela.MaxCandela.widgettest")))
+    }
+
+    // MARK: Fans (repo builds only)
+
+    func testTheFansWidgetSaysWhoRunsTheFans() {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        var data = FansWidgetData(control: .off, fans: [0, 0], cpu: 48, readAt: now)
+        XCTAssertEqual(data.setting(at: now), 0)
+        XCTAssertEqual(data.status(at: now), "macOS decides")
+
+        data.control = .asking
+        data.percent = 50
+        XCTAssertEqual(data.setting(at: now), 50, "the button pressed stays lit while the password is typed")
+        XCTAssertEqual(data.status(at: now), "Waiting for password")
+        data.control = .on
+        XCTAssertEqual(data.status(at: now), "At least 50%")
+        data.percent = 100
+        XCTAssertEqual(data.status(at: now), "At full speed")
+        data.percent = 0
+        XCTAssertEqual(data.status(at: now), "macOS decides", "allowed, but asking for nothing")
+        data.extra = 20
+        XCTAssertEqual(data.status(at: now), "Boost: macOS + 20%")
+        XCTAssertEqual(data.setting(at: now), 0, "Auto stays lit: it is Auto and a bit")
+        data.extra = 100
+        XCTAssertEqual(data.status(at: now), "Boost: full speed")
+
+        // An app that crashed handed the fans back without saying so.
+        data.percent = 50
+        let later = now.addingTimeInterval(FansWidgetData.currentFor + 1)
+        XCTAssertNil(data.setting(at: later))
+        XCTAssertEqual(data.status(at: later), "Not read lately")
+        XCTAssertEqual(FansWidgetData.notRunning.setting(at: now), 0)
+        XCTAssertEqual(FansWidgetData.notRunning.status(at: now), "MaxCandela isn't running")
+
+        // Through the file and back.
+        let saved = WidgetShare.encode(data).flatMap { WidgetShare.decode(FansWidgetData.self, from: $0) }
+        XCTAssertEqual(saved, data)
+        // Every button is a press the parser lets through.
+        XCTAssertTrue(FanPresets.few.allSatisfy(FanPresets.all.contains))
+        for percent in FanPresets.all {
+            XCTAssertEqual(WidgetAction(text: WidgetAction.setFans(percent: percent).text), .setFans(percent: percent))
+        }
+        XCTAssertEqual(FanPresets.all.map(FansWidgetData.buttonTitle), ["Auto", "25%", "50%", "75%", "Max"])
+    }
+
+    func testTheLargeSystemWidgetListsWhatCanBeRead() {
+        let now = Date(timeIntervalSince1970: 1_798_000_000)
+        var figures = SystemWidgetFigures.sample(now: now)
+        // No address until System ▸ Show Local IP is on.
+        XCTAssertFalse(SystemWidgetSettings().showsLocalIP)
+        XCTAssertEqual(figures.rows(at: now).map(\.name), ["Memory", "Disk", "Battery Health", "Uptime"])
+        XCTAssertEqual(figures.rows(at: now)[2].value, "91%, 212 cycles")
+        figures.localIP = "192.168.1.20"
+        XCTAssertEqual(figures.rows(at: now).last?.name, "Local IP")
+        // A Mac with no battery.
+        figures.localIP = nil
+        figures.batteryHealth = nil
+        figures.batteryCycles = nil
+        XCTAssertEqual(figures.rows(at: now).map(\.name), ["Memory", "Disk", "Uptime"])
+        // The fans come first, but not when they were read long ago.
+        figures.fans = .sample(now: now)
+        XCTAssertEqual(figures.rows(at: now).prefix(2).map(\.name), ["CPU Temperature", "Fans"])
+        figures.fans = .sample(now: now.addingTimeInterval(-3600))
+        XCTAssertEqual(figures.rows(at: now).map(\.name), ["Memory", "Disk", "Uptime"])
     }
 
     func testTheWidgetOffersWhatTheMenusOffer() {
@@ -758,6 +825,35 @@ final class WidgetTests: XCTestCase {
         XCTAssertEqual(feed.reloads[.switchIcons], 3, "and is drawn again whenever Switches is")
     }
 
+    /// Seen 2026-12-23: the Extra Dock's first-use note was up, and no
+    /// press after it was heard, Boost off included.
+    @MainActor
+    func testAPressIsHeardWhileADialogIsUp() async {
+        let board = WidgetSwitchBoard(feed: WidgetFeed(folder: temporaryFolder(), hasExtension: false))
+        var awake = false, heardMeanwhile: Bool?
+        let closed = expectation(description: "the dialog was closed")
+        board.install([
+            .init(id: .keepAwake, item: { .init(id: "keepAwake", isOn: awake) }, set: { on in
+                awake = on
+                return nil
+            }),
+            .init(id: .extraDock, item: { .init(id: "extraDock", isOn: true) }, set: { _ in
+                {
+                    // What a modal dialog does: runs the run loop until it is closed.
+                    Task { @MainActor in await board.handle(.init(action: .setSwitch(.keepAwake, on: true), id: "b2")) }
+                    let end = Date().addingTimeInterval(1)
+                    while !awake, Date() < end { RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.05)) }
+                    heardMeanwhile = awake
+                    closed.fulfill()
+                }
+            }),
+        ])
+        await board.handle(.init(action: .setSwitch(.extraDock, on: true), id: "b1"))
+        await fulfillment(of: [closed], timeout: 5)
+        XCTAssertEqual(heardMeanwhile, true)
+        board.shutdown()
+    }
+
     @MainActor
     func testAPressThrowsTheSwitchAndIsAnsweredBeforeAnyDialog() async {
         let folder = temporaryFolder()
@@ -803,6 +899,7 @@ final class WidgetTests: XCTestCase {
 
         // The answer is on file by the time the offer goes up.
         await board.handle(.init(action: .setSwitch(.extraDock, on: true), id: "a2"))
+        try? await Task.sleep(nanoseconds: 100_000_000) // the offer goes up from the run loop
         XCTAssertEqual(events, ["set true", "refused", "offer, with a2 on file"])
         XCTAssertEqual(file()?.items.map(\.isOn), [true, false])
 

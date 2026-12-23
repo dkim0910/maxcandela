@@ -77,10 +77,20 @@ const TOOLS = [
   { title: 'World clock', text: 'The time in your cities, and whether it’s already tomorrow there.' },
   { title: 'Calendar', text: 'This month as a grid in the menu, with week numbers.' },
   { title: 'Sound', text: 'Switch speakers, headphones and mics, and mute the mic.' },
-  { title: 'System at a glance', text: 'CPU, memory, disk, battery health, uptime and local IP.' },
+  { title: 'System at a glance', text: 'CPU, memory, disk, battery health and uptime, plus your local IP if you switch it on.' },
   { title: 'AI Usage', text: 'What you’ve used or spent at OpenAI, Claude, Gemini and more, plus your Claude plan’s 5-hour and weekly limits.' },
   { title: 'Desktop', text: 'Hide your desktop icons, or paint the menu bar black so the notch blends in.' },
 ];
+
+// The System tool (Tools/SystemTool.swift): what its pins and its widget show.
+// Never the fans or the CPU temperature: no App Store build has them.
+const SYSTEM = [
+  { title: 'Pin any figure', text: 'CPU, memory, free disk space, battery, battery health, uptime or local IP, live in the menu bar.' },
+  { title: 'All of them on a widget', text: 'The large System widget has every row of the menu, on your desktop or in Notification Center.' },
+  { title: 'Local IP, if you want it', text: 'Hidden until you turn on Show Local IP. One switch for the menu, the menu bar and the widget.' },
+];
+const SYSTEM_MENU_WIDTH = 289;
+const SYSTEM_MENU_HEIGHT = 213;
 
 // The desktop widgets (apps/macos/WidgetExtension, in the app since 2.1.14):
 // one line each, checked against the widget's own file. They are not counted
@@ -91,7 +101,7 @@ const WIDGETS = [
   { title: 'Switches', text: 'Turn the boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off. Also as icons only.' },
   { title: 'Timer & Focus', text: 'Start a timer or a focus session, pause, skip or stop it, and watch it count down.' },
   { title: 'AI Usage', text: 'Your Claude plan’s 5-hour and weekly limits, and what your other linked accounts have used or have left.' },
-  { title: 'System', text: 'CPU, memory, free disk space and battery.' },
+  { title: 'System', text: 'CPU, memory, free disk space and battery. The large size adds battery health and uptime, plus your local IP if you switch it on.' },
   { title: 'World Clock', text: 'The time in the cities you chose.' },
 ];
 const WIDGETS_WIDTH = 704;
@@ -333,6 +343,49 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* ---- System ----
+            Same shape as the widgets below. Both pictures show the app's own
+            sample figures: the menu is a capture, the widget is drawn from
+            the extension's view code. */}
+        <section className="block" id="system">
+          <div className="section-head">
+            <h2>Your Mac’s numbers, where you want them</h2>
+            <p className="section-sub">
+              In the System menu, up in the menu bar, or on a widget.
+            </p>
+          </div>
+          <div className="widgets">
+            <ul className="widget-list">
+              {SYSTEM.map((s) => (
+                <li className="tool" key={s.title}>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="system-shots">
+              <img
+                src="/system-menu-1x.webp"
+                srcSet="/system-menu-1x.webp 1x, /system-menu-2x.webp 2x"
+                width={SYSTEM_MENU_WIDTH}
+                height={SYSTEM_MENU_HEIGHT}
+                alt="MaxCandela’s System menu: CPU, memory, disk, battery, battery health with its cycle count and uptime, then Show in Menu Bar and Show Local IP."
+                loading="lazy"
+                decoding="async"
+              />
+              <img
+                src="/system-widget-1x.webp"
+                srcSet="/system-widget-1x.webp 1x, /system-widget-2x.webp 2x"
+                width={344}
+                height={344}
+                alt="The large System widget: rings for CPU, memory, free disk space and battery, with the other figures of the System menu below them."
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
         </section>
 
         {/* ---- Widgets ----

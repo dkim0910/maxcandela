@@ -1,4 +1,4 @@
-# AI Usage (2026-12-14) — in 2.1.14 (34); NOT yet used with a real key
+# AI Usage (2026-12-14) — in 2.1.15 (35); NOT yet used with a real key
 
 Daniel's request: an AI usage indicator in the app — "open ai claude
 openlama google and more", linked by the user. **Free** (Daniel's call,
@@ -167,7 +167,7 @@ deployed the same evening (merge `f451427`), checked live.
     Code session picks up the new status line without a restart; whether
     `resets_at` is stable within a window (the 60 s tolerance is a guess);
     the dialogs' look since the change.
-  - **Ships in 2.1.14 (34)**, in review since 2026-12-23 (made for 2.1.12). `/privacy`, the App
+  - **Ships in 2.1.15 (35)**, in review since 2026-12-23 (made for 2.1.12). `/privacy`, the App
     Review notes and both listing files say what Turn On writes or shows.
 - **Keychain reads never prompt** (2026-12-14, Daniel: it should ask only
   when he links). An item's access list names the build that saved it, so

@@ -46,9 +46,16 @@ final class SMCSensors: @unchecked Sendable {
         }
     }
 
-    /// Reads the sensors again; `latest` has the result a few milliseconds later.
-    func refresh() {
-        queue.async { [self] in sample() }
+    /// Reads the sensors again; `latest` has the result a few milliseconds
+    /// later, and `done` is then called on the main thread.
+    func refresh(then done: (() -> Void)? = nil) {
+        queue.async { [self] in
+            sample()
+            guard let done else { return }
+            // The common modes, so it isn't held up by an open menu.
+            RunLoop.main.perform(inModes: [.common], block: done)
+            CFRunLoopWakeUp(CFRunLoopGetMain())
+        }
     }
 
     private func sample() {
@@ -80,22 +87,17 @@ final class SMCSensors: @unchecked Sendable {
     /// "82°C, hottest 91°C": the average of the sensors, then the highest. In
     /// the unit the user's region uses.
     static func cpuText(_ sensors: [Double], locale: Locale = .autoupdatingCurrent) -> String? {
-        guard let hottest = sensors.max() else { return nil }
-        let formatter = MeasurementFormatter()
-        formatter.locale = locale
-        formatter.numberFormatter.maximumFractionDigits = 0
-        func text(_ celsius: Double) -> String {
-            formatter.string(from: Measurement(value: celsius, unit: UnitTemperature.celsius))
-        }
-        return "\(text(sensors.reduce(0, +) / Double(sensors.count))), hottest \(text(hottest))"
+        guard let hottest = sensors.max(), let average = average(sensors) else { return nil }
+        return "\(FansWidgetData.temperature(average, locale: locale)), hottest \(FansWidgetData.temperature(hottest, locale: locale))"
+    }
+
+    static func average(_ sensors: [Double]) -> Double? {
+        sensors.isEmpty ? nil : sensors.reduce(0, +) / Double(sensors.count)
     }
 
     /// "1,717 and 1,828 rpm", or "off" when every fan stands still.
     static func fanText(_ fans: [Double], locale: Locale = .autoupdatingCurrent) -> String? {
-        guard !fans.isEmpty else { return nil }
-        guard fans.contains(where: { $0 >= 1 }) else { return "off" }
-        let figures = fans.map { $0.formatted(.number.precision(.fractionLength(0)).locale(locale)) }
-        return figures.joined(separator: " and ") + " rpm"
+        FansWidgetData.speeds(fans, locale: locale)
     }
 }
 #endif

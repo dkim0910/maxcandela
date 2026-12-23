@@ -55,6 +55,9 @@ shoot() {
       MAXCANDELA_SHOT="$shot" MAXCANDELA_SHOT_OUT="$frame" \
       "$BIN" -com.maxcandela.menuBarHiderOn27 YES >/dev/null 2>&1 &
   local pid=$!
+  # Whatever goes wrong in there, the backdrop must not stay on the screen.
+  ( sleep 15; kill -9 "$pid" 2>/dev/null ) >/dev/null 2>&1 &
+  local guard=$!
   for _ in $(seq 1 60); do [ -s "$frame" ] && break; sleep 0.1; done
   if [ -s "$frame" ]; then
     # `|| true`: the file has no trailing newline, so read reports EOF.
@@ -66,12 +69,15 @@ shoot() {
     echo "no menu reported for $shot" >&2
   fi
   wait "$pid" 2>/dev/null || true
+  pkill -P "$guard" 2>/dev/null || true
+  kill "$guard" 2>/dev/null || true
   rm -f "$frame"
 }
 
 rm -f "$RAW/WindowSnapTool.png"   # removed from the App Store build
 for shot in main ClipboardTool GeneratorTool WorldClockTool KeepAwakeTool \
-            FocusTool BreaksTool DesktopTool WindowDimmerTool ExtraDockTool; do
+            FocusTool BreaksTool DesktopTool WindowDimmerTool ExtraDockTool \
+            SystemTool SystemPins; do   # these two with sample figures
   shoot "$shot"
 done
 # A free user's calendar: the grid, and the events row marked Pro. (A Pro
@@ -87,10 +93,11 @@ WIDGETS="$(mktemp -d)"
 TZ=America/Los_Angeles WIDGET_SHOT_TIME="$(date -u -v+1d +%Y-%m-%dT18:09:00Z)" \
   "$ROOT/scripts/smoke/render-widgets.sh" "$WIDGETS" >/dev/null
 cp "$WIDGETS/showcase.png" "$RAW/Widgets.png"
+cp "$WIDGETS/system-showcase.png" "$RAW/SystemWidgets.png"
 rm -rf "$WIDGETS"
 
 for f in "$RAW"/*.png; do
-  case "$f" in */Widgets.png) ;; *) echo "$f" ;; esac
+  case "$f" in *Widgets.png) ;; *) echo "$f" ;; esac
 done | tr '\n' '\0' | xargs -0 swift "$ROOT/scripts/trim-menu-shot.swift"
 
 swift "$ROOT/scripts/make-app-screenshots.swift" "$RAW" "$OUT"

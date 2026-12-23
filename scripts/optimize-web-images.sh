@@ -77,6 +77,22 @@ for f in widgets-2x widgets-1x; do
 done
 echo "If the widgets picture's size changed, update WIDGETS_WIDTH/HEIGHT in app/page.tsx."
 
+# The System section (#system): the menu, and the large widget cut out of the
+# App Store shot's drawing (raw/SystemWidgets.png, large above medium).
+SYSTEM_TMP="$(mktemp -t maxcandela-system).png"
+swift "$REPO_ROOT/scripts/crop-menu-shot.swift" "$REPO_ROOT/assets/screenshots/store/raw/SystemTool.png" "$SYSTEM_TMP"
+system_w=$(sips -g pixelWidth "$SYSTEM_TMP" | awk '/pixelWidth/ {print $2}')
+cwebp -lossless -m 6 -mt "$SYSTEM_TMP" -o "$PUBLIC_DIR/system-menu-2x.webp" >/dev/null 2>&1
+cwebp -lossless -m 6 -mt -resize $((system_w / 2)) 0 "$SYSTEM_TMP" -o "$PUBLIC_DIR/system-menu-1x.webp" >/dev/null 2>&1
+SYSTEM_WIDGETS="$REPO_ROOT/assets/screenshots/store/raw/SystemWidgets.png"
+cwebp -lossless -m 6 -mt -crop 0 0 688 688 "$SYSTEM_WIDGETS" -o "$PUBLIC_DIR/system-widget-2x.webp" >/dev/null 2>&1
+cwebp -lossless -m 6 -mt -crop 0 0 688 688 -resize 344 0 "$SYSTEM_WIDGETS" -o "$PUBLIC_DIR/system-widget-1x.webp" >/dev/null 2>&1
+rm -f "$SYSTEM_TMP"
+for f in system-menu-2x system-menu-1x system-widget-2x system-widget-1x; do
+  printf '%-30s %6s KB\n' "$f.webp" "$(( $(wc -c <"$PUBLIC_DIR/$f.webp") / 1024 ))"
+done
+echo "If the System menu's size changed, update its width/height in app/page.tsx."
+
 echo
 echo "Sources stay in assets/screenshots/ — they are the masters these .webp"
 echo "files are re-encoded from, and they are outside public/ so they are not"

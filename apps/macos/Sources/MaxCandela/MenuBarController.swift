@@ -592,6 +592,9 @@ final class MenuBarController {
         // Boost, licence and battery changes all pass through here; the
         // board writes only when a tile differs.
         WidgetSwitchBoard.shared.noteChange()
+        #if SWIFT_PACKAGE
+        tools.lazy.compactMap { $0 as? SystemTool }.first?.boostChanged(brightness.isEnabled)
+        #endif
         // Filled sun while boosting. Only on a change — this is the 5 Hz path.
         let boostSymbol = brightness.isEnabled ? "sun.max.fill" : "sun.max"
         if boostSymbol != currentBoostSymbol {
@@ -1123,6 +1126,9 @@ final class MenuBarController {
         let timer = tool(TimerTool.self)
         let focus = tool(FocusTool.self)
         let usage = tool(AIUsageTool.self)
+        #if SWIFT_PACKAGE
+        let system = tool(SystemTool.self)
+        #endif
         WidgetSwitchBoard.shared.install(entries) { action in
             switch action {
             case .startTimer(let minutes): timer?.start(minutes: minutes)
@@ -1133,6 +1139,10 @@ final class MenuBarController {
             case .skipFocus: focus?.skipPhase()
             case .stopFocus: focus?.stopSession()
             case .refreshUsage: await usage?.refreshForWidget()
+            #if SWIFT_PACKAGE
+            case .setFans(let percent): system?.setFansFromWidget(percent: percent)
+            case .refreshFans: await system?.refreshFansForWidget()
+            #endif
             case .setSwitch: break
             }
             return nil
@@ -1863,8 +1873,11 @@ extension MenuBarController {
             self?.menu.cancelTracking()
             self?.tools.forEach { $0.menuItem.submenu?.cancelTracking() }
             self?.menu.items.forEach { $0.submenu?.cancelTracking() }
+            self?.tools.forEach { $0.menuItem.submenu?.items.forEach { $0.submenu?.cancelTracking() } }
             self?.brightness.shutdown()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { exit(0) }
+            // Not the main queue: the menu was opened from a block on it, so
+            // nothing else there runs until that menu has closed.
+            DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { exit(0) }
         }
         RunLoop.main.add(finish, forMode: .common)
 
@@ -1885,6 +1898,11 @@ extension MenuBarController {
                 self.tools.forEach { $0.menuWillOpen() }
                 submenu.popUp(positioning: nil,
                               at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 140), in: nil)
+            } else if ["SystemTool", "SystemPins"].contains(shot),
+                      let system = self.tools.lazy.compactMap({ $0 as? SystemTool }).first {
+                // Sample figures, not this Mac's.
+                system.menuForScreenshot(pins: shot == "SystemPins").popUp(
+                    positioning: nil, at: NSPoint(x: screen.frame.midX, y: screen.frame.maxY - 140), in: nil)
             } else if let tool = self.tools.first(where: { String(describing: type(of: $0)) == shot }),
                       let submenu = tool.menuItem.submenu {
                 tool.menuWillOpen()

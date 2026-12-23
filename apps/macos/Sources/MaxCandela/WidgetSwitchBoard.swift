@@ -113,7 +113,12 @@ final class WidgetSwitchBoard: NSObject {
         }
         answered = SwitchesWidgetData.noting(command.id, in: answered)
         publish()
-        after?()
+        // From the run loop, not from here. A dialog opened inside a task
+        // holds the main actor until it is closed, and every press after it
+        // went unheard, Boost off included (seen 2026-12-23 with the Extra
+        // Dock's first-use note). `.default`: one dialog at a time, and none
+        // while a menu is open.
+        if let after { RunLoop.main.perform(inModes: [.default]) { after() } }
     }
 
     // MARK: The widget's file
