@@ -9,11 +9,37 @@ import AppKit
 /// Nothing is remembered between launches: every start of the app begins with
 /// macOS in charge, and quitting returns to that.
 final class FanControl {
-    enum State { case off, asking, on }
+    enum State {
+        case off, asking, on
+
+        var forWidget: FansWidgetData.Control {
+            switch self {
+            case .off: return .off
+            case .asking: return .asking
+            case .on: return .on
+            }
+        }
+    }
 
     private(set) var state = State.off
     /// 0 leaves the fans to macOS; 1 is as fast as they go.
     private(set) var level = 0.0
+    /// What the fans run at over what macOS wants, in percent of their range.
+    /// Kept while the helper isn't there, for when it is.
+    var extra = 0 {
+        didSet { if extra != oldValue { sendRequest() } }
+    }
+    /// `extra` while the brightness boost is on: a little, and a lot once macOS
+    /// itself reports heat. Not by time or by the panel estimate: that had the
+    /// fans loud after half an hour of any boost, hot or not.
+    static func boostExtra(for state: ProcessInfo.ThermalState) -> Int {
+        switch state {
+        case .nominal, .fair: return 5
+        case .serious: return 80
+        case .critical: return 100
+        @unknown default: return 80
+        }
+    }
     /// `state` changed; the text says why when the helper gave up by itself.
     var onChange: ((_ problem: String?) -> Void)?
 
@@ -61,7 +87,7 @@ final class FanControl {
 
     func set(_ level: Double) {
         self.level = min(max(level, 0), 1)
-        send(Self.percent(self.level))
+        sendRequest()
     }
 
     /// Closing the socket is what hands the fans back; see `FanHelper`.
@@ -75,7 +101,7 @@ final class FanControl {
         "-e", "on run argv",
         "-e", """
         do shell script (quoted form of item 1 of argv) & " \(FanHelper.argument) " & (quoted form of item 2 of argv) \
-        with prompt "MaxCandela wants to control the fans. A slider then appears under System in its menu. Quitting MaxCandela hands the fans back to macOS." \
+        with prompt "MaxCandela wants to control the fans: a little faster while the brightness boost is on, much faster if the Mac gets too hot, or as you set them under System in its menu. Quitting MaxCandela hands them back to macOS." \
         with administrator privileges
         """,
         "-e", "end run",
@@ -94,19 +120,18 @@ final class FanControl {
         let center = NSWorkspace.shared.notificationCenter
         // Nobody would hear why a sleeping Mac's fans are running.
         sleepObservers = [
-            center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in self?.send(0) },
-            center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
-                guard let self else { return }
-                self.send(Self.percent(self.level))
-            },
+            center.addObserver(forName: NSWorkspace.willSleepNotification, object: nil, queue: .main) { [weak self] _ in self?.send(.init()) },
+            center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.sendRequest() },
         ]
-        send(Self.percent(level))
+        sendRequest()
         onChange?(nil)
     }
 
-    private func send(_ percent: Int) {
+    private func sendRequest() { send(.init(percent: Self.percent(level), extra: extra)) }
+
+    private func send(_ request: FanGovernor.Request) {
         guard helper >= 0 else { return }
-        let line = Array("\(percent)\n".utf8)
+        let line = Array(FanGovernor.line(for: request).utf8)
         _ = write(helper, line, line.count)
     }
 

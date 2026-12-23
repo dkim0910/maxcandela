@@ -171,51 +171,163 @@ final class ToolsTests: XCTestCase {
     func testFansAreHeldAtOnceAndGivenBackAtZero() {
         var governor = FanGovernor()
         XCTAssertEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits), .macOS)
-        governor.percent = 100
+        governor.request.percent = 100
         XCTAssertEqual(governor.next(now: 1, hottest: 60, asked: [0, 0], limits: fanLimits), .hold([4296, 4744]))
-        governor.percent = 0
+        governor.request.percent = 0
         XCTAssertEqual(governor.next(now: 2, hottest: 60, asked: [4296, 4744], limits: fanLimits), .macOS)
     }
 
     func testFansNeverRunSlowerThanMacOSWants() {
         var governor = FanGovernor()
-        governor.percent = 10
+        governor.request.percent = 10
         // macOS already runs them faster: it keeps them.
         XCTAssertEqual(governor.next(now: 0, hottest: 90, asked: [3000, 3000], limits: fanLimits), .macOS)
         // It wants less now, so they are held; the faster fan keeps its speed.
         XCTAssertEqual(governor.next(now: 1, hottest: 90, asked: [1600, 2000], limits: fanLimits),
                        .hold([FanGovernor.speed(percent: 10, limits: fanLimits[0]), 2000]))
-        // Warm: after a while macOS gets them back, long enough to choose.
-        XCTAssertEqual(governor.next(now: 31, hottest: 90, asked: [1779, 2000], limits: fanLimits), .macOS)
-        XCTAssertEqual(governor.next(now: 33, hottest: 90, asked: [1779, 2000], limits: fanLimits), .macOS)
-        XCTAssertEqual(governor.next(now: 36, hottest: 90, asked: [3500, 3500], limits: fanLimits), .macOS)
+        // Hotter: macOS gets them back, long enough to choose.
+        XCTAssertEqual(governor.next(now: 31, hottest: 95, asked: [1779, 2000], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 33, hottest: 95, asked: [1779, 2000], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 36, hottest: 95, asked: [3500, 3500], limits: fanLimits), .macOS)
     }
 
     func testFansAreHeldWithoutABreakWhenThereIsNothingToLookFor() {
-        // Cool, or already flat out.
-        for (percent, hottest) in [(40, 60.0), (100, 95.0)] {
+        // Cool, or already flat out, for the slider or for the boost.
+        for (request, hottest) in [(FanGovernor.Request(percent: 40), 60.0), (.init(percent: 100), 95),
+                                   (.init(extra: 100), 95)] {
             var governor = FanGovernor()
-            governor.percent = percent
-            for second in 0..<300 {
+            governor.request = request
+            for second in 0..<900 {
                 let order = governor.next(now: Double(second), hottest: hottest, asked: [0, 0], limits: fanLimits)
-                XCTAssertNotEqual(order, .macOS, "\(percent)% at \(second) s")
+                XCTAssertNotEqual(order, .macOS, "\(request) at \(second) s")
             }
         }
     }
 
     func testFansGoBackToMacOSWithoutATemperature() {
         var governor = FanGovernor()
-        governor.percent = 50
+        governor.request.percent = 50
         XCTAssertNotEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits), .macOS)
         XCTAssertEqual(governor.next(now: 1, hottest: nil, asked: [0, 0], limits: fanLimits), .macOS)
         XCTAssertEqual(governor.next(now: 9, hottest: 60, asked: [0], limits: fanLimits), .macOS)
     }
 
-    func testFanHelperTakesOnlyWholeLinesWithAPercentage() {
-        XCTAssertEqual(FanGovernor.percent(in: "10\n40\n"), 40)
-        XCTAssertEqual(FanGovernor.percent(in: "10\n4"), 10) // "4" may be the start of "45"
-        XCTAssertEqual(FanGovernor.percent(in: "10\n101\n-1\nx\n"), 10)
-        XCTAssertNil(FanGovernor.percent(in: "50"))
+    func testTheBoostAddsToWhatMacOSWants() {
+        // 20% of each fan's own range.
+        let more = fanLimits.map { ($0.upperBound - $0.lowerBound) * 0.2 }
+        var governor = FanGovernor()
+        governor.request.extra = 20
+        // Fans off: from their slowest speed, the slider's 20%.
+        XCTAssertEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits),
+                       .hold(fanLimits.map { FanGovernor.speed(percent: 20, limits: $0) }))
+
+        // macOS already runs them: that and 20%, up to the fan's fastest.
+        governor = FanGovernor()
+        governor.request.extra = 20
+        XCTAssertEqual(governor.next(now: 0, hottest: 85, asked: [2500, 4700], limits: fanLimits),
+                       .hold([2500 + more[0], 4744]))
+
+        // The slider counts when it is faster, and the two don't add up.
+        governor = FanGovernor()
+        governor.request = .init(percent: 50, extra: 20)
+        XCTAssertEqual(governor.next(now: 0, hottest: 60, asked: [0, 0], limits: fanLimits),
+                       .hold(fanLimits.map { FanGovernor.speed(percent: 50, limits: $0) }))
+
+        // Boost off, slider at Auto: macOS has them back at once.
+        governor.request = .init()
+        XCTAssertEqual(governor.next(now: 1, hottest: 60, asked: [2897, 3121], limits: fanLimits), .macOS)
+    }
+
+    func testTheBoostsFansFollowOnlyWhatMacOSReports() {
+        XCTAssertEqual(FanControl.boostExtra(for: .nominal), 5)
+        XCTAssertEqual(FanControl.boostExtra(for: .fair), 5)
+        XCTAssertEqual(FanControl.boostExtra(for: .serious), 80)
+        XCTAssertEqual(FanControl.boostExtra(for: .critical), 100)
+    }
+
+    /// macOS reports heat in the middle of a boost, and that it is over.
+    func testTheFansFollowMacOSWhileTheBoostIsOn() {
+        let key = "MAXCANDELA_FORCE_THERMAL"
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+        let tool = SystemTool()
+        defer { tool.shutdown() }
+        func report(_ state: String) {
+            UserDefaults.standard.set(state, forKey: key)
+            NotificationCenter.default.post(name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.02))
+        }
+        report("serious")
+        XCTAssertEqual(tool.fanControl.extra, 0, "the boost is off")
+        report("nominal")
+        tool.boostChanged(true)
+        XCTAssertEqual(tool.fanControl.extra, 5)
+        for (state, extra) in [("serious", 80), ("critical", 100), ("serious", 80), ("fair", 5)] {
+            report(state)
+            XCTAssertEqual(tool.fanControl.extra, extra, state)
+        }
+        // Off within the second after which the password would be asked for.
+        tool.boostChanged(false)
+        XCTAssertEqual(tool.fanControl.extra, 0)
+    }
+
+    /// A hot minute early in a long boost must not leave the fans loud for
+    /// the rest of it.
+    func testFansComeDownAgainAfterAHotSpell() {
+        var governor = FanGovernor()
+        governor.request.extra = 20
+        let quiet = FanGovernor.Order.hold(fanLimits.map { FanGovernor.speed(percent: 20, limits: $0) })
+        XCTAssertNotEqual(governor.next(now: 0, hottest: 90, asked: [3000, 3000], limits: fanLimits), quiet)
+        // Cool since: one more look at what macOS wants, which is nothing.
+        XCTAssertEqual(governor.next(now: 31, hottest: 55, asked: [3559, 3649], limits: fanLimits), .macOS)
+        XCTAssertEqual(governor.next(now: 36, hottest: 55, asked: [0, 0], limits: fanLimits), quiet)
+        // And from then on no more breaks.
+        for second in 37..<300 {
+            XCTAssertEqual(governor.next(now: Double(second), hottest: 55, asked: [2058, 2148], limits: fanLimits), quiet)
+        }
+    }
+
+    /// Seen on hardware 2026-12-23: a chip between 82 and 90°C, macOS content
+    /// without fans, and the fans stopped for every look, twice a minute.
+    func testAWarmChipDoesNotStopTheFansOverAndOver() {
+        for request in [FanGovernor.Request(extra: 20), .init(percent: 50)] {
+            var governor = FanGovernor()
+            governor.request = request
+            var givenBack = 0, looks = 0, last = FanGovernor.Order.macOS
+            for second in 0..<1800 {
+                let jitter = [0.0, 3, 4, 1, 1, 2, 2, 5, -1, -2, 0, 3][second % 12]
+                let order = governor.next(now: Double(second), hottest: 85 + jitter, asked: [0, 0], limits: fanLimits)
+                if order == .macOS { givenBack += 1; if last != .macOS { looks += 1 } }
+                last = order
+            }
+            XCTAssertLessThanOrEqual(looks, 6, "one in five minutes")
+            XCTAssertGreaterThan(looks, 3, "but macOS is still asked")
+            XCTAssertLessThanOrEqual(givenBack, 30)
+        }
+    }
+
+    /// macOS wants more as the chip heats up: it must be asked in time.
+    func testAChipThatHeatsUpGetsMacOSAsked() {
+        var governor = FanGovernor()
+        governor.request.percent = 10
+        var fastest = 0.0
+        for second in 0..<240 {
+            let hottest = min(100, 80 + Double(second) / 6) // 100°C after two minutes
+            let macOS = hottest > 90 ? 3500.0 : 0
+            if case .hold(let speeds) = governor.next(now: Double(second), hottest: hottest, asked: [macOS, macOS],
+                                                      limits: fanLimits) { fastest = speeds[0] }
+            if second > 130 { XCTAssertTrue(governor.order == .macOS || fastest >= 3500, "at \(second) s") }
+        }
+    }
+
+    func testFanHelperTakesOnlyWholeLinesWithNumbersItKnows() {
+        typealias Request = FanGovernor.Request
+        XCTAssertEqual(FanGovernor.request(in: "10\n40\n"), Request(percent: 40))
+        XCTAssertEqual(FanGovernor.request(in: "10+20\n0+2"), Request(percent: 10, extra: 20)) // may become "0+20"
+        XCTAssertEqual(FanGovernor.request(in: "0+20\n101\n-1\nx\n5+\n+5\n1+2+3\n5+101\n\n"), Request(extra: 20))
+        XCTAssertNil(FanGovernor.request(in: "50"))
+        for request in [Request(), Request(percent: 100, extra: 20), Request(extra: 20)] {
+            XCTAssertEqual(FanGovernor.request(in: FanGovernor.line(for: request)), request)
+        }
     }
 
     func testFanControlTexts() {
@@ -242,11 +354,54 @@ final class ToolsTests: XCTestCase {
         close(listening)
     }
 
+    /// The real tool, its row clicked: no address until it is asked for, then
+    /// in the menu and the menu bar together, and gone from both again.
+    func testLocalIPShowsOnlyOnceSwitchedOn() throws {
+        guard let ip = SystemStats.localIPAddress() else { throw XCTSkip("no network") }
+        let keys = ["com.maxcandela.system.pins", "com.maxcandela.system.showsLocalIP"]
+        let before = keys.map { UserDefaults.standard.object(forKey: $0) }
+        defer { zip(keys, before).forEach { UserDefaults.standard.set($1, forKey: $0) } }
+        UserDefaults.standard.set(["localIP", "uptime"], forKey: keys[0])
+        UserDefaults.standard.removeObject(forKey: keys[1]) // a new install
+
+        let tool = SystemTool()
+        defer { tool.shutdown() }
+        tool.menuWillOpen()
+        let menu = try XCTUnwrap(tool.menuItem.submenu)
+        let show = try XCTUnwrap(menu.items.first { $0.title == "Show Local IP" })
+        let pins = try XCTUnwrap(menu.items.first { $0.title == "Show in Menu Bar" }?.submenu)
+        let pin = try XCTUnwrap(pins.items.first { $0.title == "Local IP" })
+        func click() { menu.performActionForItem(at: menu.index(of: show)) }
+        func expect(shown: Bool, line: UInt = #line) {
+            XCTAssertEqual(show.state, shown ? .on : .off, line: line)
+            XCTAssertEqual(menu.items.contains { !$0.isHidden && $0.title.contains(ip) }, shown, line: line)
+            XCTAssertEqual(pin.isHidden, !shown, line: line)
+            XCTAssertEqual(tool.statusText?.hasPrefix("UP "), true, line: line)
+            XCTAssertEqual(tool.statusText?.contains(ip), shown, line: line)
+        }
+        expect(shown: false)
+        click()
+        expect(shown: true)
+        XCTAssertTrue(UserDefaults.standard.bool(forKey: keys[1]), "and it stays that way")
+        click()
+        expect(shown: false)
+    }
+
     func testPinnedFiguresForTheMenuBar() {
         let all = Set(SystemPin.allCases)
         XCTAssertEqual(SystemPin.statusText(pins: all, cpu: 0.124, memory: 0.61,
                                             diskFreeBytes: 212_400_000_000, battery: 84),
                        "CPU 12%  RAM 61%  SSD 212 GB  BAT 84%")
+        // Every row of the menu can be pinned.
+        XCTAssertEqual(SystemPin.statusText(pins: all, cpu: 0.12, memory: 0.61, diskFreeBytes: 212_000_000_000,
+                                            battery: 84, batteryHealth: 0.91, uptime: 3 * 86_400 + 4 * 3600,
+                                            localIP: "192.168.1.20", temperature: "62°C", fans: "3,125"),
+                       "CPU 12%  62°C  FAN 3,125  RAM 61%  SSD 212 GB  BAT 84%  HEALTH 91%  UP 3 d 4 h  IP 192.168.1.20")
+        XCTAssertEqual(SystemPin.statusText(pins: [.fans], cpu: 0.5, memory: nil, diskFreeBytes: nil, battery: nil,
+                                            fans: "off"), "FAN off")
+        // What is saved: renaming one would drop it from people's menu bars.
+        XCTAssertEqual(Set(SystemPin.allCases.map(\.rawValue)),
+                       ["cpu", "cpuTemperature", "fans", "memory", "disk", "battery", "batteryHealth", "uptime", "localIP"])
         // Only what was pinned, in the fixed order.
         XCTAssertEqual(SystemPin.statusText(pins: [.battery, .cpu], cpu: 0.5, memory: 0.9,
                                             diskFreeBytes: 1, battery: 100), "CPU 50%  BAT 100%")

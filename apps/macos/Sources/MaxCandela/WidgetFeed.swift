@@ -5,11 +5,13 @@ import WidgetKit
 /// into the app group's container (WidgetShare) and tells WidgetKit when a
 /// picture is out of date.
 ///
-/// Four widgets, three of them fed from here:
+/// What each is fed from here:
 ///  - Timer & Focus: the running countdowns, from TimerTool and FocusTool;
 ///  - World Clock: the chosen cities, from WorldClockTool;
 ///  - AI Usage: the linked accounts' figures, from AIUsageTool;
-///  - System reads its own figures and needs nothing from the app.
+///  - System reads its own figures and is only told whether to leave out the
+///    local IP; in a repo build also the fans (`setFans`), which have a
+///    widget of their own too.
 ///
 /// Rules:
 ///  - Inert unless this build carries the widget extension. `swift run` and
@@ -93,6 +95,9 @@ final class WidgetFeed {
     private var timerData = TimerWidgetData.idle
     private var switches: SwitchesWidgetData?
     private var placementTimer: Timer?
+    #if SWIFT_PACKAGE
+    private var fansGiven = false
+    #endif
     #if DEBUG
     private var showsSample = false
     #endif
@@ -180,6 +185,23 @@ final class WidgetFeed {
         }
     }
 
+    /// The one thing the System widget can't see for itself.
+    func setSystem(_ settings: SystemWidgetSettings) {
+        publish(settings, kind: .system, urgent: true)
+    }
+
+    #if SWIFT_PACKAGE
+    /// The fans and the CPU temperature, for the Fans widget and the large
+    /// System widget. `redraw` when a setting changed or a widget asked; the
+    /// minute's reading only goes into the file.
+    func setFans(_ data: FansWidgetData, redraw: Bool) {
+        fansGiven = true
+        if publish(data, kind: .fans, urgent: true, reloads: redraw), redraw, placed.contains(.system) {
+            reload(.system, urgent: true)
+        }
+    }
+    #endif
+
     /// `urgent` when the user just linked or unlinked something; a figure
     /// that merely moved waits its turn (`quietGap`).
     func setAIUsage(_ data: AIUsageWidgetData, urgent: Bool) {
@@ -225,6 +247,10 @@ final class WidgetFeed {
         publish(timerData, kind: .timer, urgent: true)
         // Nothing is on once the app has quit; a press then starts it again.
         if let switches { setSwitches(.notRunning(after: switches)) }
+        #if SWIFT_PACKAGE
+        // Quitting hands the fans back to macOS.
+        if fansGiven { setFans(.notRunning, redraw: true) }
+        #endif
     }
 
     // MARK: Writing and reloading

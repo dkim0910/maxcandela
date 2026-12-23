@@ -89,9 +89,14 @@ enum SystemStats {
             let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
             if service != 0 {
                 defer { IOObjectRelease(service) }
+                func property(_ key: String) -> Any? {
+                    IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
+                }
+                // macOS 27.3 has the two capacities only inside BatteryData
+                // (seen 2026-12-23 on an M1 Pro); before, they were beside it.
+                let details = property("BatteryData") as? [String: Any]
                 func number(_ key: String) -> Double? {
-                    (IORegistryEntryCreateCFProperty(service, key as CFString, kCFAllocatorDefault, 0)?
-                        .takeRetainedValue() as? NSNumber)?.doubleValue
+                    ((property(key) ?? details?[key]) as? NSNumber)?.doubleValue
                 }
                 battery.cycleCount = number("CycleCount").map(Int.init)
                 battery.health = health(rawMaxCapacity: number("AppleRawMaxCapacity"),

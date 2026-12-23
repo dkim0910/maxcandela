@@ -179,7 +179,7 @@ final class ThermalMonitor {
 
         // Worst axis wins: the smooth panel ceiling, or whatever the discrete
         // emergency signals allow.
-        let state = osThermalState
+        let state = Self.osThermalState
         temperatureStageState = Self.temperatureStage(previous: temperatureStageState,
                                                       temperatureC: chassisTemperatureC)
         let emergency = max(temperatureStageState, Self.stage(for: state))
@@ -203,7 +203,7 @@ final class ThermalMonitor {
 
     /// Limits for the last evaluated stage — a pure read for the menu.
     var currentLimits: Limits {
-        Self.limits(ceiling: Self.ceiling(for: stage), thermalState: osThermalState)
+        Self.limits(ceiling: Self.ceiling(for: stage), thermalState: Self.osThermalState)
     }
 
     // MARK: - Pure mapping (unit-tested)
@@ -309,12 +309,14 @@ final class ThermalMonitor {
 
     // MARK: - Signal sources
 
-    private var osThermalState: ProcessInfo.ThermalState {
+    static var osThermalState: ProcessInfo.ThermalState {
         #if DEBUG
         // Force a thermal state for testing: MAXCANDELA_FORCE_THERMAL=serious
         // (or fair/critical/nominal). Real thermal state can't be triggered on
-        // demand via public API.
-        switch ProcessInfo.processInfo.environment["MAXCANDELA_FORCE_THERMAL"] {
+        // demand via public API. The same name as a user default can be changed
+        // while the app runs.
+        let name = "MAXCANDELA_FORCE_THERMAL"
+        switch ProcessInfo.processInfo.environment[name] ?? UserDefaults.standard.string(forKey: name) {
         case "nominal": return .nominal
         case "fair": return .fair
         case "serious": return .serious

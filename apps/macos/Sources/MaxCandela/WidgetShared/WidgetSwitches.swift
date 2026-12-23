@@ -141,8 +141,15 @@ enum WidgetAction: Equatable {
     case pauseFocus, resumeFocus, skipFocus, stopFocus
     /// Read every linked AI account again, now.
     case refreshUsage
+    #if SWIFT_PACKAGE || MAXCANDELA_FANS
+    /// The least the fans run at, 0…100; 0 leaves them to macOS.
+    case setFans(percent: Int)
+    /// Read the fans and the CPU temperature again, now.
+    case refreshFans
+    #endif
 
-    /// "keepAwake|on", "timer|start-15", "focus|pause", "usage|refresh".
+    /// "keepAwake|on", "timer|start-15", "focus|pause", "usage|refresh",
+    /// "fans|set-50".
     var text: String {
         switch self {
         case .setSwitch(let control, let on): return "\(control.rawValue)|\(on ? "on" : "off")"
@@ -154,6 +161,10 @@ enum WidgetAction: Equatable {
         case .skipFocus: return "focus|skip"
         case .stopFocus: return "focus|stop"
         case .refreshUsage: return "usage|refresh"
+        #if SWIFT_PACKAGE || MAXCANDELA_FANS
+        case .setFans(let percent): return "fans|set-\(percent)"
+        case .refreshFans: return "fans|refresh"
+        #endif
         }
     }
 
@@ -162,9 +173,9 @@ enum WidgetAction: Equatable {
         let parts = text.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         guard parts.count == 2 else { return nil }
         /// "start-15" → 15, within `range`; digits only, so "start-+5" is nothing.
-        func count(in range: ClosedRange<Int>) -> Int? {
-            guard parts[1].hasPrefix("start-") else { return nil }
-            let digits = parts[1].dropFirst("start-".count)
+        func count(_ prefix: String = "start-", in range: ClosedRange<Int>) -> Int? {
+            guard parts[1].hasPrefix(prefix) else { return nil }
+            let digits = parts[1].dropFirst(prefix.count)
             guard (1...3).contains(digits.count), digits.allSatisfy({ $0.isASCII && $0.isNumber }),
                   let value = Int(digits), range.contains(value) else { return nil }
             return value
@@ -187,6 +198,12 @@ enum WidgetAction: Equatable {
             guard let cycle = count(in: 0...9) else { return nil }
             self = .startFocus(cycle: cycle)
         case ("usage", "refresh"): self = .refreshUsage
+        #if SWIFT_PACKAGE || MAXCANDELA_FANS
+        case ("fans", "refresh"): self = .refreshFans
+        case ("fans", _):
+            guard let percent = count("set-", in: 0...100) else { return nil }
+            self = .setFans(percent: percent)
+        #endif
         default: return nil
         }
     }

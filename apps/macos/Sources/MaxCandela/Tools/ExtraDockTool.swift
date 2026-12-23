@@ -416,7 +416,10 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
         guard !defaults.bool(forKey: Self.helpSeenKey) else { return }
         defaults.set(true, forKey: Self.helpSeenKey)
         // After the dock is on screen, so the text has something to point at.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.showHelp() }
+        // A timer, not DispatchQueue.main: a dialog opened from a block on
+        // that queue holds up everything else on it, presses on a widget
+        // included, until it is closed (seen 2026-12-23).
+        Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in self?.showHelp() }
     }
 
     static func helpText(shortcut: Bool) -> String {

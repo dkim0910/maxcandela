@@ -12,6 +12,9 @@ import WidgetKit
 // own figures. A click on any of those opens MaxCandela's menu. Switches is
 // the one that acts: its tiles turn tools on and off (SwitchesWidget). None
 // asks for a permission or opens a connection.
+//
+// MAXCANDELA_FANS is set by scripts/local-app.sh only, never for a build
+// that goes to the App Store.
 
 @main
 struct MaxCandelaWidgets: WidgetBundle {
@@ -22,5 +25,8 @@ struct MaxCandelaWidgets: WidgetBundle {
         TimerWidget()
         WorldClockWidget()
         SystemWidget()
+        #if MAXCANDELA_FANS
+        FansWidget()
+        #endif
     }
 }

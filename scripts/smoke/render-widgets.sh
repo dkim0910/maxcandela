@@ -23,6 +23,7 @@ for f in "$SRC"/WidgetExtension/*.swift; do
 done
 # Top-level code is only allowed in a file called main.swift.
 cp "$ROOT/scripts/smoke/render-widgets.swift" "$WORK/main.swift"
-swiftc -O -o "$WORK/render" "$WORK"/*.swift \
+# With the Fans widget, which store builds don't have (sheet fans-*.png only).
+swiftc -O -D MAXCANDELA_FANS -o "$WORK/render" "$WORK"/*.swift \
   "$SRC"/Sources/MaxCandela/WidgetShared/*.swift "$SRC/Sources/MaxCandela/Tools/SystemStats.swift"
 "$WORK/render" "$OUT"

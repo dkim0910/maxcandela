@@ -429,6 +429,12 @@ struct AIUsageWidgetData: Codable, Equatable {
 
 // MARK: - System
 
+/// What the app tells the System widget (system.json).
+struct SystemWidgetSettings: Codable, Equatable {
+    /// System ▸ Show Local IP.
+    var showsLocalIP = false
+}
+
 /// The System widget reads its own figures (SystemStats) each time it is
 /// asked for a timeline; the app has no part in it. Because that happens
 /// minutes apart, the CPU figure is the average over the stretch since the
@@ -450,6 +456,65 @@ struct SystemWidgetFigures: Equatable {
     var battery: Int?
     var isCharging = false
     var bootDate: Date?
+    // The large size only.
+    var memoryUsed: UInt64?
+    var memoryTotal: UInt64?
+    /// Full-charge capacity as a share of the design capacity, 0…1+.
+    var batteryHealth: Double?
+    var batteryCycles: Int?
+    var localIP: String?
+    #if SWIFT_PACKAGE || MAXCANDELA_FANS
+    /// From the app; nil when it has never said.
+    var fans: FansWidgetData?
+    #endif
+
+    /// A line of the large size.
+    struct Row: Equatable {
+        var symbol: String
+        var name: String
+        var value: String
+    }
+
+    /// The large size's list, under its rings. What can't be read is left
+    /// out. Pure, unit-tested.
+    func rows(at now: Date) -> [Row] {
+        var rows: [Row] = []
+        #if SWIFT_PACKAGE || MAXCANDELA_FANS
+        if let fans, fans.isCurrent(at: now) {
+            if let cpu = fans.cpu {
+                var text = FansWidgetData.temperature(cpu)
+                if let hottest = fans.hottest { text += ", hottest \(FansWidgetData.temperature(hottest))" }
+                rows.append(Row(symbol: "thermometer.medium", name: "CPU Temperature", value: text))
+            }
+            if let speeds = FansWidgetData.speeds(fans.fans.map(Double.init)) {
+                rows.append(Row(symbol: "fan", name: fans.fans.count == 1 ? "Fan" : "Fans", value: speeds))
+            }
+        }
+        #endif
+        func bytes(_ count: Int64, _ style: ByteCountFormatter.CountStyle) -> String {
+            ByteCountFormatter.string(fromByteCount: count, countStyle: style)
+        }
+        if let memoryUsed, let memoryTotal {
+            rows.append(Row(symbol: "memorychip", name: "Memory",
+                            value: "\(bytes(Int64(memoryUsed), .memory)) of \(bytes(Int64(memoryTotal), .memory))"))
+        }
+        if let diskFree, let diskTotal {
+            rows.append(Row(symbol: "internaldrive", name: "Disk",
+                            value: "\(bytes(diskFree, .file)) free of \(bytes(diskTotal, .file))"))
+        }
+        var health: [String] = []
+        if let batteryHealth { health.append("\(Int((batteryHealth * 100).rounded()))%") }
+        if let batteryCycles { health.append("\(batteryCycles) cycles") }
+        if !health.isEmpty {
+            rows.append(Row(symbol: "heart", name: "Battery Health", value: health.joined(separator: ", ")))
+        }
+        if let bootDate {
+            rows.append(Row(symbol: "clock", name: "Uptime",
+                            value: SystemStats.uptimeText(seconds: now.timeIntervalSince(bootDate))))
+        }
+        if let localIP { rows.append(Row(symbol: "network", name: "Local IP", value: localIP)) }
+        return rows
+    }
 
     /// Share of the disk in use, 0…1.
     var diskUsed: Double? {
@@ -472,7 +537,9 @@ struct SystemWidgetFigures: Equatable {
     static func sample(now: Date) -> SystemWidgetFigures {
         SystemWidgetFigures(cpu: 0.14, cpuSince: now.addingTimeInterval(-900), memory: 0.61,
                             diskFree: 212_000_000_000, diskTotal: 494_000_000_000, battery: 84,
-                            isCharging: false, bootDate: now.addingTimeInterval(-3 * 86_400 - 4 * 3600))
+                            isCharging: false, bootDate: now.addingTimeInterval(-3 * 86_400 - 4 * 3600),
+                            memoryUsed: 10_480_000_000, memoryTotal: 17_179_869_184, batteryHealth: 0.91,
+                            batteryCycles: 212)
     }
 }
 
