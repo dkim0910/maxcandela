@@ -878,10 +878,46 @@ h2 {
   height: auto;
 }
 
+/* The System menu beside its widget, each at its own size, shrinking
+   together: 289 and 344 px. */
+.system-shots {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+}
+
+.system-shots img {
+  display: block;
+  height: auto;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
 @media (max-width: 900px) {
   .widgets {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .system-shots {
+    order: -1;
+    justify-content: flex-start;
+  }
+}
+
+/* Side by side they would be too small to read on a phone. */
+@media (max-width: 600px) {
+  .system-shots {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .system-shots img {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
 
   .widgets-shot {
     order: -1;

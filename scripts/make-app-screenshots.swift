@@ -106,6 +106,16 @@ let shots: [Shot] = [
          headline: "Widgets on\nyour desktop.",
          body: "Switch tools on and off, start a timer or a focus session, and keep an eye on AI usage, your Mac and the time in other cities.",
          layers: [Layer(file: "Widgets", scale: 1.0, centre: CGPoint(x: 2120, y: 880), drawn: true)]),
+    // The System menu, its list of pins and the two bigger System widgets,
+    // all with the same sample figures. The menus' column is as tall as the
+    // widgets', which are used at their own size and drawn last: they have
+    // nothing around them, a capture has its backdrop.
+    Shot(name: "9-system",
+         headline: "Your Mac’s\nnumbers, pinned.",
+         body: "CPU, memory, disk, battery health and uptime in one menu. Pin any of them to the menu bar, or put them all on a widget.",
+         layers: [Layer(file: "SystemTool", scale: 1.3, centre: CGPoint(x: 1721, y: 1070)),
+                  Layer(file: "SystemPins", scale: 1.3, centre: CGPoint(x: 1909, y: 499)),
+                  Layer(file: "SystemWidgets", scale: 1.0, centre: CGPoint(x: 2480, y: 880), drawn: true)]),
 ]
 
 func capture(_ name: String) -> NSBitmapImageRep? {
