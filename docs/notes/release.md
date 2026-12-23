@@ -10,8 +10,8 @@ fix is missing. Every upload needs a higher build number.
 
 | Where | Version | Note |
 |---|---|---|
-| This repo | 2.1.14 (34) | set 2026-12-23; archived, smoke-tested, uploaded, in review |
-| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.14+34 "Waiting for Review" with build 2.1.14 (34), submitted 2026-12-23 2:38 AM (the same record that was V2.1.12+32); builds 30 to 33 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+| This repo | 2.1.15 (35) | set 2026-12-23; archived, checked, uploaded, in review |
+| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.15+35 "Waiting for Review" with build 2.1.15 (35), submitted 2026-12-23 2:32 PM (the same record that was V2.1.14+34 and V2.1.12+32); builds 30 to 34 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
 | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-22 |
 | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release, 27 tools (iTunes lookup, 2026-12-22) |
 
@@ -29,7 +29,7 @@ literal from the change>` to prove whether the code is even in there.
 # a new version string once the previous one has shipped, not just a new build).
 # In App Store Connect name the version "V<version>+<build>" ("V2.1.9+29") —
 # Daniel's naming, on purpose; the store shows it verbatim.
-# The version moves WITH the build: 2.1.13 is 33, 2.1.14 is 34, so next is 2.1.15 (35).
+# The version moves WITH the build: 2.1.14 is 34, 2.1.15 is 35, so next is 2.1.16 (36).
 # Never a new build under the old version (2026-12-18: a "2.1.9 (30)" was
 # uploaded by mistake and had to be redone as 2.1.10 (30)).
 xcodegen generate           # only if project.yml changed (the .xcodeproj is gitignored)
@@ -145,9 +145,19 @@ pass `-com.maxcandela.menuBarHiderOn27 YES` to show all 29 tools. The widgets'
 fixed moment must be in the future, or the countdowns read 0:00: it is now
 always tomorrow. `make-app-screenshots.sh main` re-takes one menu.
 
+**A ninth, 9-system, since 2026-12-23 (for 2.1.15):** the System menu, its list of
+pins and the two bigger System widgets. `SystemTool.menuForScreenshot` fills the
+menu with the widget's sample figures, so no picture shows this Mac's own, and
+the sandbox flag of the captures keeps the CPU temperature and the fans out.
+The same menu and widget are on the home page (`#system`). A menu that did not
+close left the backdrop on the screen for over a minute that day: `exit()` was
+queued behind the open menu. It no longer is, and the script ends any capture
+after 15 s. The widgets picture changes with the day it is drawn ("resets Sun");
+if nothing else in it did, keep the old file.
+
 **App Store screenshots (2026-11-21; new set 2026-11-22; seven since
-2026-12-14; eight since 2026-12-20).** `scripts/make-app-screenshots.sh`
-regenerates all eight into `assets/screenshots/store/` (2880×1800, opaque PNG):
+2026-12-14; eight since 2026-12-20, nine since 2026-12-23).** `scripts/make-app-screenshots.sh`
+regenerates all nine into `assets/screenshots/store/` (2880×1800, opaque PNG):
 toolbox, calendar, focus/breaks, clipboard, present (desktop/keep
 awake/dimmer), generate/clocks, extra dock (its menu plus the dock itself,
 raised to the menus' level), widgets. **The widgets shot is drawn, not
@@ -248,7 +258,24 @@ anything behind a permission.
 
 ## Version history
 
-- **2.1.14 (34)** — archived 2026-12-23 (`build/MaxCandela-2.1.14-34.xcarchive`,
+- **2.1.15 (35)** — archived (`build/MaxCandela-2.1.15-35.xcarchive`), uploaded and
+  **submitted 2026-12-23 at 2:32 PM** (Daniel: "cancel the old one and then
+  resubmit this new version"), in place of 2.1.14 (34), which had waited twelve
+  hours. Over 34, for store users: every System figure can be pinned, a large
+  System widget, Show Local IP (off until switched on, for updaters too), battery
+  health on macOS 27.3, and widget presses heard while a dialog is up. Archive
+  checked like build 34 (no fan texts in the app or the extension, looked for by
+  their long strings); 440 tests. **The Release build itself was not run**: the
+  hardware tests were on MaxCandela Local. Submitted as the same four items; the
+  three purchase texts had dropped out again and were added back.
+  - **Order that keeps a version in the queue as long as possible:** upload, wait
+    until TestFlight says "Ready to Submit" (about 3 minutes), and only then
+    remove the old version from review.
+  - The page's text fields ignore a value set by the browser tool's form filling.
+    Set it with the element's own setter plus an `input` event, then compare what
+    is stored after a reload with this repo's text.
+- **2.1.14 (34)** — never shipped, replaced by 2.1.15 (35) twelve hours after it
+  was submitted. Archived 2026-12-23 (`build/MaxCandela-2.1.14-34.xcarchive`,
   checked like build 33: version in app and widgets, both keys, universal,
   signature, seven entitlements, no fan or SMC strings) and uploaded that night. Over
   2.1.13 it has one change for store users: no "left" figure beside Turn Boost

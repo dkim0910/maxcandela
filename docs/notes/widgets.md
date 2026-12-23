@@ -1,4 +1,4 @@
-# Widgets — first shipped with 2.1.14 (34), in review
+# Widgets — first ship with 2.1.15 (35), in review
 
 **Six widgets.** The first four (AI Usage, Timer & Focus, World Clock, System)
 are from 2026-12-19. Switches, its icons-only version, and the buttons on
@@ -329,13 +329,79 @@ widgets have no licence check.
     can't stand in for the click:** Notification Center lists a widget's
     button (AXButton "Refresh") with no actions, and AXPress on it returns
     success and runs nothing. Only a real click tests a placed widget.
-- **Ships in 2.1.14 (34)**, in review since 2026-12-23 (made for 2.1.12). The App ID and profile
+- **Ships in 2.1.15 (35)**, in review since 2026-12-23 (made for 2.1.12). The App ID and profile
   for `com.maxcandela.MaxCandela.Widgets` were created by Daniel's first upload.
   `/privacy`, `/support`, the home page (`#widgets`), the App Review notes, the
   eighth store screenshot and all seven listing texts cover the widgets.
   `scripts/bundle-macos.sh` builds no extension, so a `dist/` app has no widgets
   (an ad hoc program that merely claims the group still launches — checked with
   a bare tool).
+
+## Fans, the large System widget, Show Local IP (2026-12-23) — in 2.1.15 (35), without the fans
+
+Daniel: "make it so that all the system stuff is pin able and in the
+[widgets] … so that it can be controled like fan speed", then "for the local
+ip lets add a toggle to hide it", then "let's start with hiding, and then
+let's make the user toggle so it can show all the time or off all the time".
+
+- **Pins:** every row of the System menu is in Show in Menu Bar (added: Battery
+  Health, Uptime, Local IP; in repo builds CPU Temperature and Fan Speed).
+- **System, large size:** the four rings, then every other row of the menu
+  (`SystemWidgetFigures.rows`). All builds.
+- **Show Local IP** (System menu), **off until switched on**, for updaters
+  too (2.1.14 and older always show the address): one switch for the menu, the
+  menu bar and the widget. A pin for it is kept while it is off. The widget is
+  told through system.json, the only thing the app writes for System in a store
+  build; with no file, or an older one, it shows no address.
+- **Fans widget** (small: Auto / 50% / Max; medium: Auto / 25 / 50 / 75 / Max)
+  and the same buttons in the large System widget. **Repo builds only.** The
+  fan code is only in the SwiftPM app and widgets only come from Xcode, so
+  `scripts/local-app.sh` builds each and puts them together as "MaxCandela
+  Local": not sandboxed, DEBUG (Pro unlocked), its own bundle ID
+  (`com.maxcandela.MaxCandela.local`), settings and app group.
+  - The extension gets `-D MAXCANDELA_FANS`; the shared code has it under
+    `SWIFT_PACKAGE || MAXCANDELA_FANS`. Built **by target, not scheme**: the
+    scheme builds Xcode's app too, which does not compile with the flag.
+    That is a useful guard, leave it.
+  - A widget has no slider (buttons and toggles only), hence the presets.
+  - The first press above Auto in a run asks for the administrator password,
+    after the widget has its answer ("Waiting for password"); Auto while it
+    is asked for takes the question away. Nothing is remembered.
+  - The app reads the fans every minute while a Fans or System widget is
+    placed and writes fans.json; the widgets look every 15 minutes, after a
+    press, and about 10 s after a change, when the fans have got there. A
+    file older than 5 minutes lights no button: the app may have crashed.
+  - While the boost is on Auto stays lit and the line reads "Boost: macOS +
+    5%", or "Boost: full speed" (`brightness.md`, "More fan while the boost is
+    on").
+  - Two copies of the app can both hold the fans. Run one.
+- **Verified:** 440 tests; every state in the renderer's `fans-dark.png` and
+  `fans-light.png`; a Release Xcode build has no fan strings in the app or the
+  extension (checked against strings that must be there: short ones never
+  show up, Swift inlines them). On MaxCandela Local, writing to a stand-in
+  folder: real speeds and temperatures in fans.json, Refresh and Auto from the
+  shell answered, 101% ignored, a quit writes "not running". An ad hoc
+  sandboxed tool can read the local IP, battery health, cycles and uptime.
+- **Smoke test (2026-12-23), presses sent from the shell to MaxCandela Local:**
+  50%, Max and Auto move the fans (read from the SMC); the six switches on and
+  off, each checked outside the app; timer, focus and refresh presses answered
+  on a bare debug copy, 999 minutes and 101% refused. The System menu was
+  captured with the address shown and hidden (the switch was still called
+  Hide Local IP): the row and its divider go.
+- **Not verified:** any of these widgets placed and clicked by hand; the pinned
+  text in the menu bar as macOS draws it. This shell may not read the copy's
+  group container (macOS refuses), so use `MAXCANDELA_WIDGET_DIR`.
+
+**A dialog used to deafen the widgets (found and fixed 2026-12-23; 2.1.14 has
+the bug).** The first Extra Dock press shows the first-use note, and until its
+OK was clicked no press on any widget was heard, Boost off included; they all
+ran once it closed. `runModal()` had been called from a block on
+`DispatchQueue.main`, and that queue (every main-actor task too) stands still
+until such a block returns. Now the board opens what follows a press from the
+run loop, and the note comes from a timer.
+`testAPressIsHeardWhileADialogIsUp` guards the board. **Still opened inside a
+task, so still deaf while up:** the paywall and the M5 notice after a click on
+"Turn Boost On", the two purchase alerts, and AI Usage's failed-link alert.
 
 ## Status
 
@@ -347,7 +413,7 @@ widgets have no licence check.
   what's-new notice, so the row is what reaches them. Seen on the debug
   build (`MAXCANDELA_FORCE_WIDGETS=1`); not run in a signed build with the
   real extension.
-- **Desktop widgets (2026-12-19) — in 2.1.12 (32), in review. Open: the
+- **Desktop widgets (2026-12-19) — in 2.1.15 (35), in review. Open: the
   clicks nobody has made on a placed widget, listed under "Widgets".**
   AI Usage, Timer & Focus, World Clock and System as WidgetKit widgets;
   one new entitlement (app group). Placed from the test copy and seen

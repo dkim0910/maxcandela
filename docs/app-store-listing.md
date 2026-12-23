@@ -1,16 +1,16 @@
-# App Store listing — 2.1.14 (build 34)
+# App Store listing — 2.1.15 (build 35)
 
 Paste-ready text for App Store Connect. Each field's text is the fenced block
 under its heading, exactly as it should be pasted.
 
-**Status: submitted 2026-12-23 at 2:38 AM, waiting for review.** The record is
-**V2.1.14+34** with build 2.1.14 (34) attached; it took the place of 2.1.12 (32).
-What's New, the version, the build and the eight new screenshots were read back
-in App Store Connect after a reload and match this file. The other fields are the
-ones read back on 2026-12-20. The store still serves 2.1.6 (27 tools, 14 free)
+**Status: submitted 2026-12-23 at 2:32 PM, waiting for review.** The record is
+**V2.1.15+35** with build 2.1.15 (35) attached; it took the place of 2.1.14 (34).
+The promotional text, description, What's New, review notes, version, build and
+all nine screenshots were read back in App Store Connect after a reload, and the
+four texts match this file character for character. The store still serves 2.1.6 (27 tools, 14 free)
 until Apple approves it.
 
-- **Version field:** `V<version>+<build>` ("V2.1.14+34"). That is Daniel's
+- **Version field:** `V<version>+<build>` ("V2.1.15+35"). That is Daniel's
   naming; the store shows it word for word.
 - **Never attach 2.1.9 (30).** It is the 2.1.10 code uploaded under the wrong
   version. Builds 27 to 31 are unused too; how each was replaced is under
@@ -122,56 +122,62 @@ Privacy Policy: https://maxcandela.com/privacy/
 
 ## What's New in This Version (4000 max)
 
-The 2.1.14 part first, then the 2.1.12 notes with more of the fixes since 2.1.6
-spelled out (Daniel, 2026-12-23: "add more"). The fan slider is not
-in here on purpose: the store build doesn't have it.
+The 2.1.15 part first, then everything since 2.1.6, the version customers have
+(Daniel, 2026-12-23: "add more", then "don't delete the old one, just add it on
+top of it … make it clean"). The macOS 27 fix of 2.1.14 is under ALSO, since
+2.1.14 never shipped. The fan slider is not in here on purpose: the store build
+doesn't have it.
 
 ```
-VERSION 2.1.14
-Fixed on macOS 27: the menu could show a wrong figure, such as “0.20× left”, beside Turn Boost On while the boost was off.
+NEW IN VERSION 2.1.15: YOUR MAC'S NUMBERS (FREE)
+• Pin any System figure next to the menu bar icon: CPU, memory, free disk space, battery, battery health, uptime or local IP. Choose them under System > Show in Menu Bar.
+• The System widget has a new large size that lists them all.
+• Your local IP address is now hidden until you turn on System > Show Local IP. That one switch covers the menu, the menu bar and the widget.
+• Battery health shows again on macOS 27.3.
 
-NEW SINCE VERSION 2.1.6
+ALSO NEW SINCE VERSION 2.1.6
 
-NEW: WIDGETS
-Six MaxCandela widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela. Add Desktop Widgets, near the top of the menu, shows the steps.
+WIDGETS (FREE)
+Six widgets for the desktop and Notification Center. Control-click the desktop, choose Edit Widgets, then MaxCandela. Add Desktop Widgets, near the top of the menu, shows the steps.
 
-• Switches — turn the brightness boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off with one click. Also as a small widget with icons only.
-• Timer & Focus — start a timer or a focus session from the widget, pause, skip or stop it, and watch it count down.
-• AI Usage — your Claude plan's limits as rings, and what your other linked accounts have used or have left.
-• System — CPU, memory, free disk space and battery.
-• World Clock — the time in the cities you chose.
+• Switches: turn the brightness boost, Keep Awake, Extra Dim, Hide Desktop Icons, Dim Background Windows and the Extra Dock on and off with one click. Also as a small widget with icons only.
+• Timer & Focus: start, pause, skip or stop a timer or focus session, and watch it count down.
+• AI Usage: your Claude plan's limits as rings, and what your other linked accounts have used or have left.
+• System: CPU, memory, free disk space and battery.
+• World Clock: the time in the cities you chose.
 
-The widgets are free. A switch for a Pro tool needs Pro, as in the menu. Click anywhere else on a widget to open MaxCandela's menu.
+A switch for a Pro tool needs Pro, as in the menu. Click anywhere else on a widget to open MaxCandela's menu.
 
-NEW: AI USAGE (FREE)
-See what you have used, spent or have left at your AI services without opening their dashboards: OpenAI, Anthropic (Claude), the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi. Open AI Usage, choose Link an Account, and paste a key from that service, or sign in with Google for Gemini. Show in Menu Bar puts a figure next to the menu bar icon.
+AI USAGE (FREE)
+See what you have used, spent or have left at OpenAI, Anthropic (Claude), the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi. Choose AI Usage > Link an Account and paste a key from that service, or sign in with Google for Gemini. Show in Menu Bar puts a figure next to the menu bar icon.
 
 Claude Code users can link its folder to see the tokens it used on this Mac in the last hour, five hours and seven days. On a Claude Pro, Max or Ultra plan, Claude Code > Show Plan Limits adds how much of your 5-hour and weekly limits is used and when each resets. Those are Claude's own figures: Turn On adds a small script to Claude Code's status line in your .claude folder, and Turn Off Plan Limits removes it.
 
 Your keys stay in your Mac's Keychain and go only to the service they belong to. Nothing is sent to us.
 
-NEW: EXTRA DOCK (PRO)
+EXTRA DOCK (PRO)
 A second Dock for the apps, folders, files and websites you choose. Put it anywhere on your screen, or let it hide at a screen edge until you point there. Turn it on with Extra Dock > Show Extra Dock.
 
-• Add: drop an app, folder, file or browser link on it, or right-click it and choose Add App, Add Folder or File or Add Website.
+• Add: drop an app, folder, file or browser link on it, or right-click it.
 • Remove or reorder: right-click an icon and choose Remove from Dock, or drag icons along the dock.
-• Move: point at the dock and drag the handle that appears at its end.
+• Move: point at the dock and drag the handle at its end.
 • Hide: right-click it and choose Hide Extra Dock. How to Use the Extra Dock is in the same menu.
 
-NEW: SEARCH TOOLS
-Find any tool or setting by typing its name. Choose Search Tools, the first row under Tools, type a few letters, then press Return to run it. Command-F opens it while the menu is open. To open it from any app, turn on its shortcut, Control-Option-Command-Space, under Options.
+SEARCH TOOLS
+Find any tool or setting by name: choose Search Tools, the first row under Tools, type a few letters and press Return. Command-F opens it while the menu is open. For a shortcut that works in any app, Control-Option-Command-Space, look under Options.
 
 ALSO
+• Fixed on macOS 27: a wrong figure, such as “0.20× left”, beside Turn Boost On while the boost was off.
 • Turning the boost off from a maxcandela:// link or a Shortcut no longer takes several seconds now and then.
-• VoiceOver and other assistive tools can open the menu by pressing the menu bar icon.
-• App Volume shows Google Chrome under its own name instead of one of its helper processes.
-• Sort Lines, Remove Duplicate Lines and Trim Whitespace now work on text with Windows line endings.
-• Calendar shows the weekday for events after tomorrow. It used to call them all Tomorrow.
-• A remembered clipboard history and the files on your File Shelf are kept if Pro ends, and are there again when it returns.
+• VoiceOver and other assistive tools can open the menu.
+• App Volume shows Google Chrome under its own name.
+• Sort Lines, Remove Duplicate Lines and Trim Whitespace work on text with Windows line endings.
+• Calendar shows the weekday for events after tomorrow instead of Tomorrow.
+• A remembered clipboard history and your File Shelf files are kept if Pro ends, and return with it.
 • Bug fixes and behind-the-scenes improvements.
 
 UPDATING FROM VERSION 1?
-MaxCandela is now a menu bar toolbox: 29 Mac tools under the same sun icon, 15 of them free. The brightness boost is still here, and a click on the icon still toggles it for you; double-click or right-click opens the menu. Change that under Options.
+MaxCandela is now a menu bar toolbox: 29 Mac tools under the same sun icon, 15 of them free. A click on the icon still toggles the brightness boost for you; double-click or right-click opens the menu. Change that under Options.
 ```
 
 ## URLs
@@ -197,33 +203,35 @@ Product IDs must not change — the code looks them up by ID.
 | `com.maxcandela.pro.monthly` | MaxCandela Pro Monthly | Every Pro and display tool. Cancel anytime. |
 
 Subscription group display name: **MaxCandela Pro**. These three texts went to
-review with 2.1.12 on 2026-12-20 and again with 2.1.14 on 2026-12-23; the ones they replace described a brightness
+review with 2.1.12 on 2026-12-20 and again with 2.1.14 and 2.1.15 on 2026-12-23; the ones they replace described a brightness
 app ("Unlock full display brightness forever").
 
 ## App Review notes
 
 ```
-MaxCandela is a menu bar toolbox with no window and no Dock icon: click the sun icon in the menu bar to open the menu. (On a Mac that ran version 1, one click toggles the boost; double-click or right-click opens the menu.) The default menu is taller than a MacBook screen, so macOS scrolls it; Options > Menu Layout > Grouped by Category fits it. Quit MaxCandela is always the last row.
+MaxCandela is a menu bar toolbox with no window and no Dock icon: click the sun icon in the menu bar to open the menu. (On a Mac that ran version 1, one click toggles the boost; double-click or right-click opens the menu.) The default menu is taller than a MacBook screen and scrolls; Options > Menu Layout > Grouped by Category fits. Quit MaxCandela is always the last row.
 
 NO SPECIAL HARDWARE NEEDED
 The XDR brightness boost needs a MacBook Pro 14"/16" with a Liquid Retina XDR display or a Pro Display XDR; elsewhere that row says no boost is available. Every other tool works on any Mac (Hide Menu Bar Icons is not shown on macOS 27).
 
-FREE: every tool under Tools, Extra Dim and all widgets. No purchase or permission.
+FREE: every tool under Tools, Extra Dim and all widgets. No purchase needed.
 PRO ("Display" and "Pro Tools"): unlocked by the 14-day trial or either in-app purchase; afterwards "… — Pro" rows open the purchase dialog. Quit and Purchases > Restore Purchases are always available.
 
+SYSTEM (Tools > System): any figure can be pinned to the menu bar; the local IP is hidden until Show Local IP is on.
+
 NEW: WIDGETS AND AN APP GROUP
-Six widgets (Control-click the desktop > Edit Widgets > MaxCandela): Switches, Switches (Icons Only), Timer & Focus, AI Usage, System, World Clock.
-• New entitlement: application-groups (YU66583SCF.com.maxcandela.MaxCandela), on the app and its widget extension only. The app saves what the widgets show (countdowns, cities, switch states, AI Usage figures) as small files in that container; the extension reads them.
-• Widget buttons are App Intents. The extension posts a distributed notification to the app, which acts under the menu's rules: a Pro switch needs the trial or a purchase, off is never restricted. If the app is not running, the extension opens it with NSWorkspace, not activated: it appears in the menu bar only, with no window.
+Six widgets (Control-click the desktop > Edit Widgets > MaxCandela): Switches, Switches (Icons Only), Timer & Focus, AI Usage, System (now also large), World Clock.
+• New entitlement: application-groups (YU66583SCF.com.maxcandela.MaxCandela), on the app and its widget extension only. The app saves what the widgets show as small files in that container; the extension reads them.
+• Widget buttons are App Intents. The extension posts a distributed notification to the app, which acts under the menu's rules: a Pro switch needs the trial or a purchase, off is never restricted. If the app is not running, the extension opens it with NSWorkspace, not activated, with no window.
 
 NEW: AI USAGE (free: Tools > AI Usage)
-Usage, spend or balance from the user's own accounts at OpenAI, Anthropic, Google (Gemini API), Ollama, OpenRouter, DeepSeek and Kimi, via documented APIs. The user's key is kept in the Keychain and sent only to that service. No demo account: to test, link a provider with any text as the key; it is rejected and nothing is saved. Gemini uses Google sign-in (ASWebAuthenticationSession, read-only Cloud Monitoring); Google's verification is pending, so Google shows an "unverified app" notice.
+Usage, spend or balance from the user's own accounts at OpenAI, Anthropic, Google (Gemini API), Ollama, OpenRouter, DeepSeek and Kimi, via documented APIs. The user's key is kept in the Keychain and sent only to that service. No demo account: to test, link a provider with any text as the key; it is rejected and nothing is saved. Gemini uses Google sign-in (ASWebAuthenticationSession, read-only Cloud Monitoring); verification is pending, so Google shows an "unverified app" notice.
 
 CLAUDE PLAN LIMITS (AI Usage > Claude Code)
-For users of Anthropic's Claude Code. The user links its folder (~/.claude) in an open panel; a folder without Claude Code's logs is not linked. Show Plan Limits… explains it. Only if the user clicks Turn On does the app write in that folder: a shell script (maxcandela-limits.sh), a statusLine entry in Claude Code's settings.json (an existing one is never replaced; the rest of the file is untouched) and maxcandela-limits.json. Claude Code, not MaxCandela, runs the script as its documented status line; it saves the plan's limit figures to that file and sends nothing. Turn Off Plan Limits… removes all three. If the write fails, a dialog offers the same steps as a Terminal command to copy; the app runs nothing itself.
+For users of Anthropic's Claude Code. The user links its folder (~/.claude) in an open panel; a folder without Claude Code's logs is not linked. Show Plan Limits… explains it. Only if the user clicks Turn On does the app write in that folder: a shell script (maxcandela-limits.sh), a statusLine entry in Claude Code's settings.json (an existing one is never replaced; the rest of the file is untouched) and maxcandela-limits.json. Claude Code, not MaxCandela, runs the script as its documented status line; it saves the plan's limit figures to that file and sends nothing. Turn Off Plan Limits… removes all three. If the write fails, a dialog offers the steps as a Terminal command to copy; the app runs nothing itself.
 
 PERMISSIONS AND ENTITLEMENTS
-Asked for on first use, never at launch. Nothing they give access to is transmitted. No Accessibility API, no private APIs.
+Asked for on first use, never at launch. Nothing they reach is transmitted. No Accessibility API, no private APIs.
 • Screen Recording: Screenshot, Copy Text from Screen, Scan QR Code from Screen. Only what the user picks is captured; text and codes are read on-device.
 • Calendar: Next Meeting. Bluetooth: connects paired devices, reads their battery level.
 • System Audio Recording (device.audio-input): App Volume. A Core Audio process tap replays an app's sound at the chosen level, never recorded. The microphone is never opened.
@@ -231,15 +239,18 @@ Asked for on first use, never at launch. Nothing they give access to is transmit
 
 OTHER
 • Extra Dock (new; Pro Tools > Extra Dock) opens apps via NSWorkspace and websites in the browser; auto-hide reads only the pointer position.
-• No data collected beyond the anonymous analytics in the privacy label.
+• No data collected beyond the privacy label's anonymous analytics.
 ```
 
 ## Screenshots
 
-Eight, in `assets/screenshots/store/`, re-made 2026-12-23 on macOS 27 and uploaded
-that night. Upload in this order: 1-toolbox, 2-calendar, 3-focus, 4-clipboard, 5-present,
-6-generate-and-clocks, 7-extra-dock, 8-widgets. Up to ten are allowed, and only
-the first three appear in search results.
+Nine, in `assets/screenshots/store/`. The first eight were re-made 2026-12-23 on
+macOS 27 and uploaded that night, 9-system that afternoon. Upload in this order: 1-toolbox, 2-calendar,
+3-focus, 4-clipboard, 5-present, 6-generate-and-clocks, 7-extra-dock, 8-widgets,
+9-system. Up to ten are allowed, and only the first three appear in search results.
+
+- **9-system needs 2.1.15 or later**: it shows the full list of pins, Show Local IP
+  and the large System widget. Guideline 2.3 wants the pictures to match the binary.
 
 - `scripts/make-app-screenshots.sh` makes them from the real menus.
 - No price words in a caption, and "free" counts as one (Guideline 2.3.7

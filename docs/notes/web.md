@@ -196,6 +196,11 @@ in the header comment of `app/globals.css`; the short version:
   pricing is two cards, Free and Pro, with Monthly folded into Pro. Home
   page 8,528 → 6,193 px tall at 1728 px wide.
 - Buttons no longer lift on hover and the primary is flat amber.
+- **`#system`, between the tools and the widgets (2026-12-23, merged that day, before
+  the approval, on Daniel's word):**
+  the System menu and the large System widget, in the widgets section's layout.
+  It describes 2.1.15 (all figures can be pinned, Show Local IP, the large
+  widget). Never the fans: no App Store build has them.
 - **Pricing and the FAQ are centred** (Daniel, 2026-12-14: "the price and
   below is all to the left"): their 680–800 px columns hung off the left of
   the 1,120 px page. Headings and the fine print centre; text inside the
