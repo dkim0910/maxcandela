@@ -137,6 +137,7 @@ final class ScreenshotEditor: NSObject, NSWindowDelegate {
         for color in AnnotationColor.allCases {
             colorPicker.addItem(withTitle: color.title)
             colorPicker.lastItem?.image = Self.swatch(color)
+            colorPicker.lastItem?.showingImage()
         }
         colorPicker.target = self
         colorPicker.action = #selector(colorChanged)

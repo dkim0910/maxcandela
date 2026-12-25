@@ -11,6 +11,18 @@ extension NSMenuItem {
         let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
         image?.isTemplate = true
         self.image = image
+        return showingImage()
+    }
+
+    /// Keeps the row's image on macOS 27, which hides menu images in an app
+    /// built with its SDK (the App Store build; not `swift build`, which links
+    /// against 14) unless the row asks. For every row that has one: without it
+    /// the colour swatches and the Extra Dock's app icons go too.
+    @discardableResult
+    func showingImage() -> NSMenuItem {
+        #if compiler(>=6.4) // Xcode 27, the first that knows the property
+        if #available(macOS 27.0, *) { preferredImageVisibility = .visible }
+        #endif
         return self
     }
 }

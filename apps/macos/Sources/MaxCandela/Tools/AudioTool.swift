@@ -118,13 +118,13 @@ final class AudioTool: MenuTool {
         menuItem.symbol("speaker.wave.2")
     }
 
-    func menuWillOpen() { rebuild() }
+    func menuWillOpen() {
+        rebuild(output: AudioDevices.defaultDevice(input: false), input: AudioDevices.defaultDevice(input: true))
+    }
 
-    private func rebuild() {
+    private func rebuild(output: AudioDeviceID?, input: AudioDeviceID?) {
         submenu.removeAllItems()
         let devices = AudioDevices.all()
-        let output = AudioDevices.defaultDevice(input: false)
-        let input = AudioDevices.defaultDevice(input: true)
 
         submenu.addItem(.sectionHeader(title: "Output"))
         for device in devices where device.hasOutput {
@@ -137,10 +137,10 @@ final class AudioTool: MenuTool {
         }
         if let input, let muted = AudioDevices.isInputMuted(input) {
             submenu.addItem(.separator())
-            let mute = NSMenuItem(title: "Mute Microphone", action: #selector(toggleMute), keyEquivalent: "")
+            let mute = NSMenuItem(title: "Mute Microphone", action: #selector(toggleMute(_:)), keyEquivalent: "")
             mute.target = self
             mute.state = muted ? .on : .off
-            submenu.addItem(mute.symbol(muted ? "mic.slash" : "mic"))
+            submenu.addItem(mute.symbol(muted ? "mic.slash" : "mic").stayingOpen())
         }
     }
 
@@ -150,17 +150,24 @@ final class AudioTool: MenuTool {
         item.tag = Int(device.id)
         item.representedObject = input
         item.state = selected ? .on : .off
-        return item
+        return item.stayingOpen()
     }
 
     @objc private func select(_ sender: NSMenuItem) {
         guard let input = sender.representedObject as? Bool else { return }
-        if !AudioDevices.setDefault(AudioDeviceID(sender.tag), input: input) { NSSound.beep() }
+        let device = AudioDeviceID(sender.tag)
+        guard AudioDevices.setDefault(device, input: input) else { return NSSound.beep() }
+        // The one just chosen, not read back: Core Audio may still name the
+        // old one for a moment.
+        rebuild(output: input ? AudioDevices.defaultDevice(input: false) : device,
+                input: input ? device : AudioDevices.defaultDevice(input: true))
     }
 
-    @objc private func toggleMute() {
+    @objc private func toggleMute(_ sender: NSMenuItem) {
         guard let input = AudioDevices.defaultDevice(input: true),
               let muted = AudioDevices.isInputMuted(input) else { return }
-        if !AudioDevices.setInputMuted(!muted, on: input) { NSSound.beep() }
+        guard AudioDevices.setInputMuted(!muted, on: input) else { return NSSound.beep() }
+        sender.state = muted ? .off : .on
+        sender.symbol(muted ? "mic" : "mic.slash")
     }
 }

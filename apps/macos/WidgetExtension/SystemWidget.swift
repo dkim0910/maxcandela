@@ -13,7 +13,7 @@ import WidgetKit
 /// it measures the CPU over one second first (RefreshSystemIntent). All of
 /// that happens here; the app need not be running.
 ///
-/// The large size has every row of the System menu. In the extension built
+/// The large size has every row of the System menu but Swap Used. In the extension built
 /// by scripts/local-app.sh that includes the CPU temperature and the fans,
 /// with the buttons that set them (FansWidget.swift).
 struct SystemWidget: Widget {
@@ -255,7 +255,7 @@ struct SystemWidgetView: View {
         }
     }
 
-    /// The rings, then every other figure of the System menu.
+    /// The rings, then the other figures of the System menu (not Swap Used).
     private var large: some View {
         let rows = figures.rows(at: entry.date)
         return VStack(alignment: .leading, spacing: 0) {

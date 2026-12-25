@@ -151,7 +151,8 @@ enum ReviewPrompt {
             // store listing to rate.
             NSLog("MaxCandela: would ask for an App Store rating now (skipped in DEBUG)")
             #else
-            SKStoreReviewController.requestReview()
+            // Not under a menu that is still open.
+            StayOpenMenu.whenClosed { SKStoreReviewController.requestReview() }
             #endif
         }
     }

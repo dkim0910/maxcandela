@@ -89,12 +89,12 @@ final class FileShelfTool: MenuTool, FileShelfPanelDelegate {
         clearItem.target = self
         clearItem.action = #selector(clearFromMenu)
         clearItem.toolTip = "Takes everything off the shelf. Your files stay where they are."
-        submenu.addItem(clearItem)
+        submenu.addItem(clearItem.stayingOpen())
         submenu.addItem(.separator())
         shortcutItem.title = "Shortcut \(Self.panelShortcut.display) Shows the Shelf"
         shortcutItem.target = self
         shortcutItem.action = #selector(toggleShortcut)
-        submenu.addItem(shortcutItem.symbol("keyboard"))
+        submenu.addItem(shortcutItem.symbol("keyboard").stayingOpen())
         menuItem.submenu = submenu
         menuItem.symbol("tray.full")
 

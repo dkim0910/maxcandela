@@ -104,7 +104,7 @@ final class AppVolumeTool: NSObject, MenuTool, NSMenuDelegate {
         let reset = NSMenuItem(title: "Reset All", action: #selector(resetAll), keyEquivalent: "")
         reset.target = self
         reset.isEnabled = engine.hasAdjustments
-        submenu.addItem(reset.symbol("arrow.counterclockwise"))
+        submenu.addItem(reset.symbol("arrow.counterclockwise").stayingOpen())
 
         if engine.looksUnauthorised {
             submenu.addItem(.separator())
@@ -131,6 +131,7 @@ final class AppVolumeTool: NSObject, MenuTool, NSMenuDelegate {
     @objc private func resetAll() {
         guard #available(macOS 14.2, *) else { return }
         (engineStorage as? AppVolumeEngine)?.resetAll()
+        rebuild() // the sliders of the open menu
     }
 
     @objc private func openPrivacySettings() {

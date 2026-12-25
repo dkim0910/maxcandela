@@ -309,6 +309,32 @@ enum WorldClockMath {
     }
 }
 
+// MARK: - Currency
+
+/// Everything as text, written the way the Currency tool's menu writes it.
+struct CurrencyWidgetData: Codable, Equatable {
+    struct Row: Codable, Equatable {
+        var code: String
+        var name: String
+        var figure: String
+    }
+
+    var amount: String
+    var from: String
+    var rows: [Row]
+    /// The day the rates are for, "Dec 24"; nil when there are none yet.
+    var day: String?
+
+    static let empty = CurrencyWidgetData(amount: "1", from: "USD", rows: [], day: nil)
+
+    /// For the widget gallery: the ECB's rates of December 24, 2026.
+    static let sample = CurrencyWidgetData(amount: "1", from: "USD", rows: [
+        Row(code: "EUR", name: "Euro", figure: "0.935"),
+        Row(code: "JPY", name: "Japanese Yen", figure: "161.95"),
+        Row(code: "GBP", name: "British Pound", figure: "0.7828"),
+    ], day: "Dec 24")
+}
+
 // MARK: - AI Usage
 
 struct AIUsageWidgetData: Codable, Equatable {

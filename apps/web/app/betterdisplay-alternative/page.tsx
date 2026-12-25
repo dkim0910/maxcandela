@@ -44,7 +44,7 @@ export const metadata: Metadata = pageMetadata({
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app and the home page (29
- * tools, 15 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
+ * tools, 16 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
  *
  * Deliberately left out: anything their pages do not say (whether BetterDisplay
  * manages heat itself, whether its methods work on M5 Pro / M5 Max), and the
@@ -62,7 +62,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'What else it does',
-    ours: '28 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
+    ours: '29 other menu-bar tools: screenshots, a clipboard manager, a focus timer, per-app volume and more',
     theirs: 'Display management: HiDPI scaling, virtual screens, DDC control of external monitors',
   },
   {
@@ -82,7 +82,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Free after the trial',
-    ours: '15 tools, Extra Dim included, with no time limit',
+    ours: '16 tools, Extra Dim included, with no time limit',
     theirs: 'Many features, for non-business use; not the brightness boost',
   },
   {
@@ -121,7 +121,7 @@ export default function BetterDisplayAlternativePage() {
         <strong>$14.99 once instead of $21.99</strong>. It lights up the same
         reserve the XDR display keeps for HDR, with one switch and nothing to
         set up, and it watches the panel’s heat for you. It is on the Mac App
-        Store, free for 14 days, and comes with 28 other menu-bar tools, 15
+        Store, free for 14 days, and comes with 29 other menu-bar tools, 16
         of them free with no time limit.
       </p>
       <div className="cta-row">

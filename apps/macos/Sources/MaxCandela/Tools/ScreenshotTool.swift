@@ -57,7 +57,7 @@ final class ScreenshotTool: MenuTool {
         shortcutItem.title = "Use \(Self.regionShortcut.display) for Capture Region"
         shortcutItem.target = self
         shortcutItem.action = #selector(toggleShortcut)
-        submenu.addItem(shortcutItem.symbol("keyboard"))
+        submenu.addItem(shortcutItem.symbol("keyboard").stayingOpen())
         menuItem.submenu = submenu
         menuItem.symbol("camera.viewfinder")
 

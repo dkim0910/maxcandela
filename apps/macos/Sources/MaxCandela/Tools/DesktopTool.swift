@@ -116,7 +116,7 @@ final class DesktopTool: MenuTool {
         let submenu = NSMenu()
         curtainItem.target = self
         curtainItem.action = #selector(toggleCurtain)
-        submenu.addItem(curtainItem.symbol("eye.slash"))
+        submenu.addItem(curtainItem.symbol("eye.slash").stayingOpen())
 
         let styleItem = NSMenuItem(title: "Cover With", action: nil, keyEquivalent: "")
         styleItem.submenu = styleMenu
@@ -124,7 +124,7 @@ final class DesktopTool: MenuTool {
             let item = NSMenuItem(title: option.title, action: #selector(chooseStyle(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = option.rawValue
-            styleMenu.addItem(item)
+            styleMenu.addItem(item.stayingOpen())
         }
         submenu.addItem(styleItem.symbol("paintpalette"))
         wallpaperNote.isEnabled = false
@@ -133,7 +133,7 @@ final class DesktopTool: MenuTool {
         submenu.addItem(.separator())
         notchItem.target = self
         notchItem.action = #selector(toggleNotch)
-        submenu.addItem(notchItem.symbol("rectangle.topthird.inset.filled"))
+        submenu.addItem(notchItem.symbol("rectangle.topthird.inset.filled").stayingOpen())
         notchNote.isEnabled = false
         submenu.addItem(notchNote.symbol("info.circle"))
         menuItem.submenu = submenu

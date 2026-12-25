@@ -74,7 +74,7 @@ final class ShortcutsTool: MenuTool {
             for name in current {
                 let item = NSMenuItem(title: name, action: #selector(remove(_:)), keyEquivalent: "")
                 item.target = self
-                removeMenu.addItem(item)
+                removeMenu.addItem(item.stayingOpen())
             }
             removeItem.submenu = removeMenu
             submenu.addItem(removeItem.symbol("minus"))
@@ -106,6 +106,10 @@ final class ShortcutsTool: MenuTool {
 
     @objc private func remove(_ sender: NSMenuItem) {
         names.removeAll { $0 == sender.title }
+        guard !names.isEmpty else { return rebuild() }
+        // Row by row, or the open Remove list would close.
+        sender.menu?.removeItem(sender)
+        submenu.items.first { $0.action == #selector(run(_:)) && $0.title == sender.title }.map(submenu.removeItem)
     }
 
     @objc private func openApp() {

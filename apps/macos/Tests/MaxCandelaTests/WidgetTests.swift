@@ -18,6 +18,7 @@ final class WidgetTests: XCTestCase {
             "com.maxcandela.widget.ai-usage", "com.maxcandela.widget.system",
             "com.maxcandela.widget.world-clock", "com.maxcandela.widget.timer",
             "com.maxcandela.widget.switches", "com.maxcandela.widget.switch-icons",
+            "com.maxcandela.widget.currency",
             "com.maxcandela.widget.fans", // repo builds only, as these tests are
         ])
         // Each widget has a file of its own, but the two Switches widgets,

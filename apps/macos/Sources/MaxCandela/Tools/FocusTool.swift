@@ -207,6 +207,7 @@ final class FocusTool: MenuTool {
         stopItem.target = self
         stopItem.action = #selector(stop)
         stopItem.symbol("stop")
+        [pauseItem, skipItem, stopItem].forEach { $0.stayingOpen() }
         rebuild()
     }
 
@@ -238,7 +239,7 @@ final class FocusTool: MenuTool {
             item.target = self
             item.tag = index
             item.toolTip = "\(preset.workMinutes) minutes of focus, then a \(preset.breakMinutes)-minute break. Every \(FocusPreset.sessionsPerLongBreak)th break is \(preset.longBreakMinutes) minutes."
-            submenu.addItem(item)
+            submenu.addItem(item.stayingOpen())
         }
         updateItems()
     }

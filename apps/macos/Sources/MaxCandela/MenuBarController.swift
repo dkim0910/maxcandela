@@ -61,7 +61,7 @@ final class MenuBarController {
     private let tools: [MenuTool] = [
         KeepAwakeTool(), TimerTool(), FocusTool(), BreaksTool(),
         ClipboardTool(), ScratchpadTool(), ColorPickerTool(),
-        GeneratorTool(), WorldClockTool(), MonthCalendarTool(), AudioTool(), SystemTool(), AIUsageTool(),
+        GeneratorTool(), CurrencyTool(), WorldClockTool(), MonthCalendarTool(), AudioTool(), SystemTool(), AIUsageTool(),
         DesktopTool(),
         // Pro (`isPro`): listed under their own heading by buildMenu().
         MenuBarHiderTool(), WindowSnapTool(), ScreenshotTool(),
@@ -186,7 +186,8 @@ final class MenuBarController {
         // MAXCANDELA_OPEN_MENU=1 opens the menu by itself shortly after
         // launch, so its layout can be screenshotted without a click.
         if ProcessInfo.processInfo.environment["MAXCANDELA_OPEN_MENU"] == "1" {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.showMenu() }
+            // A timer, not the main queue: see openMenuFromWidget().
+            Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in self?.showMenu() }
         }
         runScreenshotModeIfAsked()
         #endif
@@ -312,7 +313,7 @@ final class MenuBarController {
         menu.addItem(.sectionHeader(title: "Display"))
         boostItem.target = self
         boostItem.action = #selector(toggleBoostFromMenu)
-        menu.addItem(boostItem.symbol("sun.max"))
+        menu.addItem(boostItem.symbol("sun.max").stayingOpen())
 
         headroomItem.isEnabled = false
         menu.addItem(headroomItem.symbol("info.circle"))
@@ -423,32 +424,33 @@ final class MenuBarController {
         let optionsMenu = NSMenu()
         clickItem.target = self
         clickItem.action = #selector(toggleClickBehaviour)
-        optionsMenu.addItem(clickItem.symbol("cursorarrow.click"))
+        optionsMenu.addItem(clickItem.symbol("cursorarrow.click").stayingOpen())
         batteryItem.target = self
         batteryItem.action = #selector(togglePauseOnBattery)
-        optionsMenu.addItem(batteryItem.symbol("battery.50"))
+        optionsMenu.addItem(batteryItem.symbol("battery.50").stayingOpen())
         hotKeyItem.target = self
         hotKeyItem.action = #selector(toggleHotKey)
-        optionsMenu.addItem(hotKeyItem.symbol("keyboard"))
+        optionsMenu.addItem(hotKeyItem.symbol("keyboard").stayingOpen())
         let changeShortcutItem = NSMenuItem(title: "Change Shortcut…", action: #selector(changeShortcut), keyEquivalent: "")
         changeShortcutItem.target = self
         optionsMenu.addItem(changeShortcutItem.symbol("command"))
         searchShortcutItem.target = self
         searchShortcutItem.action = #selector(toggleSearchShortcut)
         searchShortcutItem.toolTip = "Opens Search Tools from any app. Off by default so it never takes over the same keys in another app."
-        optionsMenu.addItem(searchShortcutItem.symbol("magnifyingglass"))
+        optionsMenu.addItem(searchShortcutItem.symbol("magnifyingglass").stayingOpen())
         let appsItem = NSMenuItem(title: "Boost Only In", action: nil, keyEquivalent: "")
         appsItem.submenu = appsMenu
         optionsMenu.addItem(appsItem.symbol("macwindow"))
         loginItem.target = self
         loginItem.action = #selector(toggleLaunchAtLogin)
-        optionsMenu.addItem(loginItem.symbol("power"))
+        optionsMenu.addItem(loginItem.symbol("power").stayingOpen())
         // Menu Layout: grouped (fits every screen) or every tool in one list.
         let layoutMenu = NSMenu()
         layoutItems = MenuLayout.allCases.map { layout in
             let item = NSMenuItem(title: layout.title, action: #selector(chooseMenuLayout(_:)), keyEquivalent: "")
             item.target = self
             item.toolTip = layout.toolTip
+            // Closes the menu: it is laid out again around the pointer.
             layoutMenu.addItem(item)
             return (layout, item)
         }
@@ -495,6 +497,7 @@ final class MenuBarController {
                                 action: #selector(showPaywallFromMenu), keyEquivalent: "")
         locked.target = self
         locked.image = tool.menuItem.image
+        locked.showingImage()
         locked.isHidden = true
         lockedItems.append((tool, locked))
         return locked
@@ -733,7 +736,7 @@ final class MenuBarController {
                 let item = NSMenuItem(title: "", action: #selector(toggleDisplayBoost(_:)), keyEquivalent: "")
                 item.target = self
                 item.indentationLevel = 1
-                menu.insertItem(item, at: anchor + 1 + offset)
+                menu.insertItem(item.stayingOpen(), at: anchor + 1 + offset)
                 perDisplayItems.append(item)
             }
         }
@@ -1187,9 +1190,11 @@ final class MenuBarController {
     /// A click on one of our widgets (`maxcandela://widget/…`): open the
     /// menu, which is where every tool a widget shows lives. Next run-loop
     /// turn, so the link's own delivery has finished before the menu's
-    /// tracking loop takes the main thread.
+    /// tracking loop takes the main thread. Not `DispatchQueue.main`: a menu
+    /// opened from a block on it holds that queue up until it closes, and
+    /// "Turn Boost On" waits there for the licence check.
     func openMenuFromWidget() {
-        DispatchQueue.main.async { [weak self] in self?.showMenu() }
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in self?.showMenu() }
     }
 
     // MARK: - Search Tools
@@ -1291,6 +1296,7 @@ final class MenuBarController {
     @objc private func showPaywallFromMenu() { showPaywallAlert() }
 
     private func showPaywallAlert() {
+        if StayOpenMenu.closeFirst(then: { [weak self] in self?.showPaywallAlert() }) { return }
         Analytics.track("paywall_shown")
         ReviewPrompt.paywallWasShown()
         let alert = NSAlert()
@@ -1357,6 +1363,7 @@ final class MenuBarController {
     }
 
     private func showNoHeadroomAlert() {
+        if StayOpenMenu.closeFirst(then: { [weak self] in self?.showNoHeadroomAlert() }) { return }
         let alert = NSAlert()
         alert.icon = Self.brandIcon
         alert.messageText = SupportMessages.noHeadroomTitle
@@ -1371,6 +1378,7 @@ final class MenuBarController {
     /// can judge the screen against what the text says, and never blocks it.
     private func showM5NoticeIfNeeded() {
         guard KnownIssues.gammaLiftReportedBroken, !Preferences.shared.m5NoticeSeen else { return }
+        if StayOpenMenu.closeFirst(then: { [weak self] in self?.showM5NoticeIfNeeded() }) { return }
         Preferences.shared.m5NoticeSeen = true
         let alert = NSAlert()
         alert.icon = Self.brandIcon
@@ -1456,43 +1464,60 @@ final class MenuBarController {
     }
 
     private func rebuildScheduleMenu() {
-        let schedule = brightness.warmthSchedule
         scheduleMenu.removeAllItems()
 
         let always = NSMenuItem(title: "Always On", action: #selector(setScheduleMode(_:)), keyEquivalent: "")
         always.target = self
         always.tag = 0
-        always.state = schedule.enabled ? .off : .on
-        scheduleMenu.addItem(always)
+        scheduleMenu.addItem(always.stayingOpen())
 
-        let night = NSMenuItem(
-            title: "Only at Night (\(Self.hourTitle(schedule.startHour)) – \(Self.hourTitle(schedule.endHour)))",
-            action: #selector(setScheduleMode(_:)), keyEquivalent: "")
+        let night = NSMenuItem(title: "", action: #selector(setScheduleMode(_:)), keyEquivalent: "")
         night.target = self
         night.tag = 1
-        night.state = schedule.enabled ? .on : .off
-        scheduleMenu.addItem(night)
+        scheduleMenu.addItem(night.stayingOpen())
 
         scheduleMenu.addItem(.separator())
         // Evening hours to start, morning hours to end: every combination is
         // a real night, so there is no invalid window to guard against.
         scheduleMenu.addItem(hourSubmenu(title: "Starts", hours: Array(16...23),
-                                         selected: schedule.startHour,
                                          action: #selector(setScheduleStart(_:))))
         scheduleMenu.addItem(hourSubmenu(title: "Ends", hours: Array(4...10),
-                                         selected: schedule.endHour,
                                          action: #selector(setScheduleEnd(_:))))
+        updateScheduleMenu()
     }
 
-    private func hourSubmenu(title: String, hours: [Int], selected: Int, action: Selector) -> NSMenuItem {
+    private static func nightTitle(from start: Int, to end: Int) -> String {
+        "Only at Night (\(hourTitle(start)) – \(hourTitle(end)))"
+    }
+
+    /// The ticks and the hours, in the rows that are there: the menu stays
+    /// open while they are chosen.
+    private func updateScheduleMenu() {
+        let schedule = brightness.warmthSchedule
+        func update(_ menu: NSMenu) {
+            for item in menu.items {
+                if let submenu = item.submenu { update(submenu) }
+                switch item.action {
+                case #selector(setScheduleMode(_:)):
+                    item.state = schedule.enabled == (item.tag == 1) ? .on : .off
+                    if item.tag == 1 { item.title = Self.nightTitle(from: schedule.startHour, to: schedule.endHour) }
+                case #selector(setScheduleStart(_:)): item.state = item.tag == schedule.startHour ? .on : .off
+                case #selector(setScheduleEnd(_:)): item.state = item.tag == schedule.endHour ? .on : .off
+                default: break
+                }
+            }
+        }
+        update(scheduleMenu)
+    }
+
+    private func hourSubmenu(title: String, hours: [Int], action: Selector) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         let submenu = NSMenu()
         for hour in hours {
             let row = NSMenuItem(title: Self.hourTitle(hour), action: action, keyEquivalent: "")
             row.target = self
             row.tag = hour
-            row.state = hour == selected ? .on : .off
-            submenu.addItem(row)
+            submenu.addItem(row.stayingOpen())
         }
         item.submenu = submenu
         return item
@@ -1500,6 +1525,7 @@ final class MenuBarController {
 
     @objc private func setScheduleMode(_ sender: NSMenuItem) {
         brightness.warmthSchedule.enabled = sender.tag == 1
+        updateScheduleMenu()
     }
 
     // Picking an hour is also choosing to use the schedule.
@@ -1508,6 +1534,7 @@ final class MenuBarController {
         schedule.startHour = sender.tag
         schedule.enabled = true
         brightness.warmthSchedule = schedule
+        updateScheduleMenu()
     }
 
     @objc private func setScheduleEnd(_ sender: NSMenuItem) {
@@ -1515,6 +1542,7 @@ final class MenuBarController {
         schedule.endHour = sender.tag
         schedule.enabled = true
         brightness.warmthSchedule = schedule
+        updateScheduleMenu()
     }
 
     // MARK: - Boost only in chosen apps
@@ -1538,7 +1566,7 @@ final class MenuBarController {
             item.representedObject = bundleID
             item.state = .on
             item.toolTip = "Click to remove"
-            appsMenu.addItem(item)
+            appsMenu.addItem(item.stayingOpen())
         }
 
         let ownPID = ProcessInfo.processInfo.processIdentifier
@@ -1560,19 +1588,21 @@ final class MenuBarController {
             item.target = self
             item.representedObject = [app.id, app.name]
             item.indentationLevel = 1
-            appsMenu.addItem(item)
+            appsMenu.addItem(item.stayingOpen())
         }
     }
 
     @objc private func addBoostApp(_ sender: NSMenuItem) {
         guard let pair = sender.representedObject as? [String], pair.count == 2 else { return }
         brightness.boostApps[pair[0]] = pair[1]
+        rebuildAppsMenu()
         refresh()
     }
 
     @objc private func removeBoostApp(_ sender: NSMenuItem) {
         guard let bundleID = sender.representedObject as? String else { return }
         brightness.boostApps[bundleID] = nil
+        rebuildAppsMenu()
         refresh()
     }
 
@@ -1589,6 +1619,7 @@ final class MenuBarController {
     }
 
     private func showOptionFailedAlert(title: String, body: String) {
+        if StayOpenMenu.closeFirst(then: { [weak self] in self?.showOptionFailedAlert(title: title, body: body) }) { return }
         let alert = NSAlert()
         alert.icon = Self.brandIcon
         alert.messageText = title

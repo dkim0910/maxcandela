@@ -244,7 +244,7 @@ final class ClipboardTool: MenuTool {
         toggle.target = self
         toggle.state = historyEnabled ? .on : .off
         toggle.toolTip = "Remembers the last \(ClipboardHistory.freeCapacity) pieces of text you copy (\(ClipboardHistory.proCapacity) with Pro). Kept in memory and cleared when you quit unless you turn on Remember After Quit; passwords copied from password managers are skipped."
-        submenu.addItem(toggle)
+        submenu.addItem(toggle.stayingOpen())
 
         if historyEnabled {
             let pro = ProGate.shared.isAllowed ? "" : " — Pro"
@@ -255,7 +255,7 @@ final class ClipboardTool: MenuTool {
             let rememberItem = NSMenuItem(title: "Remember After Quit\(pro)", action: #selector(toggleRemember), keyEquivalent: "")
             rememberItem.target = self
             rememberItem.state = remember && ProGate.shared.isAllowed ? .on : .off
-            submenu.addItem(rememberItem.symbol("externaldrive"))
+            submenu.addItem(rememberItem.symbol("externaldrive").stayingOpen())
             submenu.addItem(.separator())
 
             if history.entries.isEmpty {
@@ -272,12 +272,12 @@ final class ClipboardTool: MenuTool {
                 item.target = self
                 item.representedObject = entry
                 item.indentationLevel = 1
-                submenu.addItem(item)
+                submenu.addItem(item.stayingOpen())
             }
             if !history.entries.isEmpty {
                 let clear = NSMenuItem(title: "Clear History", action: #selector(clearHistory), keyEquivalent: "")
                 clear.target = self
-                submenu.addItem(clear)
+                submenu.addItem(clear.stayingOpen())
             }
         }
 
@@ -290,7 +290,7 @@ final class ClipboardTool: MenuTool {
             let item = NSMenuItem(title: transform.title, action: #selector(applyTransform(_:)), keyEquivalent: "")
             item.target = self
             item.tag = index
-            submenu.addItem(item)
+            submenu.addItem(item.stayingOpen())
         }
     }
 }

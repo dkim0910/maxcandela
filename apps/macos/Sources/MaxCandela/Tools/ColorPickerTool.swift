@@ -62,7 +62,8 @@ final class ColorPickerTool: MenuTool {
             item.target = self
             item.representedObject = hex
             item.image = Self.swatch(hex)
-            submenu.addItem(item)
+            item.showingImage()
+            submenu.addItem(item.stayingOpen())
         }
     }
 

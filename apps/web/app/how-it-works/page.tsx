@@ -365,10 +365,10 @@ export default function HowItWorksPage() {
             <tr className="ours">
               <th scope="row">MaxCandela (ours)</th>
               <td>$14.99 once or $1.99 a month, Mac App Store</td>
-              <td>14 days of everything; 15 tools stay free afterwards</td>
+              <td>14 days of everything; 16 tools stay free afterwards</td>
               <td>
                 One switch to as bright as macOS allows right now, with its own
-                heat guard, plus 28 other menu-bar tools
+                heat guard, plus 29 other menu-bar tools
               </td>
             </tr>
             <tr>
@@ -405,7 +405,7 @@ export default function HowItWorksPage() {
       <p>
         MaxCandela is our own app, and we think it is{' '}
         <strong>the best value of the four</strong>. $14.99 unlocks the boost
-        and 13 more Pro features, and 15 other tools stay free. Vivid costs
+        and 13 more Pro features, and 16 other tools stay free. Vivid costs
         the same in the Mac App Store for brightness alone, BetterDisplay
         costs $7 more, and BrightIntosh costs less but does only brightness.
       </p>

@@ -78,13 +78,13 @@ final class GeneratorTool: MenuTool {
             let item = NSMenuItem(title: generator.title, action: #selector(generate(_:)), keyEquivalent: "")
             item.target = self
             item.tag = index
-            submenu.addItem(item.symbol(generator.symbol))
+            submenu.addItem(item.symbol(generator.symbol).stayingOpen())
         }
         submenu.addItem(.separator())
         let qrItem = NSMenuItem(title: "QR Code from Clipboard", action: #selector(makeQRCode), keyEquivalent: "")
         qrItem.target = self
         qrItem.toolTip = "Turns the text on the clipboard — a link, a note, anything — into a QR code picture to paste."
-        submenu.addItem(qrItem.symbol("qrcode"))
+        submenu.addItem(qrItem.symbol("qrcode").stayingOpen())
         menuItem.submenu = submenu
         menuItem.symbol("wand.and.stars")
     }

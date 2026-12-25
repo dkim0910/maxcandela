@@ -3,15 +3,15 @@
 The store texts are in `docs/app-store-listing.md`, the review replies in
 `docs/app-review-reply.md`.
 
-## Where each version stands (2026-12-23)
+## Where each version stands (2026-12-26)
 
 Several different things, easy to confuse — check them all before assuming a
 fix is missing. Every upload needs a higher build number.
 
 | Where | Version | Note |
 |---|---|---|
-| This repo | 2.1.15 (35) | set 2026-12-23; archived, checked, uploaded, in review |
-| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.15+35 "Waiting for Review" with build 2.1.15 (35), submitted 2026-12-23 2:32 PM (the same record that was V2.1.14+34 and V2.1.12+32); builds 30 to 34 unused; a wrongly numbered 2.1.9 (30) with the same code, never to be attached; builds 27, 28 and 29 unused | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+| This repo | 2.1.16 (36) | set 2026-12-26; archived, checked, uploaded, in review |
+| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.16+36 "Waiting for Review" with build 2.1.16 (36), submitted 2026-12-26 4:30 AM (the same record that was V2.1.15+35, V2.1.14+34 and V2.1.12+32); builds 27, 28, 29 and 31 to 35 unused; a wrongly numbered 2.1.9 (30), never to be attached | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
 | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-22 |
 | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release, 27 tools (iTunes lookup, 2026-12-22) |
 
@@ -29,7 +29,7 @@ literal from the change>` to prove whether the code is even in there.
 # a new version string once the previous one has shipped, not just a new build).
 # In App Store Connect name the version "V<version>+<build>" ("V2.1.9+29") —
 # Daniel's naming, on purpose; the store shows it verbatim.
-# The version moves WITH the build: 2.1.14 is 34, 2.1.15 is 35, so next is 2.1.16 (36).
+# The version moves WITH the build: 2.1.15 is 35, 2.1.16 is 36, so next is 2.1.17 (37).
 # Never a new build under the old version (2026-12-18: a "2.1.9 (30)" was
 # uploaded by mistake and had to be redone as 2.1.10 (30)).
 xcodegen generate           # only if project.yml changed (the .xcodeproj is gitignored)
@@ -162,7 +162,7 @@ toolbox, calendar, focus/breaks, clipboard, present (desktop/keep
 awake/dimmer), generate/clocks, extra dock (its menu plus the dock itself,
 raised to the menus' level), widgets. **The widgets shot is drawn, not
 captured**: the script runs `scripts/smoke/render-widgets.sh`, whose
-`showcase.png` (the six widgets, from the extension's own view code and
+`showcase.png` (six of the seven widgets, from the extension's own view code and
 its sample figures, nothing behind them) becomes `raw/Widgets.png`; the
 composer takes it as a `drawn` layer, which skips the backdrop check.
 `WIDGET_SHOT_TIME` (ISO 8601) and `TZ` fix the moment and the zone, so the
@@ -257,6 +257,20 @@ anything behind a permission.
   "Track new purchases from server-to-server notifications").
 
 ## Version history
+
+- **2.1.16 (36)** — archived 2026-12-26 (`build/MaxCandela-2.1.16-36.xcarchive`)
+  and uploaded the same day, **submitted at 4:30 AM** (Daniel: "Deploy the new
+  version. Attach it to the release"), in place of 2.1.15 (35), which had waited
+  since December 23. All four texts, the nine screenshots and the build were read
+  back after a reload; the three purchase texts were added again. Over 35: the menu stays open, Swap Used, Currency (30th tool,
+  free) and its widget, and the menu's icons on macOS 27, which hides them in an
+  app built with its SDK (`testing.md`). Archive checked: version in app and
+  widgets, both keys, universal, signature, the same seven entitlements, no
+  `SMCSensors` or `FanControl` (both are found in MaxCandela Local). **Search a
+  binary for type names or long texts**: Swift keeps texts of up to 15 bytes out
+  of reach of `grep`, so "Swap Used" and "AppleSMC" read 0 either way. 463 tests.
+  The Release build itself was not run; a sandboxed Debug copy was. Eight of the
+  nine screenshots changed (all but 7), all nine must be in the new record.
 
 - **2.1.15 (35)** — archived (`build/MaxCandela-2.1.15-35.xcarchive`), uploaded and
   **submitted 2026-12-23 at 2:32 PM** (Daniel: "cancel the old one and then

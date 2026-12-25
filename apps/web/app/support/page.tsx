@@ -231,7 +231,8 @@ export default function SupportPage() {
       <h3>How do I add the widgets?</h3>
       <p>
         MaxCandela has widgets for the desktop and Notification Center:
-        Switches, Timer &amp; Focus, AI Usage, System and World Clock. To add one to the desktop, Control-click the wallpaper and
+        Switches, Timer &amp; Focus, AI Usage, System, World Clock and
+        Currency. To add one to the desktop, Control-click the wallpaper and
         choose <em>Edit Widgets</em>. Find MaxCandela in the list at the
         left, then click a widget, or drag it to where you want it, and click{' '}
         <em>Done</em>. For Notification Center, click the date and time in

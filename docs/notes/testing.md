@@ -96,6 +96,45 @@ step was run locally before it was committed, and the workflow has since passed
 on GitHub (first runs 2026-12-14, on `dev` and `main`). The repo is public, so
 macOS minutes are free.
 
+## The menu that stays open (2026-12-26, macOS 27.3.1)
+
+463 unit tests pass (with Currency's). The debug binary was driven with mouse and key events
+posted inside its own process, **not with a real mouse**.
+
+**Stayed open and updated on screen:** System (Swap Used and Uptime copy, three
+pins, Show Local IP) · Timer start and cancel · Focus start, skip, stop · World
+Clock cities · Calendar week numbers · Clipboard UPPERCASE and Keep History ·
+Generate UUID · Warmth Schedule hours · Boost Only In · Pause Boost on Battery ·
+Extra Dock (Vertical, Hide at the Screen Edge, Icon Size). Return runs a row.
+**Closed it:** Esc, the ☀️, Search Tools…, and the trial-over and
+no-boost dialogs, which then opened. `vm.swapusage` reads under macOS's
+`system.sb` sandbox rules.
+
+**Currency**, on its own in a small test app, under the 14 and the 27 SDK: rates
+arrived with the menu open, the pin kept it open, offline says so.
+
+**In a sandboxed Xcode copy** (`widget-test-copy.sh`, SDK 27.2): the menu opens
+with its icons and Currency, and the ECB's rates arrive (started with
+`--args -com.maxcandela.currency.pinned YES`: one request, status 200; a start
+without it: none). Its rows were not pressed: on a full menu bar macOS keeps the
+copy's icon off screen, and then `mcax` says "no status item".
+
+**Not run:** a real mouse or trackpad; macOS 15 and 26; the Release build
+itself; the boost switched on with the menu open; Sound, App Volume, Bluetooth, AI Usage, File
+Shelf, Window Snapping and Shortcuts rows.
+
+**Repo builds and store builds draw menus differently on macOS 27.** SwiftPM links
+against the 14 SDK, Xcode against 27, and there AppKit hides the rows' icons
+unless `preferredImageVisibility` is `.visible`. Since 2.1.16 every row with an
+image asks for that (`NSMenuItem.showingImage()`, behind `#if compiler(>=6.4)`
+because the property is new in Xcode 27); a new row that sets `image` itself must
+call it too. Judge a menu's look in an Xcode build.
+
+**macOS closes any open menu when another app starts**, a plain `NSMenu` too, so
+a run that ends early is not always a fault: look at what else was launched. A
+bare copy of the binary needs `MaxCandela_MaxCandela.bundle` beside it, or the
+first dialog crashes.
+
 ## Smoke test of 2.1.14 (34) (2026-12-23, macOS 27.3.1)
 
 Run on the sandboxed test copy (`scripts/smoke/widget-test-copy.sh`, Xcode Debug

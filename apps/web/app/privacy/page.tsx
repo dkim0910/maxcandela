@@ -16,7 +16,7 @@ export default function PrivacyPage() {
       path="/privacy/"
       title="Privacy Policy"
       crumb="Privacy"
-      updated="December 20, 2026"
+      updated="December 26, 2026"
     >
       <p>
         MaxCandela is built to collect as little as possible. <strong>The Mac
@@ -136,8 +136,12 @@ export default function PrivacyPage() {
           requirements.</li>
         <li>Otherwise makes no network connections except to Apple’s App Store
           services for purchases and license verification (handled by Apple’s
-          StoreKit framework), and to the AI services you link in AI
-          Usage.</li>
+          StoreKit framework), to the AI services you link in AI Usage, and
+          to the European Central Bank for Currency’s daily exchange rates.
+          That last request is a plain download of a public file: the amounts
+          and currencies you choose stay on your Mac. It is made only when you
+          open Currency, pin a rate to the menu bar or place the Currency
+          widget.</li>
         <li>Clipboard tools: the text tools read your clipboard only at the
           moment you choose one, and write the result back to it. Clipboard
           history is off until you turn it on; while on, it keeps the last 15
@@ -163,8 +167,8 @@ export default function PrivacyPage() {
         <li>Hide Desktop Icons draws a copy of your wallpaper from its file,
           or a plain colour; it does not capture the screen.</li>
         <li>Widgets show what the menu shows: your countdowns, the cities you
-          chose for World Clock, which switches are on and your AI Usage
-          figures. So that its widgets can show them, MaxCandela keeps these
+          chose for World Clock, the exchange rates you chose, which switches
+          are on and your AI Usage figures. So that its widgets can show them, MaxCandela keeps these
           in small files on your Mac, in storage shared only by the app and
           its own widgets. The System widget reads CPU, memory, disk and
           battery on your Mac itself, and a click on a widget’s button goes

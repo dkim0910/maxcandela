@@ -505,7 +505,7 @@ final class BluetoothTool: NSObject, MenuTool, NSMenuDelegate {
             deviceItems = rows.map { _ in
                 let item = NSMenuItem(title: "", action: #selector(toggle(_:)), keyEquivalent: "")
                 item.target = self
-                submenu.addItem(item)
+                submenu.addItem(item.stayingOpen())
                 return item
             }
             renderedAddresses = addresses

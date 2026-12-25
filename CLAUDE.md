@@ -49,7 +49,8 @@ MaxCandela raises a Mac display's usable brightness beyond the SDR ceiling by
 lighting up the display's **Extended Dynamic Range (EDR)** headroom, like Vivid
 or BetterDisplay's boost, built from scratch. macOS only; the target hardware
 is MacBook Pros with XDR panels. Since 2026-11-21 the app is a **menu-bar
-toolbox** and the boost is one of its 29 tools (15 free, 14 Pro).
+toolbox** and the boost is one of its 29 tools (15 free, 14 Pro); the repo has
+  a 30th, Currency (free), in no build yet.
 
 - **`apps/macos/`** — native menu-bar app, Swift + AppKit + Metal, built with
   **Swift Package Manager**. XcodeGen generates the Xcode project for the App
@@ -174,7 +175,7 @@ Everything is in `apps/macos/Sources/MaxCandela/`; the file-by-file version is
 
 | Part | Files |
 |---|---|
-| Menu, click rules, licence enforcement | `MenuBarController`, `MenuGroups`, `MenuSearch`, `MenuSearchPanel`, `AppMenu` |
+| Menu, click rules, licence enforcement | `MenuBarController`, `StayOpenMenu`, `MenuGroups`, `MenuSearch`, `MenuSearchPanel`, `AppMenu` |
 | Boost | `BrightnessController` (0.25 s headroom poll, 30 Hz fades), `GammaController`, `EDROverlayWindow`, `MetalRenderer`, `DisplayManager` |
 | Holding it back | `ThermalMonitor`, `ChassisTemperature`, `PowerMonitor`, `KnownIssues` |
 | Links and Shortcuts | `BoostAutomation`, `BoostIntents` |
@@ -194,6 +195,10 @@ rather than failing silently: Window Snapping is hidden in every sandboxed
 build, Hide Menu Bar Icons on macOS 27+ when sandboxed. Then update the site's
 counts, the listing and the screenshots.
 
+- **A row that switches, chooses, starts or copies is marked `.stayingOpen()`**:
+  the menu stays open and the row updates it in place. Never mark one that opens
+  a window, dialog, prompt, app or website; a dialog reached from a marked row
+  goes through `StayOpenMenu.closeFirst` (`tools.md`, "The menu stays open").
 - **CPU temperature, fan speed and the fan slider (`SMCSensors`, `FanControl`,
   `FanHelper`, which runs as root) exist only in SwiftPM builds**
   (`#if SWIFT_PACKAGE`): the SMC call format is not public API and the sandbox
@@ -255,7 +260,7 @@ own pixels. It covers the browser window only.
 # macOS app (from apps/macos/)
 swift build                 # debug
 swift run MaxCandela        # launch it (pkill -x MaxCandela first, or two ☀️)
-swift test                  # 440 tests in 24 files; nearly all pure logic
+swift test                  # 463 tests in 26 files; nearly all pure logic
 swift build -c release
 
 # Web app (from apps/web/)
@@ -274,8 +279,8 @@ or `=trial` fakes a licence state; `MAXCANDELA_FORCE_PAYWALL=1` does *not* force
 a paywall, it runs the real licence code. All flags: `docs/notes/testing.md`.
 
 **App Store build** (full steps in `docs/notes/release.md`): raise version *and*
-build in `project.yml` and `Resources/Info.plist`, always together (2.1.15 is
-35, so next is 2.1.16 (36)); run `xcodegen generate` before every archive;
+build in `project.yml` and `Resources/Info.plist`, always together (2.1.16 is
+36, so next is 2.1.17 (37)); run `xcodegen generate` before every archive;
 check that `GAApiSecret` is in the archive. Ask Daniel before any upload or
 submission.
 
@@ -294,12 +299,13 @@ submission.
 - The RevenueCat SDK version is the same in `Package.swift` and `project.yml`,
   and never below 5.100.0.
 
-## Current status (2026-12-23)
+## Current status (2026-12-26)
 
-**Live on the App Store: 2.1.6 (26)**, 27 tools, 0 ratings. **In review: 2.1.15
-(35)**, submitted 2026-12-23 at 2:32 PM; it brings AI Usage, the Extra Dock,
-Search Tools, the widgets and the pinnable System figures, and is the repo's
-version. It replaced 2.1.14 (34); 27 to 34 will never ship. Never attach the wrongly numbered 2.1.9 (30).
+**Live on the App Store: 2.1.6 (26)**, 27 tools, 0 ratings. **In review: 2.1.16
+(36)**, submitted 2026-12-26 at 4:30 AM, and the repo's version. It brings AI
+Usage, the Extra Dock, Search Tools, the widgets, the pinnable System figures,
+Currency and the menu that stays open. It replaced 2.1.15 (35); 27 to 35 will
+never ship. Never attach the wrongly numbered 2.1.9 (30).
 `docs/notes/release.md` has the full table.
 
 A fix you can't see is usually a build older than the fix: check
@@ -309,19 +315,23 @@ A fix you can't see is usually a build older than the fix: check
 
 - [ ] **Product Hunt: scheduled for January 5, 2027, 12:01 AM Pacific
       (5:01 PM in Korea)**, moved from December 24 on 2026-12-22. Launch
-      1367492. The copy fits 2.1.15 too: **if Apple has not approved it by the
+      1367492. Check that its copy still fits 2.1.16 (30 tools); **if Apple has not approved it by the
       evening of January 4 (Korea), move the launch.** The five Lifetime codes
       in the first comment work in every country and expire January 31, 2027.
       Its video is on the "Nelera Team" YouTube channel
       (https://youtu.be/7A4MLrX0i0Q). Never ask for upvotes.
-- [ ] **When 2.1.15 is live:** check that RevenueCat error 7934 has stopped and
+- [ ] **When 2.1.16 is live:** check that RevenueCat error 7934 has stopped and
       the dev Mac's Lifetime purchase shows up (`release.md`). The site already
       describes 2.1.14's features as out (Daniel, 2026-12-23, before the approval);
       its `#system` section describes 2.1.15 (merged the same day).
+- [ ] **Publish the site before Apple approves 2.1.16**: it goes live by itself on
+      approval, and `/privacy` must name the European Central Bank by then. The
+      site and README already say 30 tools, 16 free. The film still says 29 and
+      the before/after slider still shows the menu without Currency.
 - [ ] **January 2027: posts** on r/macapps (was about January 5, now Product
       Hunt's day: pick another; read its rules first), Show HN (about January 12), then GeekNews Show GN (in Korean; no
       posts by an AI agent). About a week apart, from Daniel's own accounts,
-      only once 2.1.15 is live. Claude can draft the texts.
+      only once 2.1.16 is live. Claude can draft the texts.
 - [ ] **AI Usage has never run against a real account**, and Claude plan limits'
       Turn On has never been clicked in a sandboxed build (`ai-usage.md`).
 - [ ] **The heat guard's battery sensor is silent on macOS 27.3.1**:
@@ -367,8 +377,9 @@ Keep this list current as work lands.
 - Overlay windows must be click-through, at a high window level and on all
   Spaces, or they steal input or vanish in full screen.
 - **An open menu runs the run loop in event-tracking mode.** A plain
-  `scheduledTimer` never fires and main-actor results arrive only when it
-  closes: use `.common` modes. `refresh()` is a hot path while a menu is open.
+  `scheduledTimer` never fires: use `.common` modes. If the menu was opened from
+  a main-queue block, main-queue and main-actor work also waits until it closes,
+  so open it from an event or a timer. `refresh()` is a hot path while it is open.
 - **Never call `runModal()` from `DispatchQueue.main.async` or a `Task`**: the
   main queue stops until the dialog closes, and widget presses go unheard. Use
   `RunLoop.main.perform(inModes: [.default])` or a timer (`widgets.md`, "A

@@ -9,6 +9,7 @@ final class KeepAwakeTool: MenuTool {
     var onStatusChange: (() -> Void)?
 
     private let submenu = NSMenu()
+    private let offItem = NSMenuItem(title: "Off", action: nil, keyEquivalent: "")
     private var assertionID: IOPMAssertionID = 0
     private(set) var isActive = false
     /// nil while active == "until I turn it off".
@@ -21,7 +22,7 @@ final class KeepAwakeTool: MenuTool {
     init() {
         menuItem.submenu = submenu
         menuItem.symbol("cup.and.saucer")
-        rebuild()
+        build()
     }
 
     /// Pure, unit-tested.
@@ -42,29 +43,28 @@ final class KeepAwakeTool: MenuTool {
         return "under a minute left"
     }
 
-    func menuWillOpen() { rebuild() }
+    func menuWillOpen() { updateTitle() }
     func tick() { updateTitle() }
     func shutdown() { stop() }
 
-    private func rebuild() {
-        submenu.removeAllItems()
-        let off = NSMenuItem(title: "Off", action: #selector(turnOff), keyEquivalent: "")
-        off.target = self
-        off.state = isActive ? .off : .on
-        submenu.addItem(off)
+    private func build() {
+        offItem.target = self
+        offItem.action = #selector(turnOff)
+        submenu.addItem(offItem.stayingOpen())
         submenu.addItem(.separator())
         for minutes in Self.durations {
             let item = NSMenuItem(title: Self.durationTitle(minutes: minutes),
                                   action: #selector(start(_:)), keyEquivalent: "")
             item.target = self
             item.tag = minutes
-            submenu.addItem(item)
+            submenu.addItem(item.stayingOpen())
         }
         updateTitle()
     }
 
     private func updateTitle() {
         menuItem.state = isActive ? .on : .off
+        offItem.state = isActive ? .off : .on
         guard isActive else {
             menuItem.title = "Keep Awake"
             return

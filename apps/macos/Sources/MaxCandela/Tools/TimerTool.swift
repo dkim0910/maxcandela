@@ -8,6 +8,7 @@ final class TimerTool: MenuTool {
     var onStatusChange: (() -> Void)?
 
     private let submenu = NSMenu()
+    private let cancelItem = NSMenuItem(title: "Cancel Timer", action: nil, keyEquivalent: "")
     private var endDate: Date?
     private var ticker: Timer?
     /// Shown briefly after the timer ends.
@@ -23,7 +24,7 @@ final class TimerTool: MenuTool {
     init() {
         menuItem.submenu = submenu
         menuItem.symbol("timer")
-        rebuild()
+        build()
     }
 
     /// Pure, unit-tested. "24:59", "1:05:00"; never negative.
@@ -39,28 +40,29 @@ final class TimerTool: MenuTool {
         return nil
     }
 
-    func menuWillOpen() { rebuild() }
+    func menuWillOpen() { updateTitle() }
     func tick() { updateTitle() }
     func shutdown() { ticker?.invalidate() }
 
-    private func rebuild() {
-        submenu.removeAllItems()
-        if endDate != nil {
-            let cancel = NSMenuItem(title: "Cancel Timer", action: #selector(cancel), keyEquivalent: "")
-            cancel.target = self
-            submenu.addItem(cancel)
-            submenu.addItem(.separator())
-        }
+    private func build() {
+        // Always there, grey with nothing to cancel: a row that came and went
+        // would move the others under the pointer that just started a timer.
+        submenu.autoenablesItems = false
+        cancelItem.target = self
+        cancelItem.action = #selector(cancel)
+        submenu.addItem(cancelItem.stayingOpen())
+        submenu.addItem(.separator())
         for minutes in Self.presets {
             let item = NSMenuItem(title: "\(minutes) Minutes", action: #selector(start(_:)), keyEquivalent: "")
             item.target = self
             item.tag = minutes
-            submenu.addItem(item)
+            submenu.addItem(item.stayingOpen())
         }
         updateTitle()
     }
 
     private func updateTitle() {
+        cancelItem.isEnabled = isRunning
         if let endDate {
             menuItem.title = "Timer — \(Self.format(remaining: endDate.timeIntervalSinceNow))"
             menuItem.state = .on

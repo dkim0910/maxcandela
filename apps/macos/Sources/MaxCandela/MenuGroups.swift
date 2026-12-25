@@ -42,7 +42,7 @@ enum MenuGroup: CaseIterable {
         case "KeepAwakeTool", "TimerTool", "FocusTool", "BreaksTool",
              "MonthCalendarTool", "WorldClockTool", "CalendarTool":
             return .time
-        case "ClipboardTool", "ScratchpadTool", "GeneratorTool", "FileShelfTool":
+        case "ClipboardTool", "ScratchpadTool", "GeneratorTool", "CurrencyTool", "FileShelfTool":
             return .clipboard
         case "ScreenshotTool", "ScreenTextTool", "ColorPickerTool":
             return .screen
