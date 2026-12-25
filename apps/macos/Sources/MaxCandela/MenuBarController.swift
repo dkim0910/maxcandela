@@ -1871,6 +1871,7 @@ extension MenuBarController {
         guard let shot = environment["MAXCANDELA_SHOT"],
               let out = environment["MAXCANDELA_SHOT_OUT"],
               let screen = NSScreen.main else { return }
+        if shot == "film" { return runPreviewFilm(on: screen, go: out) }
 
         let backdrop = NSWindow(contentRect: screen.frame, styleMask: .borderless,
                                 backing: .buffered, defer: false)
@@ -1950,8 +1951,130 @@ extension MenuBarController {
             }
         }
     }
+
+    /// MAXCANDELA_SHOT=film: one scripted visit to the app for the App Store
+    /// preview, see `PreviewFilm`. MAXCANDELA_FILM_DESKTOP is the picture behind
+    /// it; the film starts when the file at `go` appears, and the app quits at the end.
+    private func runPreviewFilm(on screen: NSScreen, go: String) {
+        let desktop = PreviewFilm.Desktop(frame: NSRect(origin: .zero, size: screen.frame.size))
+        desktop.image = ProcessInfo.processInfo.environment["MAXCANDELA_FILM_DESKTOP"].flatMap(NSImage.init(contentsOfFile:))
+        let window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.level = NSWindow.Level(rawValue: NSWindow.Level.popUpMenu.rawValue - 1)
+        window.isReleasedWhenClosed = false
+        window.contentView = desktop
+        window.orderFrontRegardless()
+        screenshotBackdropWindow = window
+
+        let film = PreviewFilm(screen: screen)
+        previewFilm = film
+        let top = screen.frame.maxY, right = screen.frame.maxX
+        /// The middle of a row of an open menu, or a point `along` its width.
+        func row(_ path: String..., along: CGFloat = 0.5) -> () -> CGPoint? {
+            { [weak self] in
+                var menu = self?.menu, item: NSMenuItem?
+                for title in path {
+                    item = menu?.items.first { !$0.isHidden && $0.title.hasPrefix(title) }
+                    menu = item?.submenu
+                }
+                guard let frame = item?.accessibilityFrame(), frame.width > 0 else { return nil }
+                return CGPoint(x: frame.minX + frame.width * along, y: frame.midY)
+            }
+        }
+        /// Straight across from the parent row, so its submenu stays open.
+        func across(_ parent: String, to path: String...) -> () -> CGPoint? {
+            { [weak self] in
+                guard let from = row(parent)(), let submenu = self?.menu.items.first(where: { $0.title.hasPrefix(parent) })?.submenu,
+                      let into = submenu.items.first(where: { !$0.isHidden && !$0.isSeparatorItem })?.accessibilityFrame()
+                else { return nil }
+                return CGPoint(x: into.midX, y: from.y)
+            }
+        }
+        desktop.onSunClick = { [weak self, weak desktop] in
+            guard let self else { return }
+            self.prepareMenuForOpening()
+            self.startMenuTicker()
+            desktop?.isMenuOpen = true
+            self.menu.popUp(positioning: nil, at: NSPoint(x: right - PreviewFilm.sunFromRight - 19, y: top - 34), in: nil)
+            desktop?.isMenuOpen = false
+            self.stopMenuTicker()
+        }
+
+        // Done before the camera rolls: the slow first build of the menu and
+        // the search window, and the download of the exchange rates.
+        prepareMenuForOpening()
+        _ = menu.size
+        searchPanel.raiseForFilm(.popUpMenu)
+        if let currency = tools.lazy.compactMap({ $0 as? CurrencyTool }).first, let submenu = currency.menuItem.submenu {
+            currency.menuWillOpen(submenu)
+        }
+
+        // The times follow the narration (plan_preview.py, beside the video's source).
+        // 1. The menu.
+        film.glide(at: 0, 0.01) { CGPoint(x: right - 560, y: top - 420) }
+        film.glide(at: 0.5, 0.9) { CGPoint(x: right - PreviewFilm.sunFromRight, y: top - 17) }
+        film.click(at: 1.7)
+        film.glide(at: 2.1, 0.3, to: row("Turn Boost On"))
+        // Not on to App Volume: its submenu names the apps running on this Mac.
+        film.glide(at: 2.4, 1.6, to: row("Dim Background Windows"))
+        // 2. Two clicks in one visit.
+        film.glide(at: 4.2, 0.7, to: row("Keep Awake"))
+        film.glide(at: 5.3, 0.3, to: across("Keep Awake"))
+        film.glide(at: 5.65, 0.3, to: row("Keep Awake", "For 1 Hour"))
+        film.click(at: 6.1)
+        film.glide(at: 6.9, 0.45, to: row("Timer"))
+        film.glide(at: 7.7, 0.3, to: across("Timer"))
+        film.glide(at: 8.05, 0.3, to: row("Timer", "25 Minutes"))
+        film.click(at: 8.5)
+        // 3. Currency.
+        film.glide(at: 9.5, 0.6, to: row("Currency"))
+        film.glide(at: 10.9, 0.3, to: across("Currency"))
+        film.glide(at: 11.25, 0.3, to: row("Currency", "Amount"))
+        func amounts() -> [NSMenuItem] {
+            menu.items.first { $0.title == "Currency" }?.submenu?.items
+                .first { $0.title.hasPrefix("Amount") }?.submenu?.items ?? []
+        }
+        film.glide(at: 11.95, 0.3) {
+            guard let from = row("Currency", "Amount")(), let into = amounts().first?.accessibilityFrame() else { return nil }
+            return CGPoint(x: into.midX, y: from.y)
+        }
+        film.glide(at: 12.3, 0.25) {
+            let hundred = amounts().first { $0.title == ExchangeRates.amountText(100) }?.accessibilityFrame()
+            return hundred.map { CGPoint(x: $0.midX, y: $0.midY) }
+        }
+        film.click(at: 12.65)
+        // 4. Search.
+        film.glide(at: 14.3, 0.7, to: row("Search Tools"))
+        film.click(at: 15.1)
+        film.type("pass", at: 16.1, every: 0.17)
+        // 5. Pro: two of its menus, then the Extra Dock.
+        film.at(18.2) { [weak self] in self?.searchPanel.close() }
+        film.glide(at: 18.2, 0.5) { CGPoint(x: right - PreviewFilm.sunFromRight, y: top - 17) }
+        film.click(at: 18.75)
+        film.glide(at: 19.0, 0.5, to: row("Screenshot"))
+        film.glide(at: 20.3, 0.4, to: row("Clipboard"))
+        film.at(21.7) { [weak self] in self?.menu.cancelTracking() }
+        film.at(21.75) { [weak self] in
+            self?.tools.lazy.compactMap { $0 as? ExtraDockTool }.first?.presentForScreenshot(
+                centredOn: CGPoint(x: screen.frame.midX, y: screen.frame.midY - 40), level: .popUpMenu)
+        }
+        film.glide(at: 21.8, 0.6) { CGPoint(x: screen.frame.midX - 260, y: screen.frame.midY - 44) }
+        film.glide(at: 22.5, 1.9) { CGPoint(x: screen.frame.midX + 260, y: screen.frame.midY - 44) }
+        // The camera has stopped by then (make-app-preview.sh).
+        film.at(29) { exit(0) }
+
+        let wait = Timer(timeInterval: 0.05, repeats: true) { timer in
+            guard FileManager.default.fileExists(atPath: go) else { return }
+            timer.invalidate()
+            desktop.isRolling = true
+            film.start()
+        }
+        RunLoop.main.add(wait, forMode: .common)
+        // Never leave the screen covered.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 45) { exit(1) }
+    }
 }
 
 /// Keeps the backdrop alive for the life of the process.
 private var screenshotBackdropWindow: NSWindow?
+private var previewFilm: PreviewFilm?
 #endif

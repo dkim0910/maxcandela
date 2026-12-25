@@ -4,6 +4,8 @@ The short version is in `CLAUDE.md`.
 
 ```
 main.swift            → MenuApplication bootstrap, .accessory activation policy
+PreviewFilm           → DEBUG only: moves the real pointer through a scripted visit
+                        while the App Store preview is filmed (`release.md`)
 StayOpenMenu          → rows marked `.stayingOpen()` run without closing the
                          menu. MenuApplication (our NSApplication) keeps the
                          click from the menu. Also closeFirst(then:), for a
