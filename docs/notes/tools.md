@@ -128,6 +128,59 @@ been run on real hardware is in `testing.md`.
    is the App Review path to Quit/Restore) and **Search Tools…** finds any row
    by typing (see "Ten more tools"). A full panel UI is still not built.
 
+## The menu stays open, and swap (2026-12-26) — not in a build yet
+
+Daniel: "when ever I click on it I want to see and do more but it close every
+click", and "the ram show the swaped ram aswell if choosen".
+
+- **Rows that switch, choose, start or copy leave the menu open**; Esc, the ☀️
+  or a click elsewhere closes it. A row that copies reads "Copied" for a moment.
+- **Rows that open something still close it**: a window, a dialog, a permission
+  prompt, another app, a website. An open menu takes the clicks and keys such a
+  thing needs. Menu Layout closes too, because it rebuilds the whole menu.
+- **How:** AppKit has no setting for it. `MenuApplication` overrides
+  `nextEvent` and keeps the click on a row marked `.stayingOpen()` from the
+  menu (`StayOpenMenu`). The rows stay plain `NSMenuItem`s. If a macOS reads
+  menu events another way, the rows close the menu again, as they used to.
+- **A marked row has to update its menu in place.** It used to be enough to
+  redraw on the next opening. `removeAllItems()` on a menu that is on screen
+  takes the open submenu with it, so change only the rows that differ. That is
+  why Cancel Timer and Keep Awake's off row are always listed, greyed when idle.
+- **A marked row that sometimes needs a dialog** (the paywall) goes through
+  `StayOpenMenu.closeFirst(then:)`.
+- **The row is found by the click's position, not by the highlight**, which is a
+  moment behind when rows have just moved.
+- **AppKit doesn't widen an open menu for its first tick**: the longest row lost
+  its middle. `makeRoom(in:)` sets `minimumWidth` until the menu closes.
+- **AppKit greys a row out by its action only as the menu opens.** A row that
+  gets its action later has to set `isEnabled` too: Currency's first rate took
+  over the row of "Getting the rates…" and stayed grey (Daniel, 2026-12-26).
+- Setting `attributedTitle` also overwrites `title`; `flash` puts it back. Some
+  rows copy their own title, so without that a second click copied "Copied".
+- **Swap Used** is a System row and a choice in Show in Menu Bar ("RAM 75%  SWAP
+  13.5 GB"), from `sysctlbyname("vm.swapusage")`. Zero reads "none".
+
+## Currency (2026-12-26) — not in a build yet
+
+Daniel: "can we do like a currency on here as well?" The 30th tool, free, next to
+Generate. "1 USD = 1,334.75 KRW", one row per chosen currency; a click copies the
+figure. Amount (1 to 1,000,000, or the amount on the clipboard), From, To, and
+Show in Menu Bar (the first currency, always for 1: "USD/KRW 1,334.75").
+
+- **Rates:** the European Central Bank's daily euro reference rates, 30
+  currencies with the euro, one 1.5 KB file, no key. New at about 16:00 CET on
+  working days, so a weekend shows Friday's; the last row says which day.
+- **The ECB's terms** (read 2026-12-26, partly through a summary: read them again
+  before a release): free to reproduce if accurate, the ECB is named and a change
+  is stated, hence "Based on ECB Rates of Dec 24"; whoever sells the figures must
+  tell buyers they are free on its site, which is **why the tool is not Pro**.
+  "For information purposes only": keep that in the tooltip.
+- **It contacts the ECB only when its submenu is opened, a rate is pinned or a
+  Currency widget is placed** (`widgets.md`), at most once an hour, and not again once the day's rates are in. Nothing about the
+  user or the amount is sent. The last rates are kept for a Mac that is offline.
+- **The clipboard is read only on a click.** `MoneyText` refuses anything that
+  isn't clearly one amount ("3 million", a date) with a beep.
+
 ## Ten more tools (2026-11-22; live since 2.1.6)
 
 From the research in `reports/Menu bar tools to add next.md` (ranked list,

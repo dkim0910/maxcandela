@@ -1,4 +1,4 @@
-# Widgets — first ship with 2.1.15 (35), in review
+# Widgets — first ship with 2.1.16 (36), in review
 
 **Six widgets.** The first four (AI Usage, Timer & Focus, World Clock, System)
 are from 2026-12-19. Switches, its icons-only version, and the buttons on
@@ -329,7 +329,7 @@ widgets have no licence check.
     can't stand in for the click:** Notification Center lists a widget's
     button (AXButton "Refresh") with no actions, and AXPress on it returns
     success and runs nothing. Only a real click tests a placed widget.
-- **Ships in 2.1.15 (35)**, in review since 2026-12-23 (made for 2.1.12). The App ID and profile
+- **Ships in 2.1.16 (36)**, in review since 2026-12-26 (made for 2.1.12). The App ID and profile
   for `com.maxcandela.MaxCandela.Widgets` were created by Daniel's first upload.
   `/privacy`, `/support`, the home page (`#widgets`), the App Review notes, the
   eighth store screenshot and all seven listing texts cover the widgets.
@@ -337,7 +337,25 @@ widgets have no licence check.
   (an ad hoc program that merely claims the group still launches — checked with
   a bare tool).
 
-## Fans, the large System widget, Show Local IP (2026-12-23) — in 2.1.15 (35), without the fans
+## Currency (2026-12-26) — in 2.1.16 (36)
+
+Daniel: "Let's make a widget out of it for the currency." Small and medium, the
+first four currencies ticked under Currency ▸ To, for the amount chosen there.
+
+- **The app does everything**: it fetches the rates, writes the figures as text
+  into currency.json (`CurrencyTool.widgetData`) and asks for a new picture. The
+  extension opens no connection and does no arithmetic.
+- **A placed Currency widget counts as use of the tool**: the app then looks for
+  new rates once an hour, as it does for a pinned rate (`followUse`).
+  `WidgetFeed.observePlacement` replaced the single `onPlacementChange` closure,
+  which AI Usage already held.
+- The ECB is named in both sizes ("Based on ECB, Dec 24"): its terms ask for it.
+- **Verified:** 463 tests; every state in the renderer's `currency-dark.png` and
+  `currency-light.png`; the Release Xcode build has it. **Not verified:** a placed
+  one. In the
+  store's widget picture (`showcase`) it took the place of Switches (Icons Only).
+
+## Fans, the large System widget, Show Local IP (2026-12-23) — in 2.1.16 (36), without the fans
 
 Daniel: "make it so that all the system stuff is pin able and in the
 [widgets] … so that it can be controled like fan speed", then "for the local
@@ -347,7 +365,8 @@ let's make the user toggle so it can show all the time or off all the time".
 - **Pins:** every row of the System menu is in Show in Menu Bar (added: Battery
   Health, Uptime, Local IP; in repo builds CPU Temperature and Fan Speed).
 - **System, large size:** the four rings, then every other row of the menu
-  (`SystemWidgetFigures.rows`). All builds.
+  (`SystemWidgetFigures.rows`). All builds. Swap Used, added to the menu and
+  its pins on 2026-12-26, is not in the widget.
 - **Show Local IP** (System menu), **off until switched on**, for updaters
   too (2.1.14 and older always show the address): one switch for the menu, the
   menu bar and the widget. A pin for it is kept while it is off. The widget is
@@ -413,7 +432,7 @@ task, so still deaf while up:** the paywall and the M5 notice after a click on
   what's-new notice, so the row is what reaches them. Seen on the debug
   build (`MAXCANDELA_FORCE_WIDGETS=1`); not run in a signed build with the
   real extension.
-- **Desktop widgets (2026-12-19) — in 2.1.15 (35), in review. Open: the
+- **Desktop widgets (2026-12-19) — in 2.1.16 (36), in review. Open: the
   clicks nobody has made on a placed widget, listed under "Widgets".**
   AI Usage, Timer & Focus, World Clock and System as WidgetKit widgets;
   one new entitlement (app group). Placed from the test copy and seen

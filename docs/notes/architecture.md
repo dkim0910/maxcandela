@@ -3,7 +3,12 @@
 The short version is in `CLAUDE.md`.
 
 ```
-main.swift            → NSApplication bootstrap, .accessory activation policy
+main.swift            → MenuApplication bootstrap, .accessory activation policy
+StayOpenMenu          → rows marked `.stayingOpen()` run without closing the
+                         menu. MenuApplication (our NSApplication) keeps the
+                         click from the menu. Also closeFirst(then:), for a
+                         dialog that needs the menu gone, and the "Copied"
+                         flash. See "The menu stays open" in tools.md.
 AppDelegate           → lifecycle; owns MenuBarController + BrightnessController
 AppMenu               → the invisible main menu. An accessory app shows no menu
                          bar, but ⌘X/⌘C/⌘V are dispatched via
@@ -87,6 +92,7 @@ Tools/                 → the toolbox: MenuTool (contract), KeepAwakeTool,
                          TimerTool, FocusTool, BreaksTool, ClipboardTool +
                          ClipboardPanel + TextTransforms, ScratchpadTool,
                          ColorPickerTool, GeneratorTool (+ QRCode),
+                         CurrencyTool (+ ExchangeRates, MoneyText),
                          WorldClockTool, MonthCalendarTool, AudioTool,
                          SystemTool (+ SMCSensors, SMCConnection, FanControl,
                          FanHelper; repo builds only), AIUsageTool (+ AIUsage, AIUsageClient,
