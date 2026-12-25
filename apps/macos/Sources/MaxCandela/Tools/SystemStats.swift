@@ -55,6 +55,15 @@ enum SystemStats {
         return pages * UInt64(vm_kernel_page_size)
     }
 
+    /// Memory macOS has moved to the disk to make room: Activity Monitor's
+    /// "Swap Used". 0 when there is none.
+    static func swapUsed() -> UInt64? {
+        var swap = xsw_usage()
+        var size = MemoryLayout<xsw_usage>.stride
+        guard sysctlbyname("vm.swapusage", &swap, &size, nil, 0) == 0 else { return nil }
+        return swap.xsu_used
+    }
+
     static func disk() -> (free: Int64, total: Int64)? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         guard let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey,

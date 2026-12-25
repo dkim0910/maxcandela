@@ -8,6 +8,7 @@ import WidgetKit
 /// What each is fed from here:
 ///  - Timer & Focus: the running countdowns, from TimerTool and FocusTool;
 ///  - World Clock: the chosen cities, from WorldClockTool;
+///  - Currency: the chosen amount in the chosen currencies, from CurrencyTool;
 ///  - AI Usage: the linked accounts' figures, from AIUsageTool;
 ///  - System reads its own figures and is only told whether to leave out the
 ///    local IP; in a repo build also the fans (`setFans`), which have a
@@ -104,9 +105,12 @@ final class WidgetFeed {
 
     /// The kinds of widget the user has placed, as WidgetKit last said.
     private(set) var placed: Set<WidgetShare.Kind> = []
-    /// Called when `placed` changes. AI Usage keeps its figures fresh
-    /// without the menu being opened only while its widget is placed.
-    var onPlacementChange: (() -> Void)?
+    private var placementObservers: [() -> Void] = []
+
+    /// `block` runs whenever `placed` changes. AI Usage and Currency keep
+    /// their figures fresh without the menu being opened only while their
+    /// widget is placed.
+    func observePlacement(_ block: @escaping () -> Void) { placementObservers.append(block) }
 
     var isActive: Bool { folder != nil }
     /// Whether this build carries the widget extension, i.e. whether there
@@ -171,6 +175,11 @@ final class WidgetFeed {
         publish(WorldClockWidgetData(cities: cities), kind: .worldClock, urgent: true)
     }
 
+    /// New once a working day, or when the user chose something else.
+    func setCurrency(_ data: CurrencyWidgetData) {
+        publish(data, kind: .currency, urgent: true)
+    }
+
     /// The Switches widget's tiles, and the answer to its last press. The
     /// file is written whenever anything changed; a new picture is asked for
     /// only when the tiles did. An answer that changed nothing (a locked
@@ -231,7 +240,7 @@ final class WidgetFeed {
             RunLoop.main.perform(inModes: [.common]) {
                 guard let self, kinds != self.placed else { return }
                 self.placed = kinds
-                self.onPlacementChange?()
+                self.placementObservers.forEach { $0() }
             }
             CFRunLoopWakeUp(CFRunLoopGetMain())
         }

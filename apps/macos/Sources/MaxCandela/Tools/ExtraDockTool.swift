@@ -159,7 +159,7 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
         showItem.target = self
         showItem.action = #selector(toggleShown)
         showItem.toolTip = "A second Dock you can drag anywhere, onto another display too. Click an icon to open it, or to switch to an app that's already open."
-        submenu.addItem(showItem.symbol("dock.rectangle"))
+        submenu.addItem(showItem.symbol("dock.rectangle").stayingOpen())
         submenu.addItem(.separator())
         submenu.addItem(action("Add App…", #selector(addApps), symbol: "plus.app"))
         addOpenItem.submenu = NSMenu()
@@ -174,7 +174,7 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
                                          (verticalItem, #selector(toggleVertical), "rectangle.portrait")] {
             item.target = self
             item.action = selector
-            submenu.addItem(item.symbol(symbol))
+            submenu.addItem(item.symbol(symbol).stayingOpen())
         }
         openAppsItem.toolTip = "After a divider, the apps that are open and not pinned, like the Dock."
         autoHideItem.toolTip = "The dock moves to the nearest screen edge and slides away. Push the pointer against that edge to bring it back."
@@ -183,7 +183,7 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
             let item = NSMenuItem(title: size.title, action: #selector(chooseSize(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = size.rawValue
-            sizes.addItem(item)
+            sizes.addItem(item.stayingOpen())
         }
         sizeItem.submenu = sizes
         submenu.addItem(sizeItem.symbol("plus.magnifyingglass"))
@@ -191,7 +191,7 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
         shortcutItem.title = "Shortcut \(Self.shortcut.display) Shows or Hides the Dock"
         shortcutItem.target = self
         shortcutItem.action = #selector(toggleShortcut)
-        submenu.addItem(shortcutItem.symbol("keyboard"))
+        submenu.addItem(shortcutItem.symbol("keyboard").stayingOpen())
         submenu.addItem(action("How to Use the Extra Dock…", #selector(showHelp), symbol: "questionmark.circle"))
         menuItem.submenu = submenu
         _ = menuItem.symbol("dock.rectangle")
@@ -333,7 +333,8 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
             item.target = self
             item.representedObject = app.bundleIdentifier
             item.image = Self.menuIcon(app.icon)
-            menu.addItem(item)
+            item.showingImage()
+            menu.addItem(item.stayingOpen())
         }
         if apps.isEmpty {
             let none = NSMenuItem(title: "Every open app is already pinned", action: nil, keyEquivalent: "")
@@ -350,7 +351,8 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
             item.target = self
             item.representedObject = pin.id.uuidString
             item.image = Self.menuIcon(image(for: pin).image)
-            menu.addItem(item)
+            item.showingImage()
+            menu.addItem(item.stayingOpen())
         }
         removeItem.isEnabled = !pins.isEmpty
     }
@@ -418,7 +420,8 @@ final class ExtraDockTool: NSObject, MenuTool, ExtraDockPanelDelegate {
         // After the dock is on screen, so the text has something to point at.
         // A timer, not DispatchQueue.main: a dialog opened from a block on
         // that queue holds up everything else on it, presses on a widget
-        // included, until it is closed (seen 2026-12-23).
+        // included, until it is closed (seen 2026-12-23). A default-mode one,
+        // so it waits for an open menu to be closed.
         Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in self?.showHelp() }
     }
 

@@ -70,7 +70,7 @@ final class WindowDimmerTool: MenuTool {
         let submenu = NSMenu()
         toggleItem.target = self
         toggleItem.action = #selector(toggle)
-        submenu.addItem(toggleItem.symbol("square.filled.on.square"))
+        submenu.addItem(toggleItem.symbol("square.filled.on.square").stayingOpen())
 
         slider = SliderMenuItemView(
             title: "Strength",

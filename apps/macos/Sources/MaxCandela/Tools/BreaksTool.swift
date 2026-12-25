@@ -198,7 +198,7 @@ final class BreaksTool: MenuTool {
         off.target = self
         off.tag = 0
         off.state = minutes == 0 ? .on : .off
-        submenu.addItem(off)
+        submenu.addItem(off.stayingOpen())
         submenu.addItem(.separator())
         for choice in Self.choices {
             let item = NSMenuItem(title: "Every \(choice) Minutes", action: #selector(choose(_:)), keyEquivalent: "")
@@ -206,7 +206,7 @@ final class BreaksTool: MenuTool {
             item.tag = choice
             item.state = minutes == choice ? .on : .off
             item.toolTip = "After \(choice) minutes of screen time, a reminder to look at something 20 feet away for 20 seconds. Locking the screen, the screen saver or sleep for 20 seconds or more counts as a break."
-            submenu.addItem(item)
+            submenu.addItem(item.stayingOpen())
         }
         if clock != nil {
             submenu.addItem(.separator())

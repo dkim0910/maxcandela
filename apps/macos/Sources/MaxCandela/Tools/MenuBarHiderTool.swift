@@ -41,10 +41,10 @@ final class MenuBarHiderTool: MenuTool {
         let submenu = NSMenu()
         enableItem.target = self
         enableItem.action = #selector(toggleEnabled)
-        submenu.addItem(enableItem)
+        submenu.addItem(enableItem.stayingOpen())
         collapseItem.target = self
         collapseItem.action = #selector(toggleCollapsed)
-        submenu.addItem(collapseItem)
+        submenu.addItem(collapseItem.stayingOpen())
         submenu.addItem(.separator())
         let help = NSMenuItem(title: "Hold ⌘ and drag icons to the left of the │ divider", action: nil, keyEquivalent: "")
         help.isEnabled = false

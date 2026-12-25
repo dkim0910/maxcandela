@@ -98,10 +98,10 @@ final class MonthCalendarTool: MenuTool {
         weekNumbersItem.target = self
         weekNumbersItem.action = #selector(toggleWeekNumbers)
         weekNumbersItem.toolTip = "ISO 8601 week numbers: weeks run Monday to Sunday, and week 1 is the one with the year's first Thursday."
-        submenu.addItem(weekNumbersItem.symbol("number"))
+        submenu.addItem(weekNumbersItem.symbol("number").stayingOpen())
         dateItem.target = self
         dateItem.action = #selector(toggleDate)
-        submenu.addItem(dateItem.symbol("menubar.rectangle"))
+        submenu.addItem(dateItem.symbol("menubar.rectangle").stayingOpen())
 
         grid.onPrevious = { [weak self] in self?.page(by: -1) }
         grid.onNext = { [weak self] in self?.page(by: 1) }

@@ -31,7 +31,7 @@ enum WidgetHelp {
 
     • Switches: turn the boost, Keep Awake, Extra Dim and other tools on and off. Also as Switches (Icons Only).
     • Timer & Focus: start, pause and stop from the widget.
-    • AI Usage, System and World Clock, at a glance.\(fans)
+    • AI Usage, System, World Clock and Currency, at a glance.\(fans)
 
     To add one to the desktop, Control-click the wallpaper and choose Edit Widgets. Find MaxCandela in the list at the left, then click a widget, or drag it to where you want it. Click Done.
 

@@ -9,7 +9,7 @@ enum SystemPin: String, CaseIterable {
     #if SWIFT_PACKAGE
     case cpuTemperature, fans
     #endif
-    case memory, disk, battery, batteryHealth, uptime, localIP
+    case memory, swap, disk, battery, batteryHealth, uptime, localIP
 
     var title: String {
         switch self {
@@ -19,6 +19,7 @@ enum SystemPin: String, CaseIterable {
         case .fans: return "Fan Speed"
         #endif
         case .memory: return "Memory"
+        case .swap: return "Swap Used"
         case .disk: return "Free Disk Space"
         case .battery: return "Battery"
         case .batteryHealth: return "Battery Health"
@@ -28,13 +29,13 @@ enum SystemPin: String, CaseIterable {
     }
 
     /// Pure, unit-tested. The pinned figures in a fixed order, short enough
-    /// for the menu bar: "CPU 12%  RAM 61%  SSD 212 GB  BAT 84%". A figure
+    /// for the menu bar: "CPU 12%  RAM 61%  SWAP 2.4 GB  BAT 84%". A figure
     /// that can't be read (no battery on a desktop) is left out, not shown
     /// as a dash. Percentages are padded with a figure space so the text
     /// keeps its width as 9% becomes 10% and the menu bar doesn't shuffle.
     /// `temperature` and `fans` come as text ("62°C", "3,125"): only a repo
     /// build has them.
-    static func statusText(pins: Set<SystemPin>, cpu: Double?, memory: Double?,
+    static func statusText(pins: Set<SystemPin>, cpu: Double?, memory: Double?, swapBytes: UInt64? = nil,
                            diskFreeBytes: Int64?, battery: Int?, batteryHealth: Double? = nil,
                            uptime: TimeInterval? = nil, localIP: String? = nil,
                            temperature: String? = nil, fans: String? = nil) -> String? {
@@ -49,6 +50,10 @@ enum SystemPin: String, CaseIterable {
         if pins.contains(.fans), let fans { parts.append("FAN \(fans)") }
         #endif
         if pins.contains(.memory), let memory { parts.append("RAM \(percent(memory))") }
+        if pins.contains(.swap), let swapBytes {
+            // Counted like memory, in 1,024s, as Activity Monitor does.
+            parts.append(String(format: "SWAP %.1f GB", Double(swapBytes) / 1_073_741_824))
+        }
         if pins.contains(.disk), let diskFreeBytes {
             parts.append("SSD \(Int((Double(diskFreeBytes) / 1_000_000_000).rounded())) GB")
         }
@@ -60,7 +65,7 @@ enum SystemPin: String, CaseIterable {
     }
 }
 
-/// System: a live read-out of CPU, memory, disk, battery, uptime and the
+/// System: a live read-out of CPU, memory, swap, disk, battery, uptime and the
 /// local IP address. A build run from the repo adds the CPU temperature, the
 /// fan speeds (SMCSensors) and a slider for the fans (FanControl), which the
 /// App Store build can't have. Clicking a row copies its figure; "Show in Menu
@@ -138,6 +143,7 @@ final class SystemTool: MenuTool {
         }
         let total = Double(ProcessInfo.processInfo.physicalMemory)
         let memory = current.contains(.memory) ? SystemStats.memoryUsed().map { Double($0) / total } : nil
+        let swap = current.contains(.swap) ? SystemStats.swapUsed() : nil
         let disk = current.contains(.disk) ? SystemStats.disk()?.free : nil
         let battery = current.isDisjoint(with: [.battery, .batteryHealth]) ? nil : SystemStats.battery()
         let uptime = current.contains(.uptime) ? SystemStats.bootDate().map { Date().timeIntervalSince($0) } : nil
@@ -152,7 +158,7 @@ final class SystemTool: MenuTool {
             sensors.refresh() // for the next pass, two seconds from now
         }
         #endif
-        let text = SystemPin.statusText(pins: current, cpu: pinnedCPU, memory: memory,
+        let text = SystemPin.statusText(pins: current, cpu: pinnedCPU, memory: memory, swapBytes: swap,
                                         diskFreeBytes: disk, battery: battery?.percent,
                                         batteryHealth: battery?.health, uptime: uptime, localIP: ip,
                                         temperature: temperature, fans: fans)
@@ -166,6 +172,7 @@ final class SystemTool: MenuTool {
         var current = pins
         if current.contains(value) { current.remove(value) } else { current.insert(value) }
         pins = current
+        updatePinsMenu()
         restartPinTimer()
     }
 
@@ -196,6 +203,7 @@ final class SystemTool: MenuTool {
     private let submenu = NSMenu()
     private let cpuItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let memoryItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+    private let swapItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let diskItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let batteryItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     private let batteryHealthItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
@@ -245,7 +253,8 @@ final class SystemTool: MenuTool {
 
     init() {
         var rows: [(NSMenuItem, String)] = [
-            (cpuItem, "cpu"), (memoryItem, "memorychip"), (diskItem, "internaldrive"),
+            (cpuItem, "cpu"), (memoryItem, "memorychip"),
+            (swapItem, "arrow.left.arrow.right"), (diskItem, "internaldrive"),
             (batteryItem, "battery.75"), (batteryHealthItem, "heart"), (uptimeItem, "clock"),
         ]
         #if SWIFT_PACKAGE
@@ -257,7 +266,7 @@ final class SystemTool: MenuTool {
             item.target = self
             item.action = #selector(copyRow(_:))
             item.toolTip = "Click to copy"
-            item.symbol(symbol)
+            item.symbol(symbol).stayingOpen()
         }
         rows.forEach { submenu.addItem($0.0) }
         #if SWIFT_PACKAGE
@@ -267,6 +276,7 @@ final class SystemTool: MenuTool {
         fanSliderItem.view = fanSlider
         boostFansItem.target = self
         boostFansItem.action = #selector(toggleFansWithBoost)
+        boostFansItem.stayingOpen()
         boostFansItem.toolTip = "5% over what macOS wants, 80% when macOS reports serious heat, full speed when it is critical. Asks for your Mac's administrator password the first time the boost comes on"
         let below = submenu.index(of: fanItem) + 1
         submenu.insertItem(boostFansItem.symbol("sun.max"), at: below)
@@ -288,7 +298,7 @@ final class SystemTool: MenuTool {
             let item = NSMenuItem(title: pin.title, action: #selector(togglePin(_:)), keyEquivalent: "")
             item.target = self
             item.representedObject = pin.rawValue
-            pinsMenu.addItem(item)
+            pinsMenu.addItem(item.stayingOpen())
         }
         let pinsItem = NSMenuItem(title: "Show in Menu Bar", action: nil, keyEquivalent: "")
         pinsItem.submenu = pinsMenu
@@ -296,7 +306,7 @@ final class SystemTool: MenuTool {
         showIPItem.target = self
         showIPItem.action = #selector(toggleShowsIP)
         showIPItem.toolTip = "In this menu, in the menu bar and on the System widget"
-        submenu.addItem(showIPItem.symbol("eye"))
+        submenu.addItem(showIPItem.symbol("eye").stayingOpen())
         WidgetFeed.shared.setSystem(SystemWidgetSettings(showsLocalIP: showsIP))
         menuItem.submenu = submenu
         restartPinTimer()
@@ -355,11 +365,12 @@ final class SystemTool: MenuTool {
     private func show(_ figures: SystemWidgetFigures) {
         cpuItem.title = "CPU — \(Int(((figures.cpu ?? 0) * 100).rounded()))%"
         memoryItem.title = "Memory — \(Self.bytes.string(fromByteCount: Int64(figures.memoryUsed ?? 0))) of \(Self.bytes.string(fromByteCount: Int64(figures.memoryTotal ?? 0)))"
+        swapItem.title = Self.swapRow(1_610_612_736)
         diskItem.title = "Disk — \(Self.diskBytes.string(fromByteCount: figures.diskFree ?? 0)) free of \(Self.diskBytes.string(fromByteCount: figures.diskTotal ?? 0))"
         batteryItem.title = "Battery — \(figures.battery ?? 0)%"
         batteryHealthItem.title = "Battery — \(Int(((figures.batteryHealth ?? 0) * 100).rounded()))% health, \(figures.batteryCycles ?? 0) cycles"
         uptimeItem.title = "Uptime — \(SystemStats.uptimeText(seconds: Date().timeIntervalSince(figures.bootDate ?? Date())))"
-        [diskItem, batteryItem, batteryHealthItem, uptimeItem].forEach { $0.isHidden = false }
+        [swapItem, diskItem, batteryItem, batteryHealthItem, uptimeItem].forEach { $0.isHidden = false }
         ipItem.isHidden = true
     }
     #endif
@@ -392,6 +403,10 @@ final class SystemTool: MenuTool {
         } else {
             memoryItem.title = "Memory — \(Self.bytes.string(fromByteCount: Int64(total)))"
         }
+
+        let swap = SystemStats.swapUsed()
+        swapItem.title = Self.swapRow(swap ?? 0)
+        swapItem.isHidden = swap == nil
 
         if let disk = SystemStats.disk() {
             diskItem.title = "Disk — \(Self.diskBytes.string(fromByteCount: disk.free)) free of \(Self.diskBytes.string(fromByteCount: disk.total))"
@@ -483,6 +498,8 @@ final class SystemTool: MenuTool {
               sensors.latest?.fans.isEmpty == false else { return }
         hasAskedForBoost = true
         isAskingForBoost = true
+        // The password dialog can't be typed in under an open menu.
+        if StayOpenMenu.closeFirst(then: { [weak self] in self?.fanControl.start() }) { return }
         fanControl.start()
     }
 
@@ -574,6 +591,12 @@ final class SystemTool: MenuTool {
         publishFans(redraw: true)
     }
     #endif
+
+    /// Pure, unit-tested. "Swap Used — 1.5 GB"; "none" reads better than the
+    /// formatter's "Zero KB".
+    static func swapRow(_ used: UInt64) -> String {
+        "Swap Used — " + (used == 0 ? "none" : bytes.string(fromByteCount: Int64(used)))
+    }
 
     /// Copies the figure — the part after the dash — so "Local IP —
     /// 192.168.1.20" pastes as the address alone.

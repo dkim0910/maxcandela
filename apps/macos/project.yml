@@ -19,8 +19,8 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "2.1.15"
-    CURRENT_PROJECT_VERSION: "35"
+    MARKETING_VERSION: "2.1.16"
+    CURRENT_PROJECT_VERSION: "36"
     DEVELOPMENT_TEAM: YU66583SCF          # your Apple Developer team
     SWIFT_VERSION: "5.9"
 
@@ -80,7 +80,7 @@ targets:
           inject RCPublicAPIKey "${RC_PUBLIC_API_KEY:-}"
 
   # The desktop / Notification Center widgets (AI Usage, Timer & Focus, World
-  # Clock, System). An app extension, which SwiftPM cannot build: this target
+  # Clock, Currency, System, Switches). An app extension, which SwiftPM cannot build: this target
   # exists only here, and `swift build` / `swift test` never see
   # WidgetExtension/. What the widgets share with the app is compiled into
   # both: Sources/MaxCandela/WidgetShared (also covered by the unit tests)

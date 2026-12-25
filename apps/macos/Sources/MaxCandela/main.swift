@@ -11,7 +11,9 @@ if CommandLine.arguments.count == 3, CommandLine.arguments[1] == FanHelper.argum
 }
 #endif
 
-let app = NSApplication.shared
+// Not a plain NSApplication: rows that leave the menu open need it (StayOpenMenu).
+let app = MenuApplication.shared
+StayOpenMenu.start()
 let delegate = AppDelegate()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)

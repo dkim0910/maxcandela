@@ -113,12 +113,12 @@ final class WindowSnapTool: MenuTool {
             let item = NSMenuItem(title: title, action: #selector(snap(_:)), keyEquivalent: "")
             item.target = self
             item.tag = index
-            submenu.addItem(item.symbol(region.symbol))
+            submenu.addItem(item.symbol(region.symbol).stayingOpen())
         }
         submenu.addItem(.separator())
         shortcutsItem.target = self
         shortcutsItem.action = #selector(toggleShortcuts)
-        submenu.addItem(shortcutsItem.symbol("keyboard"))
+        submenu.addItem(shortcutsItem.symbol("keyboard").stayingOpen())
         menuItem.submenu = submenu
         menuItem.symbol("rectangle.split.2x1")
 
@@ -157,7 +157,10 @@ final class WindowSnapTool: MenuTool {
     }
 
     @objc private func snap(_ sender: NSMenuItem) {
-        perform(SnapRegion.allCases[sender.tag])
+        let region = SnapRegion.allCases[sender.tag]
+        // Not allowed yet: macOS is about to ask, which needs the menu gone.
+        if !AXIsProcessTrusted(), StayOpenMenu.closeFirst(then: { [weak self] in self?.perform(region) }) { return }
+        perform(region)
     }
 
     @objc private func toggleShortcuts() {

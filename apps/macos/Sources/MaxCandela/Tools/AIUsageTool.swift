@@ -66,7 +66,7 @@ final class AIUsageTool: MenuTool {
         client.googleFetcher = { [google] now in try await google.fetch(now: now) }
         rebuild()
         // A placed AI Usage widget is a pin that isn't in the menu bar.
-        WidgetFeed.shared.onPlacementChange = { [weak self] in self?.restartTimer() }
+        WidgetFeed.shared.observePlacement { [weak self] in self?.restartTimer() }
         restartTimer()
         // With accounts linked the widget keeps what it showed last until
         // the first read comes in; with none, it should say so.
@@ -250,17 +250,34 @@ final class AIUsageTool: MenuTool {
 
     // MARK: Menu
 
+    /// The provider rows and their submenus, as last built.
+    private var providerItems: [(provider: AIProvider, item: NSMenuItem)] = []
+    private var pinMenu = NSMenu()
+
     private func rebuild() {
-        submenu.removeAllItems()
         let current = linked
+        // The same accounts: new figures in the same rows. An answer that
+        // comes in must not close a submenu someone is using.
+        if !current.isEmpty, providerItems.map(\.provider) == current {
+            for (provider, item) in providerItems {
+                item.title = rowTitle(provider)
+                if let menu = item.submenu { fillDetail(menu, provider) }
+            }
+            return updatePins()
+        }
+        submenu.removeAllItems()
+        providerItems = []
         if current.isEmpty {
             submenu.addItem(disabled("No accounts linked yet"))
             submenu.addItem(disabled("Link one below to see its spending here"))
         }
         for provider in current {
             let item = NSMenuItem(title: rowTitle(provider), action: nil, keyEquivalent: "")
-            item.submenu = detailMenu(provider)
+            let detail = NSMenu()
+            fillDetail(detail, provider)
+            item.submenu = detail
             submenu.addItem(item)
+            providerItems.append((provider, item))
         }
 
         submenu.addItem(.separator())
@@ -279,17 +296,16 @@ final class AIUsageTool: MenuTool {
         if !current.isEmpty {
             let refreshItem = NSMenuItem(title: "Refresh Now", action: #selector(refreshNow), keyEquivalent: "")
             refreshItem.target = self
-            submenu.addItem(refreshItem.symbol("arrow.clockwise"))
+            submenu.addItem(refreshItem.symbol("arrow.clockwise").stayingOpen())
 
-            let pinMenu = NSMenu()
-            let pinnedNow = Set(pinned)
+            pinMenu = NSMenu()
             for provider in current {
                 let item = NSMenuItem(title: provider.title, action: #selector(togglePin(_:)), keyEquivalent: "")
                 item.target = self
                 item.representedObject = provider.rawValue
-                item.state = pinnedNow.contains(provider) ? .on : .off
-                pinMenu.addItem(item)
+                pinMenu.addItem(item.stayingOpen())
             }
+            updatePins()
             let pinItem = NSMenuItem(title: "Show in Menu Bar", action: nil, keyEquivalent: "")
             pinItem.submenu = pinMenu
             submenu.addItem(pinItem.symbol("pin"))
@@ -300,14 +316,21 @@ final class AIUsageTool: MenuTool {
         submenu.addItem(about.symbol("info.circle"))
     }
 
+    private func updatePins() {
+        let pinnedNow = pinned
+        for item in pinMenu.items {
+            item.state = provider(of: item).map(pinnedNow.contains) == true ? .on : .off
+        }
+    }
+
     private func rowTitle(_ provider: AIProvider) -> String {
         if let report = lastGood[provider] { return "\(provider.title) — \(report.headline)" }
         if let error = lastError[provider] { return "\(provider.title) — \(error.headline)" }
         return "\(provider.title) — checking…"
     }
 
-    private func detailMenu(_ provider: AIProvider) -> NSMenu {
-        let menu = NSMenu()
+    private func fillDetail(_ menu: NSMenu, _ provider: AIProvider) {
+        menu.removeAllItems()
         if let report = lastGood[provider] {
             for row in report.rows {
                 // Real rows, not disabled ones (a disabled row draws grey, as if
@@ -315,7 +338,7 @@ final class AIUsageTool: MenuTool {
                 let item = NSMenuItem(title: row, action: #selector(copyRow(_:)), keyEquivalent: "")
                 item.target = self
                 item.toolTip = "Click to copy"
-                menu.addItem(item)
+                menu.addItem(item.stayingOpen())
             }
             if let note = report.note { menu.addItem(disabled(note)) }
         }
@@ -353,7 +376,6 @@ final class AIUsageTool: MenuTool {
         unlink.target = self
         unlink.representedObject = provider.rawValue
         menu.addItem(unlink.symbol("xmark.circle"))
-        return menu
     }
 
     private func disabled(_ title: String) -> NSMenuItem {
@@ -393,6 +415,7 @@ final class AIUsageTool: MenuTool {
         var current = pinned
         if let index = current.firstIndex(of: provider) { current.remove(at: index) } else { current.append(provider) }
         pinned = current
+        updatePins()
         restartTimer()
     }
 

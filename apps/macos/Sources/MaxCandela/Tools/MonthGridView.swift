@@ -94,8 +94,7 @@ final class MonthGridView: NSView {
 
     private func modelChanged(from old: Model) {
         if old.showsWeekNumbers != model.showsWeekNumbers {
-            // Only ever changed while the menu is closed (by one of its items),
-            // so the menu measures the new width when it next opens.
+            // Changed by a row of the open menu, which follows the new width.
             setFrameSize(NSSize(width: MonthGridGeometry.naturalWidth(showsWeekNumbers: model.showsWeekNumbers),
                                 height: MonthGridGeometry.height))
         }

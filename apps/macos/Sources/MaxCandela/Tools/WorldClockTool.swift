@@ -25,6 +25,8 @@ final class WorldClockTool: MenuTool {
     private static let defaultCities = ["New York", "London", "Tokyo"]
 
     private let submenu = NSMenu()
+    /// The rows above the divider: the clocks, or "No cities chosen".
+    private var topItems: [NSMenuItem] = []
     private var clockItems: [(item: NSMenuItem, name: String, zone: TimeZone)] = []
 
     private var chosen: [String] {
@@ -35,7 +37,19 @@ final class WorldClockTool: MenuTool {
     init() {
         menuItem.submenu = submenu
         menuItem.symbol("globe")
-        rebuild()
+        submenu.addItem(.separator())
+        let citiesItem = NSMenuItem(title: "Cities", action: nil, keyEquivalent: "")
+        let citiesMenu = NSMenu()
+        let names = chosen
+        for city in Self.cities {
+            let item = NSMenuItem(title: city.name, action: #selector(toggleCity(_:)), keyEquivalent: "")
+            item.target = self
+            item.state = names.contains(city.name) ? .on : .off
+            citiesMenu.addItem(item.stayingOpen())
+        }
+        citiesItem.submenu = citiesMenu
+        submenu.addItem(citiesItem.symbol("list.bullet"))
+        rebuildClocks()
         publishToWidget()
     }
 
@@ -46,7 +60,7 @@ final class WorldClockTool: MenuTool {
             .map { WorldClockWidgetData.City(name: $0.name, zone: $0.zone) })
     }
 
-    func menuWillOpen() { rebuild() }
+    func menuWillOpen() { rebuildClocks() }
     func tick() { updateTimes() }
 
     /// Pure, unit-tested. "Tokyo — 9:41 PM", with "tomorrow"/"yesterday" when
@@ -62,8 +76,10 @@ final class WorldClockTool: MenuTool {
         return text
     }
 
-    private func rebuild() {
-        submenu.removeAllItems()
+    /// Only the clocks: "Cities" stays where it is, or its open list would
+    /// close under the pointer that is ticking cities in it.
+    private func rebuildClocks() {
+        topItems.forEach(submenu.removeItem)
         clockItems = []
         let names = chosen
         for city in Self.cities where names.contains(city.name) {
@@ -71,26 +87,16 @@ final class WorldClockTool: MenuTool {
             let item = NSMenuItem(title: "", action: #selector(copyRow(_:)), keyEquivalent: "")
             item.target = self
             item.toolTip = "Click to copy"
-            submenu.addItem(item.symbol("clock"))
+            item.symbol("clock").stayingOpen()
             clockItems.append((item, city.name, zone))
         }
-        if clockItems.isEmpty {
+        topItems = clockItems.map(\.item)
+        if topItems.isEmpty {
             let empty = NSMenuItem(title: "No cities chosen", action: nil, keyEquivalent: "")
             empty.isEnabled = false
-            submenu.addItem(empty)
+            topItems = [empty]
         }
-
-        submenu.addItem(.separator())
-        let citiesItem = NSMenuItem(title: "Cities", action: nil, keyEquivalent: "")
-        let citiesMenu = NSMenu()
-        for city in Self.cities {
-            let item = NSMenuItem(title: city.name, action: #selector(toggleCity(_:)), keyEquivalent: "")
-            item.target = self
-            item.state = names.contains(city.name) ? .on : .off
-            citiesMenu.addItem(item)
-        }
-        citiesItem.submenu = citiesMenu
-        submenu.addItem(citiesItem.symbol("list.bullet"))
+        for (index, item) in topItems.enumerated() { submenu.insertItem(item, at: index) }
         updateTimes()
     }
 
@@ -110,6 +116,8 @@ final class WorldClockTool: MenuTool {
             names.append(sender.title)
         }
         chosen = names
+        sender.state = names.contains(sender.title) ? .on : .off
+        rebuildClocks()
         publishToWidget()
     }
 

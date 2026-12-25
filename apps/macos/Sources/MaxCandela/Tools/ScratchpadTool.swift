@@ -103,14 +103,14 @@ final class ScratchpadTool: MenuTool {
         let copy = NSMenuItem(title: "Copy All", action: #selector(copyAll), keyEquivalent: "")
         copy.target = self
         copy.isEnabled = !text.isEmpty
-        submenu.addItem(copy.symbol("doc.on.doc"))
+        submenu.addItem(copy.symbol("doc.on.doc").stayingOpen())
 
         submenu.addItem(.separator())
         let shortcut = NSMenuItem(title: "Open with \(Self.shortcut.display)", action: #selector(toggleShortcut), keyEquivalent: "")
         shortcut.target = self
         shortcut.state = hotKey.isRegistered ? .on : .off
         shortcut.toolTip = "Opens and closes the scratchpad from any app. Off by default so it never takes over the same keys in another app."
-        submenu.addItem(shortcut.symbol("keyboard"))
+        submenu.addItem(shortcut.symbol("keyboard").stayingOpen())
     }
 
     @objc private func openPanel() { makePanel().show() }

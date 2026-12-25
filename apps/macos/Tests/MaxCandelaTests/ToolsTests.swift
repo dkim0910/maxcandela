@@ -397,11 +397,18 @@ final class ToolsTests: XCTestCase {
                                             battery: 84, batteryHealth: 0.91, uptime: 3 * 86_400 + 4 * 3600,
                                             localIP: "192.168.1.20", temperature: "62°C", fans: "3,125"),
                        "CPU 12%  62°C  FAN 3,125  RAM 61%  SSD 212 GB  BAT 84%  HEALTH 91%  UP 3 d 4 h  IP 192.168.1.20")
+        // Swap beside the memory, for whoever chose it; none is worth saying.
+        XCTAssertEqual(SystemPin.statusText(pins: [.memory, .swap], cpu: nil, memory: 0.61, swapBytes: 14_446_530_560,
+                                            diskFreeBytes: nil, battery: nil), "RAM 61%  SWAP 13.5 GB")
+        XCTAssertEqual(SystemPin.statusText(pins: [.swap], cpu: nil, memory: 0.61, swapBytes: 0,
+                                            diskFreeBytes: nil, battery: nil), "SWAP 0.0 GB")
+        XCTAssertEqual(SystemPin.statusText(pins: [.memory], cpu: nil, memory: 0.61, swapBytes: 14_446_530_560,
+                                            diskFreeBytes: nil, battery: nil), "RAM 61%")
         XCTAssertEqual(SystemPin.statusText(pins: [.fans], cpu: 0.5, memory: nil, diskFreeBytes: nil, battery: nil,
                                             fans: "off"), "FAN off")
         // What is saved: renaming one would drop it from people's menu bars.
         XCTAssertEqual(Set(SystemPin.allCases.map(\.rawValue)),
-                       ["cpu", "cpuTemperature", "fans", "memory", "disk", "battery", "batteryHealth", "uptime", "localIP"])
+                       ["cpu", "cpuTemperature", "fans", "memory", "swap", "disk", "battery", "batteryHealth", "uptime", "localIP"])
         // Only what was pinned, in the fixed order.
         XCTAssertEqual(SystemPin.statusText(pins: [.battery, .cpu], cpu: 0.5, memory: 0.9,
                                             diskFreeBytes: 1, battery: 100), "CPU 50%  BAT 100%")
@@ -418,6 +425,8 @@ final class ToolsTests: XCTestCase {
     func testCopyingARowTakesOnlyTheFigure() {
         XCTAssertEqual(SystemTool.value(ofRow: "Local IP — 192.168.1.20"), "192.168.1.20")
         XCTAssertEqual(SystemTool.value(ofRow: "CPU — 12%"), "12%")
+        XCTAssertEqual(SystemTool.swapRow(1_610_612_736), "Swap Used — 1.5 GB")
+        XCTAssertEqual(SystemTool.swapRow(0), "Swap Used — none")
     }
 
     func testLiveReadingsWorkOnThisMac() {
@@ -425,6 +434,7 @@ final class ToolsTests: XCTestCase {
         // a real Mac, or the System menu would be a column of blanks.
         XCTAssertNotNil(SystemStats.cpuTicks())
         XCTAssertGreaterThan(SystemStats.memoryUsed() ?? 0, 0)
+        XCTAssertNotNil(SystemStats.swapUsed())
         XCTAssertGreaterThan(SystemStats.disk()?.total ?? 0, 0)
         XCTAssertNotNil(SystemStats.bootDate())
     }
