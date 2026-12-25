@@ -96,6 +96,11 @@ final class MenuSearchPanel: NSObject, NSTableViewDataSource, NSTableViewDelegat
 
     func close() { panel.orderOut(nil) }
 
+    #if DEBUG
+    /// Above the backdrop of the App Store preview (`PreviewFilm`).
+    func raiseForFilm(_ level: NSWindow.Level) { panel.level = level }
+    #endif
+
     private func reload() {
         rows = MenuSearch.search(search.stringValue, in: entries.map(\.path))
         table.reloadData()

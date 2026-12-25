@@ -56,8 +56,10 @@ Rules that make this work:
 Structure: `components/BoostProvider.tsx` (root-layout context: state,
 detection, sessionStorage, renders the video) → `components/
 BrightnessUnlocker.tsx` (the video element + prime/boost styling).
-`app/page.tsx` is the marketing page (hero, `#film` since 2026-12-22 — the
-44-second website video with narration, `components/FilmPlayer.tsx`, files in
+`app/page.tsx` is the marketing page (hero, `#film` since 2026-12-22, remade
+2026-12-26 with 30 tools and Currency — the
+44-second website video with narration (it speaks no numbers, so a new tool
+changes only its pictures), `components/FilmPlayer.tsx`, files in
 `public/media/` copied from the maintainer's "MaxCandela website video"
 folder; click-to-play, `preload="none"`, no shadow on the frame —, `#tools`, `#widgets` since
 2026-12-20, `#pro`, `#display` with

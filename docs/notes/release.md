@@ -11,7 +11,7 @@ fix is missing. Every upload needs a higher build number.
 | Where | Version | Note |
 |---|---|---|
 | This repo | 2.1.16 (36) | set 2026-12-26; archived, checked, uploaded, in review |
-| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.16+36 "Waiting for Review" with build 2.1.16 (36), submitted 2026-12-26 4:30 AM (the same record that was V2.1.15+35, V2.1.14+34 and V2.1.12+32); builds 27, 28, 29 and 31 to 35 unused; a wrongly numbered 2.1.9 (30), never to be attached | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
+| App Store Connect | 2.1.6 (26) "Ready for Distribution"; V2.1.16+36 "Waiting for Review" with build 2.1.16 (36), submitted 2026-12-26 5:36 AM with the App Store video (the same record that was V2.1.15+35, V2.1.14+34 and V2.1.12+32); builds 27, 28, 29 and 31 to 35 unused; a wrongly numbered 2.1.9 (30), never to be attached | 2.1.6 shown as "V 2.1.6+26"; builds 21, 22 and 25 unused |
 | `/Applications/MaxCandela.app` | 2.1.6 (26) | store install, checked 2026-12-22 |
 | App Store (live) | 2.1.6 | since 2026-12-08 — the toolbox release, 27 tools (iTunes lookup, 2026-12-22) |
 
@@ -201,6 +201,38 @@ Re-run after any change to the menu. Not covered: the brightness effect
 itself (the site's slider draws it, see above), the clipboard panel, and
 anything behind a permission.
 
+## App Store preview (the video)
+
+Made 2026-12-26 for 2.1.16 and submitted with it. Apple's rules for a Mac preview, read that day: 15 to 30 seconds, 1920×1080
+landscape, H.264 High up to level 4.0, 30 fps, 10–12 Mbps, stereo AAC 256 kbps,
+up to three per language. **Only screen captures of the app** (Guideline 2.3.4),
+with captions and narration allowed; no prices, and in-app purchases must be
+named. So the website film, which is drawn, can't be used, and neither can the
+widgets picture. A preview plays muted by itself and always sits before the
+screenshots; its default poster is the frame at 5 seconds. Like a screenshot, it
+can't be added while a version waits for review.
+
+- `scripts/make-app-preview.sh` films the real app: `PreviewFilm.swift` moves the
+  real pointer on a fixed timeline over a plain desktop, `screencapture` records.
+  It takes the screen and the mouse for about 35 seconds and refuses to start
+  while the Mac is in use. It runs from a copy named `MaxCandelaFilm`, so no
+  setting of the real app is read or changed, and nothing it clicks copies.
+- **`screencapture -V` ignores an interrupt**: two takes went on recording the real
+  desktop after the app had quit. The length is now fixed to end while the
+  screen is still covered, and a take where the app quit first is deleted.
+- Captions, music and narration are added in the maintainer's "MaxCandela website
+  video" folder (`source/make_preview.sh`); the click times and `plan_preview.py`
+  there belong together.
+- **Kept under 10 MB**, the limit of the browser tool that uploads it: 4.4 MB at
+  about 1 Mbps, far below Apple's 10–12 Mbps target, because the picture is dark
+  and mostly still (SSIM 0.999 against the 16 MB version).
+- Uploading it: App Previews and Screenshots → Upload, the same field as the
+  screenshots. It saves by itself and goes in front of them. Apple then processes
+  it ("This file has been uploaded and is processing"), up to 24 hours by its help
+  page; this one took under half an hour. Whether a version can be submitted
+  meanwhile is not documented, so it was submitted afterwards. English
+  is the only language on the version page, so one video serves every country.
+
 ## Codes
 
 - **Reviewer copies are offer codes now (2026-12-04).** Apple ended promo
@@ -271,6 +303,9 @@ anything behind a permission.
   of reach of `grep`, so "Swap Used" and "AppleSMC" read 0 either way. 463 tests.
   The Release build itself was not run; a sandboxed Debug copy was. Eight of the
   nine screenshots changed (all but 7), all nine must be in the new record.
+  **Taken out and submitted again at 5:36 AM the same day** to add the App Store
+  video (Daniel asked for it): same build and texts, and the three purchase texts
+  added again.
 
 - **2.1.15 (35)** — archived (`build/MaxCandela-2.1.15-35.xcarchive`), uploaded and
   **submitted 2026-12-23 at 2:32 PM** (Daniel: "cancel the old one and then

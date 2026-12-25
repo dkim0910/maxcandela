@@ -302,7 +302,8 @@ submission.
 ## Current status (2026-12-26)
 
 **Live on the App Store: 2.1.6 (26)**, 27 tools, 0 ratings. **In review: 2.1.16
-(36)**, submitted 2026-12-26 at 4:30 AM, and the repo's version. It brings AI
+(36)**, submitted 2026-12-26 at 5:36 AM with the App Store video, and the
+repo's version. It brings AI
 Usage, the Extra Dock, Search Tools, the widgets, the pinnable System figures,
 Currency and the menu that stays open. It replaced 2.1.15 (35); 27 to 35 will
 never ship. Never attach the wrongly numbered 2.1.9 (30).
@@ -324,10 +325,11 @@ A fix you can't see is usually a build older than the fix: check
       the dev Mac's Lifetime purchase shows up (`release.md`). The site already
       describes 2.1.14's features as out (Daniel, 2026-12-23, before the approval);
       its `#system` section describes 2.1.15 (merged the same day).
-- [ ] **Publish the site before Apple approves 2.1.16**: it goes live by itself on
-      approval, and `/privacy` must name the European Central Bank by then. The
-      site and README already say 30 tools, 16 free. The film still says 29 and
-      the before/after slider still shows the menu without Currency.
+- [ ] **YouTube, and so Product Hunt, still has the 29-tool film.** The new one
+      (2026-12-26, 30 tools) is on the site and in the maintainer's "MaxCandela
+      website video" folder with its upload text; the Short was not remade. The
+      App Store video is a different one and is in review with 2.1.16
+      (`release.md`, "App Store preview").
 - [ ] **January 2027: posts** on r/macapps (was about January 5, now Product
       Hunt's day: pick another; read its rules first), Show HN (about January 12), then GeekNews Show GN (in Korean; no
       posts by an AI agent). About a week apart, from Daniel's own accounts,

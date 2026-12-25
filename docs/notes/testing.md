@@ -28,6 +28,7 @@ running instance first (`pkill -x MaxCandela`) to avoid two menu-bar icons.
 | `MAXCANDELA_FAST_TIME=60` | Focus and Breaks run 60× fast |
 | `MAXCANDELA_FORCE_NO_WINDOW_BOUNDS=1` | Dim Background Windows without window bounds (its fail-safe path) |
 | `MAXCANDELA_SHOT=main\|<ToolTypeName>\|group:time` | Screenshot mode: opaque backdrop, one real menu, then quits. Writes the menu's rectangle to `MAXCANDELA_SHOT_OUT`; `MAXCANDELA_SHOT_RELAYOUT=1` re-lays the menu out first. Used by `scripts/make-app-screenshots.sh` |
+| `MAXCANDELA_SHOT=film` | The App Store preview's scripted visit (`PreviewFilm.swift`): covers the screen with `MAXCANDELA_FILM_DESKTOP`, waits for the file `MAXCANDELA_SHOT_OUT`, then moves the real pointer and clicks for 24 s. Run it with `scripts/make-app-preview.sh` |
 
 **The offer-code sheet is NOT ours to position** (measured 2026-07-28, installed
 1.1.3 build 14). `centerAttachedSheet` logged *nothing at all* across a 2-hour

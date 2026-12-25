@@ -10,7 +10,8 @@ import { MenuShot, MockMenuBar } from '@/components/MenuMock';
 import { useBoost } from '@/components/BoostProvider';
 import { APP_STORE_URL, DEVELOPER_ID, SITE_NAME, SITE_ORIGIN, SITE_URL } from '@/lib/site';
 
-// The film under the hero (2026-12-22, Daniel: deploy the website videos):
+// The film under the hero (2026-12-22, Daniel: deploy the website videos;
+// remade 2026-12-26 with 30 tools and Currency, and no numbers in the voice):
 // the 44-second website video with narration (Gemini TTS, voice Arlo) and
 // burned-in captions, copied from the maintainer's marketing folder
 // ("MaxCandela website video", outside the repo, with its source, render
@@ -634,7 +635,7 @@ const homeSchema = {
         'How MaxCandela works: a menu-bar icon with a toolbox behind it, free tools, widgets, and Pro with an XDR brightness boost for MacBook Pro.',
       thumbnailUrl: `${SITE_URL}${FILM.poster}`,
       contentUrl: `${SITE_URL}${FILM.src}`,
-      uploadDate: '2026-12-22',
+      uploadDate: '2026-12-26',
       duration: `PT${FILM.seconds}S`,
       inLanguage: 'en',
     },
