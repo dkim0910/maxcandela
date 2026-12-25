@@ -116,6 +116,9 @@ func timerView(_ d: TimerWidgetData) -> (WidgetFamily) -> TimerWidgetView {
 func clockView(_ c: [WorldClockWidgetData.City]) -> (WidgetFamily) -> WorldClockWidgetView {
     { WorldClockWidgetView(entry: .init(date: now, cities: c), family: $0) }
 }
+func currencyView(_ d: CurrencyWidgetData) -> (WidgetFamily) -> CurrencyWidgetView {
+    { CurrencyWidgetView(entry: .init(date: now, data: d), family: $0) }
+}
 func systemView(_ f: SystemWidgetFigures) -> (WidgetFamily) -> SystemWidgetView {
     { SystemWidgetView(entry: .init(date: now, figures: f), family: $0) }
 }
@@ -172,6 +175,7 @@ struct Numbered<V: View>: View {
         }
         HStack(alignment: .top, spacing: 22) {
             item("Switches (Icons Only)", .systemSmall, margin: 0, icons); item("System", .systemLarge, systemView(system))
+            item("Currency", .systemSmall, currencyView(.sample)); item("Currency", .systemMedium, currencyView(.sample))
         }
     }
     .padding(28)
@@ -277,6 +281,33 @@ struct Numbered<V: View>: View {
     .background(dark ? Color(red: 0.09, green: 0.11, blue: 0.16) : Color(red: 0.80, green: 0.85, blue: 0.92))
 }
 
+/// Currency: one to four currencies, the longest figures, and nothing to show.
+@MainActor func currencySheet(dark: Bool) -> some View {
+    let won = CurrencyWidgetData.Row(code: "KRW", name: "South Korean Won", figure: "1,334.75")
+    func data(_ rows: [CurrencyWidgetData.Row]) -> CurrencyWidgetData {
+        CurrencyWidgetData(amount: "1", from: "USD", rows: rows, day: "Dec 24")
+    }
+    let all = [won] + CurrencyWidgetData.sample.rows
+    let long = CurrencyWidgetData(amount: "1,000,000", from: "USD", rows: [
+        .init(code: "IDR", name: "Indonesian Rupiah", figure: "18,428,854,604.95"),
+        .init(code: "KRW", name: "South Korean Won", figure: "1,334,754,558.20"),
+        .init(code: "BRL", name: "Brazilian Real", figure: "5,649,181.86"),
+    ], day: "Dec 24")
+    let states = [data([won]), data(Array(all.prefix(2))), data(Array(all.prefix(3))), data(all), long, data([]), .empty]
+    return VStack(alignment: .leading, spacing: 18) {
+        HStack(alignment: .top, spacing: 18) {
+            ForEach(states.indices, id: \.self) { Tile(view: currencyView(states[$0]), family: .systemSmall, dark: dark) }
+        }
+        ForEach([0, 3], id: \.self) { start in
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(start..<start + 3, id: \.self) { Tile(view: currencyView(states[$0]), family: .systemMedium, dark: dark) }
+            }
+        }
+    }
+    .padding(28)
+    .background(dark ? Color(red: 0.09, green: 0.11, blue: 0.16) : Color(red: 0.80, green: 0.85, blue: 0.92))
+}
+
 /// The large System widget as the App Store build has it, and what only
 /// scripts/local-app.sh builds: the same with the fans, and the Fans widget.
 @MainActor func fansSheet(dark: Bool) -> some View {
@@ -330,9 +361,6 @@ struct Numbered<V: View>: View {
 /// Widgets.png). Dark, like the menus in the other screenshots.
 @MainActor func showcase() -> some View {
     let gap: CGFloat = 16
-    let icons: (WidgetFamily) -> SwitchIconsWidgetView = { _ in
-        SwitchIconsWidgetView(entry: .init(date: now, data: switchesSample))
-    }
     return HStack(alignment: .top, spacing: gap) {
         VStack(spacing: gap) {
             Tile(view: switchesView(switchesSample), family: .systemMedium, dark: true, margin: 0)
@@ -345,7 +373,7 @@ struct Numbered<V: View>: View {
             Tile(view: aiView(ai), family: .systemLarge, dark: true)
             HStack(spacing: gap) {
                 Tile(view: systemView(system), family: .systemSmall, dark: true)
-                Tile(view: icons, family: .systemSmall, dark: true, margin: 0)
+                Tile(view: currencyView(.sample), family: .systemSmall, dark: true)
             }
         }
     }
@@ -367,6 +395,8 @@ MainActor.assumeIsolated {
     save(catalogue(dark: true), "catalogue-dark")
     save(buttons(dark: true), "buttons-dark")
     save(buttons(dark: false), "buttons-light")
+    save(currencySheet(dark: true), "currency-dark")
+    save(currencySheet(dark: false), "currency-light")
     save(fansSheet(dark: true), "fans-dark")
     save(fansSheet(dark: false), "fans-light")
     save(sheet(dark: true), "sheet-dark")

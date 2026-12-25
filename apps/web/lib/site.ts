@@ -27,4 +27,4 @@ export const DEVELOPER_ID = `${SITE_ORIGIN}#developer`;
 // image is declared twice — the root layout and lib/metadata.ts — and the old
 // alt described a picture that no longer exists in both.
 export const OG_IMAGE_ALT =
-  'The MaxCandela menu open under its menu-bar icon, beside the headline “29 Mac tools. One menu-bar icon.”';
+  'The MaxCandela menu open under its menu-bar icon, beside the headline “30 Mac tools. One menu-bar icon.”';

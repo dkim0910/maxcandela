@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   // run longer — social cards don't cut at 60).
   title: 'MaxCandela — Mac menu-bar toolbox with XDR brightness boost',
   description:
-    '29 Mac tools under one menu-bar icon. Keep Awake, focus timer, clipboard tools and more — free. Pro: screenshots, clipboard manager, XDR brightness boost.',
+    '30 Mac tools under one menu-bar icon. Keep Awake, focus timer, clipboard tools and more — free. Pro: screenshots, clipboard manager, XDR brightness boost.',
   applicationName: SITE_NAME,
   // AdSense's site-ownership check. The loader script used to prove it by
   // sitting in the static HTML; since consent it is injected at runtime
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'MaxCandela — Menu-bar toolbox for Mac, with an XDR brightness boost',
     description:
-      '29 Mac tools under one menu-bar icon — 15 of them free. Pro adds screenshots with markup, a clipboard manager, per-app volume and an XDR brightness boost.',
+      '30 Mac tools under one menu-bar icon — 16 of them free. Pro adds screenshots with markup, a clipboard manager, per-app volume and an XDR brightness boost.',
     url: SITE_ORIGIN,
     siteName: SITE_NAME,
     type: 'website',
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'MaxCandela — Menu-bar toolbox for Mac, with an XDR brightness boost',
     description:
-      '29 Mac tools under one menu-bar icon — 15 of them free. Pro adds screenshots with markup, a clipboard manager, per-app volume and an XDR brightness boost.',
+      '30 Mac tools under one menu-bar icon — 16 of them free. Pro adds screenshots with markup, a clipboard manager, per-app volume and an XDR brightness boost.',
     images: ['/og.png'],
   },
 };
@@ -125,7 +125,7 @@ const siteSchema = {
       url: SITE_ORIGIN,
       logo: `${SITE_URL}/brand.png`,
       description:
-        'MaxCandela makes a menu-bar toolbox for Mac: 29 small tools under one icon, 15 of them free, including an XDR brightness boost for MacBook Pro.',
+        'MaxCandela makes a menu-bar toolbox for Mac: 30 small tools under one icon, 16 of them free, including an XDR brightness boost for MacBook Pro.',
       // The only contact channel the site publishes. A contactPoint gives the
       // entity somewhere to resolve to beyond a name and a logo; `url` rather
       // than the address itself, because /support/ is the page that stays

@@ -138,12 +138,12 @@ var y: CGFloat = 120
 y += draw("Menu-bar toolbox for Mac", at: NSPoint(x: left, y: y),
           size: 24, weight: .semibold, color: accent)
 y += 22
-y += draw("29 Mac tools.", at: NSPoint(x: left, y: y),
+y += draw("30 Mac tools.", at: NSPoint(x: left, y: y),
           size: 66, weight: .bold, color: text, kern: -2.6, lineHeight: 70)
 y += draw("One menu-bar icon.", at: NSPoint(x: left, y: y),
           size: 66, weight: .bold, color: textMute, kern: -2.6, lineHeight: 70)
 y += 30
-_ = draw("15 tools free. Pro adds screenshots with markup, an extra Dock and an XDR brightness boost.",
+_ = draw("16 tools free. Pro adds screenshots with markup, an extra Dock and an XDR brightness boost.",
          at: NSPoint(x: left, y: y), size: 26, weight: .regular, color: textDim,
          width: column - 40, lineHeight: 36)
 

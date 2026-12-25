@@ -59,7 +59,7 @@ let menuBehind = Layer(file: "main", scale: 0.8, centre: CGPoint(x: 1640, y: 900
 // from the capture sizes (points + 88, ×2 pixels) so none does.
 let shots: [Shot] = [
     Shot(name: "1-toolbox",
-         headline: "29 Mac tools.\nOne menu-bar icon.",
+         headline: "30 Mac tools.\nOne menu-bar icon.",
          // No "free", no prices, no "trial" in any caption: App Review rejected
          // 2.1.4 (24) under Guideline 2.3.7 for "14 are free." here (2026-11-25).
          body: "Timers, a calendar, clipboard tools, AI usage and more. Pro adds screenshots with markup, an extra Dock, per-app volume and an XDR brightness boost.",
@@ -104,7 +104,7 @@ let shots: [Shot] = [
     // at its own size so nothing is resampled.
     Shot(name: "8-widgets",
          headline: "Widgets on\nyour desktop.",
-         body: "Switch tools on and off, start a timer or a focus session, and keep an eye on AI usage, your Mac and the time in other cities.",
+         body: "Switch tools on and off, start a timer or a focus session, and keep an eye on AI usage, your Mac, exchange rates and the time in other cities.",
          layers: [Layer(file: "Widgets", scale: 1.0, centre: CGPoint(x: 2120, y: 880), drawn: true)]),
     // The System menu, its list of pins and the two bigger System widgets,
     // all with the same sample figures. The menus' column is as tall as the
@@ -112,9 +112,9 @@ let shots: [Shot] = [
     // nothing around them, a capture has its backdrop.
     Shot(name: "9-system",
          headline: "Your Mac’s\nnumbers, pinned.",
-         body: "CPU, memory, disk, battery health and uptime in one menu. Pin any of them to the menu bar, or put them all on a widget.",
-         layers: [Layer(file: "SystemTool", scale: 1.3, centre: CGPoint(x: 1721, y: 1070)),
-                  Layer(file: "SystemPins", scale: 1.3, centre: CGPoint(x: 1909, y: 499)),
+         body: "CPU, memory, swap, disk, battery health and uptime in one menu. Pin any of them to the menu bar, or add a System widget.",
+         layers: [Layer(file: "SystemTool", scale: 1.3, centre: CGPoint(x: 1721, y: 1120)),
+                  Layer(file: "SystemPins", scale: 1.3, centre: CGPoint(x: 1909, y: 449)),
                   Layer(file: "SystemWidgets", scale: 1.0, centre: CGPoint(x: 2480, y: 880), drawn: true)]),
 ]
 

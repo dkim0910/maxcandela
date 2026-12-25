@@ -39,7 +39,7 @@ sleep 1
 #    and without one the menu leaves out "Add Desktop Widgets…", which the
 #    App Store build shows (WidgetHelp).
 #  - menuBarHiderOn27: on macOS 27 the sandboxed build hides Hide Menu Bar
-#    Icons; the pictures show the full list, 29 tools, as on macOS 26. The
+#    Icons; the pictures show the full list, 30 tools, as on macOS 26. The
 #    listing says that tool is for macOS 26 and earlier.
 #  - TZ: the World Clock then doesn't tell where the picture was made.
 # If the main menu shows "0.11× left" beside the boost, something on screen was

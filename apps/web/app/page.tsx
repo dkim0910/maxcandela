@@ -25,12 +25,12 @@ const FILM = {
   chapters: [
     {
       at: '0:00',
-      title: '29 Mac tools, one menu-bar icon',
+      title: 'Every tool, one menu-bar icon',
       text: 'Click the icon in your menu bar and every tool is right there.',
     },
     {
       at: '0:15',
-      title: '15 free tools, and widgets',
+      title: 'Free tools, and widgets',
       text: 'Keep Awake, Focus, clipboard tools, AI usage and a scratchpad are free, with no time limit. The widgets are free too.',
     },
     {
@@ -58,10 +58,10 @@ const COMPARE_BOOSTED = {
 
 // The free tools. Each line states what the app does today — check it
 // against apps/macos/Sources/MaxCandela/Tools before adding or rewording a
-// card. Kept to one line each: the page lists 29 tools, and full-sentence
+// card. Kept to one line each: the page lists 30 tools, and full-sentence
 // descriptions turned the list into a wall of grey text (2026-11-26). The
-// counts in the copy are derived from these arrays: "15 free" is
-// TOOLS.length (14) + Extra Dim (free since 2026-11-22), "29" is TOOLS +
+// counts in the copy are derived from these arrays: "16 free" is
+// TOOLS.length (15) + Extra Dim (free since 2026-11-22), "30" is TOOLS +
 // PRO_TOOLS (12) + the three display tools. Hide Menu Bar Icons is counted
 // although macOS 27 hides it (see its line); Window Snapping is not — the
 // App Store build hides it everywhere (WindowSnapTool.isAvailable).
@@ -74,10 +74,11 @@ const TOOLS = [
   { title: 'Scratchpad', text: 'A small floating notes window that saves as you type.' },
   { title: 'Color picker', text: 'Any colour on screen, as a hex code on your clipboard.' },
   { title: 'Generate', text: 'A UUID, password, timestamp, filler text or QR code in one click.' },
+  { title: 'Currency', text: 'An amount in the currencies you choose, at the European Central Bank’s daily rates.' },
   { title: 'World clock', text: 'The time in your cities, and whether it’s already tomorrow there.' },
   { title: 'Calendar', text: 'This month as a grid in the menu, with week numbers.' },
   { title: 'Sound', text: 'Switch speakers, headphones and mics, and mute the mic.' },
-  { title: 'System at a glance', text: 'CPU, memory, disk, battery health and uptime, plus your local IP if you switch it on.' },
+  { title: 'System at a glance', text: 'CPU, memory, swap, disk, battery health and uptime, plus your local IP if you switch it on.' },
   { title: 'AI Usage', text: 'What you’ve used or spent at OpenAI, Claude, Gemini and more, plus your Claude plan’s 5-hour and weekly limits.' },
   { title: 'Desktop', text: 'Hide your desktop icons, or paint the menu bar black so the notch blends in.' },
 ];
@@ -85,12 +86,12 @@ const TOOLS = [
 // The System tool (Tools/SystemTool.swift): what its pins and its widget show.
 // Never the fans or the CPU temperature: no App Store build has them.
 const SYSTEM = [
-  { title: 'Pin any figure', text: 'CPU, memory, free disk space, battery, battery health, uptime or local IP, live in the menu bar.' },
-  { title: 'All of them on a widget', text: 'The large System widget has every row of the menu, on your desktop or in Notification Center.' },
+  { title: 'Pin any figure', text: 'CPU, memory, swap, free disk space, battery, battery health, uptime or local IP, live in the menu bar.' },
+  { title: 'On a widget too', text: 'The large System widget shows CPU, memory, disk, battery, battery health and uptime, on your desktop or in Notification Center.' },
   { title: 'Local IP, if you want it', text: 'Hidden until you turn on Show Local IP. One switch for the menu, the menu bar and the widget.' },
 ];
 const SYSTEM_MENU_WIDTH = 289;
-const SYSTEM_MENU_HEIGHT = 213;
+const SYSTEM_MENU_HEIGHT = 237;
 
 // The desktop widgets (apps/macos/WidgetExtension, in the app since 2.1.14):
 // one line each, checked against the widget's own file. They are not counted
@@ -103,6 +104,7 @@ const WIDGETS = [
   { title: 'AI Usage', text: 'Your Claude plan’s 5-hour and weekly limits, and what your other linked accounts have used or have left.' },
   { title: 'System', text: 'CPU, memory, free disk space and battery. The large size adds battery health and uptime, plus your local IP if you switch it on.' },
   { title: 'World Clock', text: 'The time in the cities you chose.' },
+  { title: 'Currency', text: 'The exchange rates you chose, at the European Central Bank’s daily rates.' },
 ];
 const WIDGETS_WIDTH = 704;
 const WIDGETS_HEIGHT = 524;
@@ -180,7 +182,7 @@ const FAQS = [
   },
   {
     q: 'What is free and what is Pro?',
-    a: 'The 14 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So are Extra Dim and the desktop widgets, where a switch for a Pro tool needs Pro. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $1.99/month or $14.99 once.',
+    a: 'The 15 everyday tools — Keep Awake, Timer, Focus, Breaks, the clipboard text tools with a short history, Scratchpad, the color picker, Generate, Currency, World Clock, the Calendar month view, Sound, the system read-out, AI Usage and Desktop — are free with no time limit. So are Extra Dim and the desktop widgets, where a switch for a Pro tool needs Pro. MaxCandela Pro adds the twelve Pro tools (Screenshot, Copy Text from Screen, Scan QR Code from Screen, the clipboard manager, File Shelf, App Volume, Bluetooth, Dim Background Windows, Extra Dock, Hide Menu Bar Icons, Shortcuts and Next Meeting), events in the Calendar month view, the XDR brightness boost and Warmth. Pro is free for 14 days, then $1.99/month or $14.99 once.',
   },
   {
     q: 'Which tools ask for a system permission?',
@@ -265,7 +267,7 @@ export default function Home() {
                 carry the heading weight now; the MacBook Pro brightness query
                 is served by the display section's h2 and /how-it-works/. */}
             <h1>
-              29 Mac tools.
+              30 Mac tools.
               <br />
               <span className="hl">One menu-bar icon.</span>
             </h1>
@@ -289,7 +291,7 @@ export default function Home() {
               </ScrollLink>
             </div>
             <ul className="hero-meta">
-              <li>15 tools free, no time limit</li>
+              <li>16 tools free, no time limit</li>
               <li>Any Mac with macOS 15.6 or later</li>
               <li>No account</li>
             </ul>
@@ -371,7 +373,7 @@ export default function Home() {
                 srcSet="/system-menu-1x.webp 1x, /system-menu-2x.webp 2x"
                 width={SYSTEM_MENU_WIDTH}
                 height={SYSTEM_MENU_HEIGHT}
-                alt="MaxCandela’s System menu: CPU, memory, disk, battery, battery health with its cycle count and uptime, then Show in Menu Bar and Show Local IP."
+                alt="MaxCandela’s System menu: CPU, memory, swap, disk, battery, battery health with its cycle count and uptime, then Show in Menu Bar and Show Local IP."
                 loading="lazy"
                 decoding="async"
               />
@@ -380,7 +382,7 @@ export default function Home() {
                 srcSet="/system-widget-1x.webp 1x, /system-widget-2x.webp 2x"
                 width={344}
                 height={344}
-                alt="The large System widget: rings for CPU, memory, free disk space and battery, with the other figures of the System menu below them."
+                alt="The large System widget: rings for CPU, memory, free disk space and battery, with battery health and uptime below them."
                 loading="lazy"
                 decoding="async"
               />
@@ -414,7 +416,7 @@ export default function Home() {
               srcSet="/widgets-1x.webp 1x, /widgets-2x.webp 2x"
               width={WIDGETS_WIDTH}
               height={WIDGETS_HEIGHT}
-              alt="MaxCandela’s widgets: Switches with tiles for Boost, Keep Awake, Extra Dim, Hide Icons, Dim Windows and Extra Dock; Timer and Focus counting down, with their buttons; World Clock; AI Usage with a Claude plan’s limits; System; and Switches as icons only."
+              alt="MaxCandela’s widgets: Switches with tiles for Boost, Keep Awake, Extra Dim, Hide Icons, Dim Windows and Extra Dock; Timer and Focus counting down, with their buttons; World Clock; AI Usage with a Claude plan’s limits; System; and Currency with a dollar in euros, yen and pounds."
               loading="lazy"
               decoding="async"
             />
@@ -529,14 +531,14 @@ export default function Home() {
             so they share one card and one list. */}
         <section className="block pricing" id="pricing">
           <div className="section-head">
-            <h2>Pricing: 15 tools free, all 29 for $14.99 once</h2>
+            <h2>Pricing: 16 tools free, all 30 for $14.99 once</h2>
           </div>
           <div className="price-cards">
             <div className="price-card">
               <h3>Free</h3>
               <p className="price">$0</p>
               <ul>
-                <li>The 14 everyday tools above</li>
+                <li>The 15 everyday tools above</li>
                 <li>Extra Dim</li>
                 <li>Desktop widgets</li>
                 <li>No time limit, no account</li>
@@ -629,7 +631,7 @@ const homeSchema = {
       '@type': 'VideoObject',
       name: `MaxCandela in ${FILM.seconds} seconds`,
       description:
-        'How MaxCandela works: 29 Mac tools behind one menu-bar icon, 15 of them free, widgets, and Pro with an XDR brightness boost for MacBook Pro.',
+        'How MaxCandela works: a menu-bar icon with a toolbox behind it, free tools, widgets, and Pro with an XDR brightness boost for MacBook Pro.',
       thumbnailUrl: `${SITE_URL}${FILM.poster}`,
       contentUrl: `${SITE_URL}${FILM.src}`,
       uploadDate: '2026-12-22',
@@ -660,7 +662,7 @@ const homeSchema = {
       publisher: { '@id': `${SITE_ORIGIN}#organization` },
       author: { '@id': DEVELOPER_ID },
       description:
-        'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, world clocks, a month calendar, a sound switcher, a system read-out, AI usage, desktop icon and notch hiding, Extra Dim, and desktop widgets. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, an extra Dock, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
+        'MaxCandela is a menu-bar toolbox for Mac. Free: Keep Awake, a timer, focus sessions, break reminders, clipboard tools, a scratchpad, a color picker, generators including QR codes, a currency converter, world clocks, a month calendar, a sound switcher, a system read-out, AI usage, desktop icon and notch hiding, Extra Dim, and desktop widgets. Pro: screenshots with markup, text and QR code capture from the screen, a clipboard manager, a file shelf, per-app volume, Bluetooth quick-connect, background window dimming, an extra Dock, hidden menu-bar icons, Shortcuts, next meeting, and display tools including an XDR brightness boost for MacBook Pro.',
       // The app itself is free to download and the free tools are free to
       // keep; the two Offers below are the optional Pro unlock.
       isAccessibleForFree: true,

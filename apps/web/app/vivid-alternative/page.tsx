@@ -8,10 +8,10 @@ import { comparisonSchema } from '@/lib/schema';
 const PATH = '/vivid-alternative/';
 // The h1 says what the reader gains; the <title> carries the query ("vivid
 // alternative") and stays ≤ 60 characters so it is not cut.
-const TITLE = 'MaxCandela vs Vivid: the same App Store price, 28 more tools';
+const TITLE = 'MaxCandela vs Vivid: the same App Store price, 29 more tools';
 const SEO_TITLE = 'Vivid alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
-  'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $14.99 once and 28 more Mac tools.';
+  'MaxCandela is a Vivid alternative for MacBook Pro XDR brightness: 14 days free on the whole screen, its own heat protection, $14.99 once and 29 more Mac tools.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -43,7 +43,7 @@ export const metadata: Metadata = pageMetadata({
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
  * page. Claims about MaxCandela must match the app and the home page (29
- * tools, 15 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
+ * tools, 16 free; 14-day trial; $14.99 / $1.99; macOS 15.6).
  *
  * The price claim is scoped to the Mac App Store on purpose: Vivid is €10 on
  * its own website, so less than ours there. The table says so. Since our price
@@ -68,7 +68,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Free to try',
-    ours: '14 days of everything, on the whole screen; 15 tools stay free afterwards',
+    ours: '14 days of everything, on the whole screen; 16 tools stay free afterwards',
     theirs: 'Half the screen (Splitscreen Mode), with no time limit',
   },
   {
@@ -106,8 +106,8 @@ export default function VividAlternativePage() {
         goes brighter than macOS normally allows. It lights up the same
         reserve the XDR display keeps for HDR, and you can try it on{' '}
         <strong>the whole screen for 14 days</strong>. It has heat protection
-        of its own, costs $14.99 once in the Mac App Store, and comes with 28
-        other menu-bar tools, 15 of them free with no time limit.
+        of its own, costs $14.99 once in the Mac App Store, and comes with 29
+        other menu-bar tools, 16 of them free with no time limit.
       </p>
       <div className="cta-row">
         <a className="app-store-link" href={APP_STORE_URL} aria-label="Download MaxCandela on the Mac App Store">
@@ -156,7 +156,7 @@ export default function VividAlternativePage() {
           moves. Your brightness keys stay exactly as they are.
         </li>
         <li>
-          <strong>The boost is one tool of 29.</strong> Keep Awake, a focus
+          <strong>The boost is one tool of 30.</strong> Keep Awake, a focus
           timer, clipboard tools, Extra Dim and 11 more are free to keep. The
           same Pro unlock that buys the boost adds screenshots with markup, a
           clipboard manager, a file shelf and per-app volume.

@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="apps/web/public/og.png" alt="The MaxCandela menu open under its menu-bar icon, beside the headline “29 Mac tools. One menu-bar icon.”" width="640">
+  <img src="apps/web/public/og.png" alt="The MaxCandela menu open under its menu-bar icon, beside the headline “30 Mac tools. One menu-bar icon.”" width="640">
 </p>
 
 <h1 align="center">MaxCandela</h1>
 
-<p align="center"><strong>29 Mac tools under one menu-bar icon, including an XDR brightness boost that takes a MacBook Pro screen past the limit macOS sets.</strong></p>
+<p align="center"><strong>30 Mac tools under one menu-bar icon, including an XDR brightness boost that takes a MacBook Pro screen past the limit macOS sets.</strong></p>
 
 <p align="center">
   <a href="https://apps.apple.com/app/id6792267034?mt=12"><img src="apps/web/public/download-on-mac-app-store.svg" alt="Download on the Mac App Store" height="44"></a>
@@ -22,7 +22,7 @@ MaxCandela is a ☀️ in your Mac's menu bar. Click it for timers, a calendar,
 clipboard tools, screenshots with markup, per-app volume and more. Type in
 **Search Tools…** to find any of them by name.
 
-15 of the 29 tools are free, with no time limit and no account. The other 14
+16 of the 30 tools are free, with no time limit and no account. The other 14
 are MaxCandela Pro, which is free to try for 14 days.
 
 ## Install
@@ -31,7 +31,7 @@ are MaxCandela Pro, which is free to try for 14 days.
 It needs macOS 15.6 or later.
 
 AI Usage, the Extra Dock, Search Tools and the desktop widgets need version
-2.1.14 or later.
+2.1.15 or later, Currency 2.1.16.
 
 ## The tools
 
@@ -47,10 +47,11 @@ AI Usage, the Extra Dock, Search Tools and the desktop widgets need version
 | Scratchpad | Floating notes that save as you type |
 | Color Picker | Copies the hex code of any color on screen |
 | Generate | A UUID, password, timestamp, filler text or QR code |
+| Currency | Converts an amount between 30 currencies, at the European Central Bank's daily rates |
 | World Clock | The time in the cities you choose |
 | Calendar | This month as a grid in the menu |
 | Sound | Switches audio devices and mutes the microphone |
-| System | CPU, memory, disk, battery health, uptime and local IP |
+| System | CPU, memory, swap, disk, battery health, uptime and local IP |
 | AI Usage | Usage, spend or balance at OpenAI, Claude, the Gemini API, Ollama, OpenRouter, DeepSeek and Kimi, and your Claude plan's limits through Claude Code |
 | Desktop | Hides the desktop icons or the notch |
 | Extra Dim | Takes the screen darker than the brightness keys allow |
@@ -77,12 +78,12 @@ AI Usage, the Extra Dock, Search Tools and the desktop widgets need version
 ### Widgets
 
 <p align="center">
-  <img src="assets/screenshots/store/8-widgets.png" alt="The MaxCandela desktop widgets: Switches, AI Usage, Timer and Focus, System and World Clock" width="640">
+  <img src="assets/screenshots/store/8-widgets.png" alt="The MaxCandela desktop widgets: Switches, AI Usage, Timer and Focus, System, World Clock and Currency" width="640">
 </p>
 
 Widgets for the desktop and Notification Center are free: **Switches** (turn
-tools on and off), **Timer & Focus**, **AI Usage**, **System** and **World
-Clock**. A switch for a Pro tool needs Pro, as it does in the menu.
+tools on and off), **Timer & Focus**, **AI Usage**, **System**, **World
+Clock** and **Currency**. A switch for a Pro tool needs Pro, as it does in the menu.
 
 ## The brightness boost
 
@@ -131,7 +132,7 @@ the boost off yourself.
 
 ## Pricing
 
-The app is free to download, and the 15 free tools and the widgets stay free.
+The app is free to download, and the 16 free tools and the widgets stay free.
 After the 14-day trial, Pro costs:
 
 - **$14.99** once, or

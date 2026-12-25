@@ -8,10 +8,10 @@ import { comparisonSchema } from '@/lib/schema';
 const PATH = '/brightintosh-alternative/';
 // The h1 says what the reader gains; the <title> carries the query
 // ("brightintosh alternative") and stays ≤ 60 characters so it is not cut.
-const TITLE = 'MaxCandela vs BrightIntosh: a heat guard, a longer trial and 28 more tools';
+const TITLE = 'MaxCandela vs BrightIntosh: a heat guard, a longer trial and 29 more tools';
 const SEO_TITLE = 'BrightIntosh alternative for XDR brightness — MaxCandela';
 const DESCRIPTION =
-  'MaxCandela is a BrightIntosh alternative for MacBook Pro XDR brightness: 14 days free instead of 3, its own heat protection and 28 more Mac tools.';
+  'MaxCandela is a BrightIntosh alternative for MacBook Pro XDR brightness: 14 days free instead of 3, its own heat protection and 29 more Mac tools.';
 
 export const metadata: Metadata = pageMetadata({
   path: PATH,
@@ -48,8 +48,8 @@ export const metadata: Metadata = pageMetadata({
  *
  * Re-check all of them before editing this page, and change CHECKED when you
  * do: a comparison page that misstates a competitor's price is worse than no
- * page. Claims about MaxCandela must match the app and the home page (29
- * tools, 15 free, 12 Pro tools plus the boost and Warmth; 14-day trial;
+ * page. Claims about MaxCandela must match the app and the home page (30
+ * tools, 16 free, 12 Pro tools plus the boost and Warmth; 14-day trial;
  * $14.99 / $1.99; macOS 15.6; source public on GitHub under MIT).
  *
  * Deliberately left out: whether BrightIntosh has heat handling of its own
@@ -76,7 +76,7 @@ const ROWS: { label: string; ours: string; theirs: string }[] = [
   },
   {
     label: 'Free after the trial',
-    ours: '15 tools, Extra Dim included, with no time limit',
+    ours: '16 tools, Extra Dim included, with no time limit',
     theirs: 'The one-time purchase is required',
   },
   {
@@ -125,7 +125,7 @@ export default function BrightIntoshAlternativePage() {
         Pro’s XDR display keeps for HDR, protects the panel from heat on its
         own, and gives you{' '}
         <strong>14 days to try it instead of three</strong>. The boost is one
-        of 29 menu-bar tools, and 15 of them are free with no time limit.
+        of 30 menu-bar tools, and 16 of them are free with no time limit.
       </p>
       <div className="cta-row">
         <a className="app-store-link" href={APP_STORE_URL} aria-label="Download MaxCandela on the Mac App Store">
@@ -174,7 +174,7 @@ export default function BrightIntoshAlternativePage() {
         </li>
         <li>
           <strong>It stays useful without paying.</strong> After the trial,
-          15 tools remain free with no time limit: Extra Dim, Keep Awake, a
+          16 tools remain free with no time limit: Extra Dim, Keep Awake, a
           focus timer and clipboard tools among them. BrightIntosh needs its
           purchase once the three days are up.
         </li>
@@ -191,7 +191,7 @@ export default function BrightIntoshAlternativePage() {
         <strong>MaxCandela gives you more for your money.</strong>{' '}
         BrightIntosh costs $1.99 and does one job. $14.99 for MaxCandela
         unlocks 14 Pro features, the boost among them, for about $1 each, and
-        15 more tools are free.
+        16 more tools are free.
       </p>
       <div className="table-scroll">
         <table>
@@ -224,11 +224,11 @@ export default function BrightIntoshAlternativePage() {
         MaxCandela is a menu-bar toolbox, and the brightness boost is one row
         in it. Free, for as long as you like: Keep Awake, a timer, focus
         sessions, break reminders, clipboard text tools, a scratchpad, a
-        colour picker, world clocks, a month calendar and Extra Dim, which
+        colour picker, a currency converter, world clocks, a month calendar and Extra Dim, which
         takes the screen below the lowest brightness step. Pro adds the
         tools people usually buy one at a time, such as a screenshot editor,
         a clipboard manager and per-app volume.{' '}
-        <Link href="/#tools">See all 29 tools</Link>.
+        <Link href="/#tools">See all 30 tools</Link>.
       </p>
 
       <h2>Does MaxCandela replace BrightIntosh?</h2>
